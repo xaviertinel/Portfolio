@@ -1,204 +1,231 @@
-import { useMemo, useState } from 'react'
-import { FR_H, FR_W, REGIONS } from '../data/franceRegions'
-import { fmt, gauss, rng } from '../lib/util'
-import { Range, Seg, Tile } from './ui'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { MODELS, MFAMS, type MId } from '../data/mlModels'
+import { rmse } from '../lib/ml'
+import { forecast as tForecast, onStatus, type TStatus } from '../lib/timestral'
+import { scrollToEl } from '../lib/motion'
+import { fmt, path } from '../lib/util'
+import { windCases, type Out, type WCase } from './windCases'
 
 // ────────────────────────────────────────────────────────────────
-//  1. Une question, un modèle : classements illustratifs sur un même
-//     banc d'essai (scores simulés, ordres de grandeur réalistes).
-//  2. Ressource réelle : facteur de charge des parcs ≥ 12 MW en 2024,
-//     calculé depuis le registre national ODRÉ.
-//  3. Jours dangereux : année simulée, arbitrage arrêt / production.
+//  Neuf questions sur le vent. Pour chacune, les modèles candidats
+//  sont entraînés ici même, dans le navigateur, puis notés sur des
+//  données de test qu'ils n'ont pas vues. Le modèle recommandé est
+//  mis en avant ; on peut basculer vers les autres pour comparer.
 // ────────────────────────────────────────────────────────────────
 
-type Case = 'j1' | 'lt' | 'ext' | 'danger'
-const CASES: Record<Case, {
-  q: string; metric: string; lower: boolean; models: { n: string; v: number; note?: string }[]; win: string[]; why: string; impact: string
-}> = {
-  j1: {
-    q: 'Combien le parc produira-t-il demain, heure par heure ?',
-    metric: 'nRMSE horaire, % de la puissance installée (plus bas = mieux)', lower: true,
-    models: [
-      { n: 'Persistance (demain = aujourd’hui)', v: 24.1, note: 'référence naïve' },
-      { n: 'Courbe de puissance constructeur', v: 13.9 },
-      { n: 'Régression linéaire sur le vent prévu', v: 15.8 },
-      { n: 'Forêt aléatoire', v: 11.2 },
-      { n: 'LSTM (réseau récurrent)', v: 10.6 },
-      { n: 'LightGBM (gradient boosting)', v: 10.1 },
-    ],
-    win: ['LightGBM (gradient boosting)'],
-    why: "La relation vent → puissance est fortement non linéaire (seuil de démarrage, plateau, coupure) et dépend de la direction, de la densité de l'air et de la turbulence. Le gradient boosting capte ces interactions, s'entraîne en quelques secondes et reste explicable. Le LSTM fait presque aussi bien mais coûte plus cher à maintenir pour un gain nul à ce volume de données.",
-    impact: 'Moins d’écarts au programme de production, donc moins de pénalités d’ajustement sur le marché.',
-  },
-  lt: {
-    q: 'Combien produira un futur parc en moyenne sur 20 ans (P50, P90) ?',
-    metric: 'Biais absolu sur la production annuelle moyenne, % (plus bas = mieux)', lower: true,
-    models: [
-      { n: 'Moyenne d’une année de mesures sur site', v: 7.8, note: 'une année n’est pas représentative' },
-      { n: 'Atlas de vent seul (Global Wind Atlas)', v: 6.5 },
-      { n: 'MCP, régression linéaire sur ERA5', v: 3.1 },
-      { n: 'MCP + correction par gradient boosting', v: 2.4 },
-      { n: 'MCP, méthode du rapport de variance sur ERA5', v: 2.2 },
-    ],
-    win: ['MCP, méthode du rapport de variance sur ERA5', 'MCP + correction par gradient boosting'],
-    why: "Mesurer, corréler, prédire (MCP) : on relie un an de mât de mesure aux 40 ans et plus de la réanalyse ERA5 pour reconstituer le climat de long terme. La méthode du rapport de variance conserve la dispersion du vent, essentielle pour estimer un P90 bancable. Une correction par machine learning fait jeu égal : on la garde comme contrôle croisé, pas comme modèle principal.",
-    impact: 'Une cartographie de la ressource fiable pour cibler les meilleurs sites des futurs parcs, et un P90 défendable devant les banques.',
-  },
-  ext: {
-    q: 'Quelle rafale la machine doit-elle supporter une fois tous les 50 ans ?',
-    metric: 'Erreur sur la rafale cinquantennale en test rétrospectif, % (plus bas = mieux)', lower: true,
-    models: [
-      { n: 'Loi normale sur les vents', v: 27, note: 'sous-estime la queue' },
-      { n: 'Maximum observé sur la période', v: 18 },
-      { n: 'Loi de Weibull ajustée', v: 14 },
-      { n: 'Loi de Gumbel sur les maxima annuels', v: 7 },
-      { n: 'GEV sur les maxima annuels', v: 5 },
-      { n: 'Dépassements de seuil (POT, loi de Pareto généralisée)', v: 4 },
-    ],
-    win: ['Dépassements de seuil (POT, loi de Pareto généralisée)', 'GEV sur les maxima annuels'],
-    why: "Les extrêmes obéissent à leurs propres lois (théorie des valeurs extrêmes). Une gaussienne, calibrée sur les jours ordinaires, rate complètement la queue de distribution. Les dépassements de seuil utilisent toutes les tempêtes, pas seulement le pire jour de chaque année : plus de données, intervalle de confiance plus étroit.",
-    impact: 'Le bon choix de classe de machine (IEC) pour chaque site : ni surdimensionnée, ni fragile.',
-  },
-  danger: {
-    q: 'Faut-il arrêter les pales demain (rafales, foudre, grêle, givre) ?',
-    metric: 'Rappel à précision fixée : part des jours dangereux détectés, % (plus haut = mieux)', lower: false,
-    models: [
-      { n: 'Règle à seuil sur la rafale prévue', v: 71 },
-      { n: 'Régression logistique', v: 83 },
-      { n: 'Forêt aléatoire', v: 90 },
-      { n: 'XGBoost calibré, seuil optimisé pour le rappel', v: 95 },
-    ],
-    win: ['XGBoost calibré, seuil optimisé pour le rappel'],
-    why: "Le coût de l'erreur est asymétrique : une fausse alerte coûte quelques heures de production, un jour dangereux manqué peut coûter une pale. On ne cherche donc pas la meilleure exactitude, on fixe le rappel puis on maximise la précision. Le modèle combine rafales, CAPE (énergie convective), humidité et température pour la grêle, la foudre et le givre.",
-    impact: 'Des arrêts préventifs ciblés, et la maintenance envoyée après l’événement là où le risque de dommage est réel.',
-  },
+const memo = new Map<string, Out>()
+const K = (c: WCase, m: MId) => `${c.id}|${m}`
+
+function nice(lo: number, hi: number, n = 5) {
+  const raw = (hi - lo) / n, p = 10 ** Math.floor(Math.log10(raw)), st = [1, 2, 2.5, 5, 10].map((k) => k * p).find((k) => k >= raw) ?? raw
+  const out: number[] = []
+  for (let v = Math.ceil(lo / st) * st; v <= hi + 1e-9; v += st) out.push(+v.toFixed(6))
+  return out
 }
 
-// Facteurs de charge réels 2024 par région (registre ODRÉ, parcs ≥ 12 MW)
-const LF: Record<string, { lf: number; n: number }> = {
-  "Provence-Alpes-Côte d'Azur": { lf: 26.2, n: 3 }, Occitanie: { lf: 24.4, n: 46 }, 'Île-de-France': { lf: 23.8, n: 4 },
-  'Auvergne-Rhône-Alpes': { lf: 23.5, n: 24 }, 'Hauts-de-France': { lf: 22.0, n: 240 }, Normandie: { lf: 22.0, n: 32 },
-  'Grand Est': { lf: 21.0, n: 186 }, 'Nouvelle-Aquitaine': { lf: 21.0, n: 80 }, 'Bourgogne-Franche-Comté': { lf: 20.7, n: 36 },
-  'Centre-Val de Loire': { lf: 20.5, n: 54 }, 'Pays de la Loire': { lf: 19.9, n: 33 }, Bretagne: { lf: 17.2, n: 31 },
-}
+const CW = 720, CH = 340, PAD = { l: 52, r: 14, t: 14, b: 40 }
 
-function Leaderboard({ c }: { c: Case }) {
-  const k = CASES[c]
-  const sorted = [...k.models].sort((a, b) => (k.lower ? b.v - a.v : a.v - b.v))
-  const max = Math.max(...k.models.map((m) => m.v))
-  return (
-    <div className="lb">
-      <p className="lb__q">{k.q}</p>
-      <p className="mono lb__m">{k.metric}</p>
-      <ol className="lb__list">
-        {sorted.map((m) => {
-          const w = k.win.includes(m.n)
-          return (
-            <li key={m.n} className={`lb__row${w ? ' is-win' : ''}`}>
-              <span className="lb__n">{m.n}{m.note && <small> · {m.note}</small>}</span>
-              <span className="lb__track"><span className="lb__fill" style={{ width: `${(m.v / max) * 100}%` }} /></span>
-              <b className="lb__v">{fmt(m.v, 1)}</b>
-            </li>
-          )
-        })}
-      </ol>
-      <div className="lb__why">
-        <p><span className="mono">Pourquoi {k.win.length > 1 ? 'ces modèles' : 'ce modèle'} ?</span> {k.why}</p>
-        <p><span className="mono">Impact</span> {k.impact}</p>
-      </div>
-    </div>
-  )
-}
+function Chart({ c, out, m }: { c: WCase; out: Out | undefined; m: MId }) {
+  const a = c.axes
+  const x = (v: number) => PAD.l + ((v - a.x0) / (a.x1 - a.x0)) * (CW - PAD.l - PAD.r)
+  const y = (v: number) => CH - PAD.b - ((Math.max(a.y0, Math.min(a.y1, v)) - a.y0) / (a.y1 - a.y0)) * (CH - PAD.t - PAD.b)
+  const xt = nice(a.x0, a.x1, 6), yt = nice(a.y0, a.y1, 5)
+  const unitLabel = (v: number) => (Math.abs(v) >= 1000 ? fmt(v) : fmt(v, Math.abs(v) < 10 && v % 1 ? 1 : 0))
 
-function ResourceMap() {
-  const [hover, setHover] = useState('Occitanie')
-  const [metric, setMetric] = useState<'lf' | 'mw'>('lf')
-  const color = (name: string) => {
-    const r = REGIONS[name], l = LF[name]
-    if (!l) return 'var(--line)'
-    const t = metric === 'lf' ? (l.lf - 16) / 11 : Math.sqrt(r.wind / 6500)
-    return `color-mix(in oklab, var(--blue) ${Math.round(12 + t * 88)}%, var(--bg))`
+  let band = '', line = ''
+  if (out?.line) {
+    const L = out.line
+    band = path([...L.map((p) => [x(p.x), y(p.hi)] as [number, number]), ...[...L].reverse().map((p) => [x(p.x), y(p.lo)] as [number, number])]) + 'Z'
+    line = path(L.map((p) => [x(p.x), y(p.y)]))
   }
-  const cur = REGIONS[hover], l = LF[hover]
+  if (out?.fc && c.split != null) {
+    const F = out.fc, s = c.split, last = c.pts.find((p) => p.x === s - 1)
+    const head: [number, number][] = last ? [[x(s - 1), y(last.y)]] : []
+    band = path([...head, ...F.map((b, i) => [x(s + i), y(b.hi)] as [number, number]), ...[...F].reverse().map((b, i) => [x(s + F.length - 1 - i), y(b.lo)] as [number, number]), ...head]) + 'Z'
+    line = path([...head, ...F.map((b, i) => [x(s + i), y(b.y)] as [number, number])])
+  }
+  const GX = out?.grid?.[0]?.length ?? 0, GY = out?.grid?.length ?? 0
+
   return (
-    <div className="resmap">
-      <div className="resmap__head">
-        <p className="mono">Ressource réelle, 2024 · registre national ODRÉ</p>
-        <Seg label="Indicateur" value={metric} onChange={setMetric} options={[{ id: 'lf', label: 'Facteur de charge' }, { id: 'mw', label: 'Puissance installée' }]} />
-      </div>
-      <div className="demo__split demo__split--map">
-        <svg viewBox={`-10 -10 ${FR_W + 20} ${FR_H + 20}`} className="frmap" role="img" aria-label="Carte du facteur de charge éolien par région">
-          {Object.entries(REGIONS).map(([name, r]) => (
-            <path key={name} d={r.d} className={`frmap__choro${hover === name ? ' is-cur' : ''}`} style={{ fill: color(name) }}
-              onPointerEnter={() => setHover(name)} tabIndex={0} onFocus={() => setHover(name)} aria-label={name} />
-          ))}
-        </svg>
-        <aside className="sitecard">
-          <p className="mono sitecard__k">Région</p>
-          <h4 className="sitecard__name">{hover}</h4>
-          <dl className="sitecard__dl">
-            <div><dt>Facteur de charge moyen</dt><dd>{l ? `${fmt(l.lf, 1)} %` : 'pas de parc ≥ 12 MW'}</dd></div>
-            <div><dt>Parcs de 12 MW et plus</dt><dd>{l ? l.n : 0}</dd></div>
-            <div><dt>Éolien installé</dt><dd>{fmt(cur.wind)} MW</dd></div>
-            <div><dt>Solaire installé</dt><dd>{fmt(cur.solar)} MW</dd></div>
-          </dl>
-          <p className="sitecard__fact"><span className="mono">À lire</span> Les Hauts-de-France et le Grand Est concentrent la puissance, mais le vent souffle plus régulièrement dans le couloir du Rhône et en Occitanie (tramontane, mistral). Le facteur de charge compare l’énergie produite à ce qu’une production à pleine puissance toute l’année aurait donné.</p>
-        </aside>
-      </div>
-    </div>
+    <svg viewBox={`0 0 ${CW} ${CH}`} className="plot wd__svg" role="img" aria-label={`${c.q} Modèle : ${MODELS[m].name}`}>
+      {yt.map((v) => (
+        <g key={`y${v}`}><line className="plot__grid" x1={PAD.l} x2={CW - PAD.r} y1={y(v)} y2={y(v)} /><text className="plot__ax" x={PAD.l - 8} y={y(v) + 3} textAnchor="end">{unitLabel(v)}</text></g>
+      ))}
+      {xt.map((v) => <text key={`x${v}`} className="plot__ax" x={x(v)} y={CH - PAD.b + 16} textAnchor="middle">{unitLabel(v)}</text>)}
+      <text className="plot__ax wd__axl" x={CW - PAD.r} y={CH - 4} textAnchor="end">{a.x}</text>
+      <text className="plot__ax wd__axl" x={PAD.l} y={PAD.t - 2} textAnchor="start" dy="-2">{a.y}</text>
+
+      {out?.grid && out.grid.map((row, j) => row.map((p, i) => (
+        <rect key={`${i}-${j}`} x={x(a.x0 + (i * (a.x1 - a.x0)) / GX)} y={y(a.y0 + ((j + 1) * (a.y1 - a.y0)) / GY)}
+          width={(CW - PAD.l - PAD.r) / GX + 0.5} height={(CH - PAD.t - PAD.b) / GY + 0.5}
+          style={{ fill: `color-mix(in oklab, var(--blue) ${Math.round(p * 80)}%, var(--bg))` }} />
+      )))}
+
+      {c.zone && <g><rect className="wd__zone" x={x(c.zone.x0)} y={PAD.t} width={x(c.zone.x1) - x(c.zone.x0)} height={CH - PAD.t - PAD.b} /><text className="plot__ax wd__zonet" x={x(c.zone.x1) - 4} y={PAD.t + 12} textAnchor="end">{c.zone.label}</text></g>}
+      {c.split != null && <g><line className="plot__mark" x1={x(c.split - 0.5)} x2={x(c.split - 0.5)} y1={PAD.t} y2={CH - PAD.b} /><text className="plot__ax" x={x(c.split - 0.5) + 6} y={CH - PAD.b - 6}>prévision →</text></g>}
+
+      {c.kind === 'time' ? (
+        <>
+          <path className="wd__hist" d={path(c.pts.filter((p) => !p.test).map((p) => [x(p.x), y(p.y)]))} />
+          <path className="wd__truth" d={path(c.pts.filter((p) => p.test || p.x === c.split! - 1).map((p) => [x(p.x), y(p.y)]))} />
+        </>
+      ) : c.kind === 'clf' ? (
+        c.pts.map((p, i) => <circle key={i} cx={x(p.x)} cy={y(p.y)} r={p.c ? 3.2 : 2} className={p.c ? 'wd__pos' : 'wd__neg'} />)
+      ) : (
+        c.pts.map((p, i) => <circle key={i} cx={x(p.x)} cy={y(p.y)} r={p.test ? 2.8 : 2.2} className={p.test ? 'plot__pt plot__pt--test' : 'plot__pt'} />)
+      )}
+
+      {band && <path className="wd__band" d={band} />}
+      {line && <path className="wd__fit" d={line} />}
+    </svg>
   )
 }
 
-function DangerDays() {
-  const [cut, setCut] = useState(25)
-  const days = useMemo(() => {
-    const r = rng(2024)
-    return Array.from({ length: 364 }, (_, i) => {
-      const season = Math.cos(((i - 15) / 365) * Math.PI * 2) // hiver = 1
-      const gust = Math.max(6, 15 + 5 * season + gauss(r) * 4.2 + (r() < 0.04 ? 9 : 0))
-      const storm = season < -0.2 && r() < 0.06
-      const ice = season > 0.7 && r() < 0.05
-      return { i, gust, storm, ice }
-    })
-  }, [])
-  const stops = days.filter((d) => d.gust >= cut || d.storm || d.ice)
-  const missed = days.filter((d) => d.gust >= 28 && d.gust < cut).length
-  const lost = stops.length * 0.55 * 24 * 12 // MWh, parc de 12 MW
-  return (
-    <div className="danger">
-      <p className="mono">Une année simulée pour un parc de 12 MW</p>
-      <div className="danger__cal" role="img" aria-label="Calendrier des jours d'arrêt">
-        {days.map((d) => {
-          const k = d.storm ? 'storm' : d.ice ? 'ice' : d.gust >= cut ? 'gust' : d.gust >= 28 ? 'miss' : ''
-          return <span key={d.i} className={`danger__d${k ? ` is-${k}` : ''}`} title={`Jour ${d.i + 1} · rafale ${fmt(d.gust, 0)} m/s`} />
-        })}
-      </div>
-      <p className="demo__legend">
-        <span className="key key--gust" /> arrêt rafales <span className="key key--storm" /> orage, foudre, grêle <span className="key key--ice" /> givre <span className="key key--miss" /> rafale dangereuse non couverte
-      </p>
-      <div className="demo__controls demo__controls--grid">
-        <Range label="Seuil d’arrêt sur rafale prévue" value={cut} min={20} max={32} unit=" m/s" onChange={setCut} />
-      </div>
-      <div className="demo__kpis">
-        <Tile tone="blue" label="jours d’arrêt préventif" value={stops.length} />
-        <Tile label="production sacrifiée" value={`${fmt(lost)} MWh`} />
-        <Tile tone={missed ? undefined : 'gold'} label="jours à risque non couverts (≥ 28 m/s)" value={missed} />
-      </div>
-    </div>
-  )
+function Legend({ c }: { c: WCase }) {
+  if (c.kind === 'clf') return <p className="demo__legend"><span className="key wd-k wd-k--pos" /> nuit avec givre <span className="key wd-k wd-k--neg" /> sans givre <span className="key wd-k wd-k--heat" /> probabilité prédite (plus foncé = plus probable)</p>
+  if (c.kind === 'time') return <p className="demo__legend"><span className="key wd-k wd-k--hist" /> historique (entraînement) <span className="key wd-k wd-k--truth" /> réalité sur la période de test <span className="key wd-k wd-k--fit" /> prévision <span className="key wd-k wd-k--band" /> bande à 80 %</p>
+  return <p className="demo__legend"><span className="key key--dot" /> entraînement <span className="key key--gold" /> test (jamais vu) <span className="key wd-k wd-k--fit" /> modèle <span className="key wd-k wd-k--band" /> bande à 80 %</p>
 }
+
+const fmtScore = (c: WCase, v: number) => (c.kind === 'clf' ? fmt(v, 3) : `${fmt(v, v < 10 ? 2 : v < 100 ? 1 : 0)} ${c.unit}`)
 
 export default function Wind() {
-  const [c, setC] = useState<Case>('j1')
+  const cases = useMemo(windCases, [])
+  const [params] = useSearchParams()
+  const root = useRef<HTMLDivElement>(null)
+  const [ci, setCi] = useState(() => Math.max(0, cases.findIndex((k) => k.id === params.get('cas'))))
+  useEffect(() => {
+    if (params.get('cas')) setTimeout(() => { if (root.current) scrollToEl(root.current) }, 1500)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const c = cases[ci]
+  const [m, setM] = useState<MId>(c.pick)
+  const [, bump] = useState(0)
+  const [ts, setTs] = useState<TStatus>({ state: 'idle', backend: '', ms: null })
+  useEffect(() => onStatus(setTs), [])
+
+  // Le modèle sélectionné est calculé tout de suite ; les autres, un par un, sans bloquer la page.
+  if (m !== 'timestral' && !memo.has(K(c, m))) memo.set(K(c, m), c.run(m))
+  useEffect(() => {
+    let alive = true
+    const todo = c.models.filter((k) => k !== 'timestral' && !memo.has(K(c, k)))
+    const step = () => {
+      const k = todo.shift()
+      if (!alive || !k) return
+      if (!memo.has(K(c, k))) memo.set(K(c, k), c.run(k))
+      bump((v) => v + 1)
+      setTimeout(step, 16)
+    }
+    const t = setTimeout(step, 60)
+    return () => { alive = false; clearTimeout(t) }
+  }, [c])
+
+  // Timestral : prévision zero-shot du vrai modèle, dans un worker.
+  useEffect(() => {
+    if (m !== 'timestral' || !c.ts || memo.has(K(c, m))) return
+    let alive = true
+    const { y, h } = c.ts
+    tForecast(y.map((v) => Math.round(v * 1e4) / 1e4), h).then((r) => {
+      if (!alive || !r) return
+      const truth = c.pts.filter((p) => p.test).map((p) => p.y)
+      const fc = Array.from({ length: h }, (_, i) => ({ y: r.q[10][i], lo: r.q[2][i], hi: r.q[18][i] }))
+      memo.set(K(c, 'timestral'), {
+        score: rmse(fc.map((b) => b.y), truth),
+        cover: fc.filter((b, i) => truth[i] >= b.lo && truth[i] <= b.hi).length / h,
+        fc,
+      })
+      bump((v) => v + 1)
+    })
+    return () => { alive = false }
+  }, [c, m])
+
+  const pick = (i: number) => { setCi(i); setM(cases[i].pick) }
+  const out = memo.get(K(c, m))
+  const best = memo.get(K(c, c.pick))
+  const info = MODELS[m]
+  const rows = c.models.map((k) => ({ k, o: memo.get(K(c, k)) }))
+  const known = rows.filter((r) => r.o).map((r) => r.o!.score)
+  const max = Math.max(...known, 1e-9)
+  const sorted = [...rows].sort((a, b) => (a.o ? a.o.score : Infinity) - (b.o ? b.o.score : Infinity))
+  const champion = sorted[0]?.o ? sorted[0].k : null
+  const ratio = out && best && m !== c.pick ? out.score / best.score : null
+
   return (
-    <div className="demo">
-      <div className="demo__controls">
-        <Seg label="Question" value={c} onChange={setC} options={[
-          { id: 'j1', label: 'Demain' }, { id: 'lt', label: '20 ans' }, { id: 'ext', label: 'Rafale extrême' }, { id: 'danger', label: 'Jour dangereux' },
-        ]} />
+    <div className="demo wd" ref={root}>
+      <nav className="wd__cases" aria-label="Choisir un cas">
+        {cases.map((k, i) => (
+          <button key={k.id} type="button" className={`wd__case${i === ci ? ' is-on' : ''}`} onClick={() => pick(i)} aria-pressed={i === ci}>
+            <span className="mono">{String(i + 1).padStart(2, '0')}</span>
+            <b>{k.label}</b>
+            <small>{MODELS[k.pick].short}</small>
+          </button>
+        ))}
+      </nav>
+
+      <header className="wd__head">
+        <p className="mono">Cas {ci + 1} sur {cases.length} · {c.kind === 'time' ? 'série temporelle' : c.kind === 'clf' ? 'classification' : 'régression'}</p>
+        <h3 className="wd__q">{c.q}</h3>
+        <p className="wd__lesson">{c.lesson}.</p>
+      </header>
+
+      <div className="wd__models" role="group" aria-label="Modèle affiché">
+        {c.models.map((k) => (
+          <button key={k} type="button" className={`wd__chip${k === m ? ' is-on' : ''}${k === c.pick ? ' is-pick' : ''}`} onClick={() => setM(k)} aria-pressed={k === m}>
+            {k === c.pick && <span aria-hidden="true">★ </span>}{MODELS[k].short}
+            {k === 'timestral' && <small> · IA, 21 Mo</small>}
+          </button>
+        ))}
       </div>
-      <Leaderboard c={c} />
-      {c === 'danger' ? <DangerDays /> : <ResourceMap />}
+
+      <div className="wd__body">
+        <figure className="wd__fig">
+          {out ? <Chart c={c} out={out} m={m} /> : (
+            <div className="wd__wait">
+              <Chart c={c} out={undefined} m={m} />
+              <p className="mono">{ts.state === 'error' ? 'Le modèle n’a pas pu être chargé dans ce navigateur.' : ts.state === 'ready' ? 'Prévision en cours…' : 'Chargement de Timestral-5M (21 Mo, une seule fois)…'}</p>
+            </div>
+          )}
+          <Legend c={c} />
+        </figure>
+
+        <aside className="wd__side">
+          <p className="mono wd__fam">{MFAMS[info.fam]}{m === c.pick ? ' · recommandé ici' : ''}</p>
+          <h4 className="wd__name">{info.name}</h4>
+          <div className="wd__score">
+            <div><span className="mono">{c.kind === 'clf' ? 'Score de Brier' : 'Erreur sur le test'}</span><b>{out ? fmtScore(c, out.score) : '…'}</b><small>{c.kind === 'clf' ? '0 = parfait' : 'plus bas = mieux'}</small></div>
+            {c.kind === 'clf'
+              ? <div><span className="mono">AUC</span><b>{out?.sub ? out.sub.replace('AUC ', '').replace('.', ',') : '…'}</b><small>1 = classement parfait</small></div>
+              : <div><span className="mono">Bande à 80 %</span><b>{out?.cover != null ? `${Math.round(out.cover * 100)} %` : '…'}</b><small>des points de test dedans</small></div>}
+          </div>
+          {ratio != null && <p className={`wd__ratio${ratio > 1.03 ? ' is-worse' : ratio < 0.97 ? ' is-better' : ''}`}>{ratio > 1.03 ? `${fmt(ratio, 1)} × l’erreur du modèle recommandé` : ratio < 0.97 ? `${fmt((1 - ratio) * 100)} % d’erreur en moins que le recommandé, mais lisez pourquoi on ne le retient pas` : 'Au niveau du modèle recommandé'}</p>}
+          <p className="wd__note">{c.notes[m]}</p>
+          <p className="wd__idea"><span className="mono">Principe</span> {info.idea}</p>
+          <div className="wd__pc">
+            <div><span className="mono">Forces</span><ul>{info.pros.map((t) => <li key={t}>{t}</li>)}</ul></div>
+            <div><span className="mono">Faiblesses</span><ul>{info.cons.map((t) => <li key={t}>{t}</li>)}</ul></div>
+          </div>
+          <p className="wd__unc"><span className="mono">Incertitude</span> {m === 'timestral' ? 'Native : le modèle sort 21 quantiles, la bande va du 10e au 90e centile.' : c.kind === 'clf' ? 'Le modèle donne une probabilité, notée par le score de Brier (0 = parfait).' : c.kind === 'time' ? 'Bande tirée d’un test rétrospectif : on rejoue la prévision une période plus tôt et on mesure l’erreur, pas à pas.' : m === 'gp' ? 'Native : chaque point a son écart type, qui grandit loin des données.' : 'Bande conforme : 80 % des erreurs sur un jeu de calibration mis de côté tiennent dedans.'}</p>
+        </aside>
+      </div>
+
+      <div className="wd__why">
+        <p className="mono">★ Pourquoi {MODELS[c.pick].name} ici</p>
+        <p>{c.pickWhy}</p>
+      </div>
+
+      <div className="wd__board">
+        <p className="mono wd__bt">Tous les modèles, même jeu de test · {c.metric}</p>
+        <ol className="lb__list">
+          {sorted.map(({ k, o }) => (
+            <li key={k} className={`lb__row wd__row${k === c.pick ? ' is-win' : ''}${k === m ? ' is-cur' : ''}`}>
+              <button type="button" className="lb__n wd__rn" onClick={() => setM(k)}>{MODELS[k].short}{k === champion && k !== c.pick && <small> · meilleur score brut</small>}</button>
+              <span className="lb__track"><span className="lb__fill" style={{ width: o ? `${(o.score / max) * 100}%` : '0%' }} /></span>
+              <b className="lb__v">{o ? fmt(o.score, o.score < 10 ? 2 : o.score < 100 ? 1 : 0) : k === 'timestral' ? <button type="button" className="wd__load" onClick={() => setM(k)}>charger</button> : '…'}</b>
+            </li>
+          ))}
+        </ol>
+        <p className="wd__foot">Données simulées pour l’illustration, formes réalistes. Chaque modèle est réellement entraîné dans votre navigateur ; le score se lit à la décimale près, l’ordre peut varier d’un cas réel à l’autre. Le meilleur score brut n’est pas toujours le bon choix : lisibilité, extrapolation et coût de maintenance comptent aussi.</p>
+      </div>
     </div>
   )
 }

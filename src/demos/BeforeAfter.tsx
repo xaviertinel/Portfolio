@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import type { Project } from '../data/projects'
-import { fmt, gauss, path, rng } from '../lib/util'
+import { fmt, gauss, rng } from '../lib/util'
 import { Link } from 'react-router-dom'
 
 // ────────────────────────────────────────────────────────────────
@@ -109,46 +109,6 @@ function OneeAfter() {
   )
 }
 
-/* ─────────── Éolien : prévision et bande ─────────── */
-function windData() {
-  const r = rng(77)
-  return Array.from({ length: 30 }, (_, i) => {
-    const base = 42 + 22 * Math.sin(i / 3.2) + gauss(r) * 6
-    const real = Math.max(2, base + gauss(r) * 9 + (i === 9 || i === 21 ? 26 : 0))
-    return { i, f: Math.max(4, base), real, lo: Math.max(0, base - 13), hi: base + 13 }
-  })
-}
-function WindBefore() {
-  const d = windData().slice(0, 10)
-  return (
-    <div className="ba__sheet" role="img" aria-label="Version avant : tableau de chiffres">
-      <div className="ba__sheetbar mono">KPI_prod_parc_mensuel · Tableau</div>
-      <table><thead><tr><th>Jour</th><th>Prévu (MWh)</th><th>Réalisé (MWh)</th><th>Écart %</th></tr></thead>
-        <tbody>{d.map((x) => <tr key={x.i}><td>J{x.i + 1}</td><td>{fmt(x.f * 10)}</td><td>{fmt(x.real * 10)}</td><td>{fmt(((x.real - x.f) / x.f) * 100, 1)}</td></tr>)}</tbody></table>
-    </div>
-  )
-}
-function WindAfter() {
-  const d = windData()
-  const x = (i: number) => 40 + (i * (VW - 60)) / 29
-  const y = (v: number) => VH - 30 - (v / 100) * (VH - 60)
-  const out = d.filter((p) => p.real > p.hi || p.real < p.lo)
-  const mape = d.reduce((a, p) => a + Math.abs(p.real - p.f) / p.real, 0) / d.length
-  const band = path(d.map((p) => [x(p.i), y(p.hi)])) + ' ' + path([...d].reverse().map((p) => [x(p.i), y(p.lo)])).replace('M', 'L') + 'Z'
-  return (
-    <div>
-      <p className="ba__title">Erreur moyenne de {fmt(mape * 100, 0)} % ; <span className="is-bad">{out.length} jours</span> sortent de la fourchette, tous lors de fronts orageux.</p>
-      <svg viewBox={`0 0 ${VW} ${VH}`} className="ba__svg" role="img" aria-label="Version après : prévision avec bande d'incertitude">
-        <path d={band} className="ba__band" />
-        <path d={path(d.map((p) => [x(p.i), y(p.f)]))} className="ba__fline" />
-        <path d={path(d.map((p) => [x(p.i), y(p.real)]))} className="ba__rline" />
-        {out.map((p) => <circle key={p.i} cx={x(p.i)} cy={y(p.real)} r={6} className="ba__outlier" />)}
-        <text x={x(29)} y={y(d[29].f) - 10} textAnchor="end" className="ba__val">prévision P10 · P90</text>
-      </svg>
-    </div>
-  )
-}
-
 /* ─────────── Monte Carlo : un chiffre contre une distribution ─────────── */
 function McBefore() {
   return (
@@ -186,7 +146,6 @@ function McAfter() {
 const PAIRS: Record<string, [() => ReactNode, () => ReactNode]> = {
   'enedis-veille-mobilite': [FleetBefore, FleetAfter],
   'onee-rapprochement-inventaire': [OneeBefore, OneeAfter],
-  'edf-ps-prediction-eolien': [WindBefore, WindAfter],
   'cre-dgec-monte-carlo-irve': [McBefore, McAfter],
 }
 

@@ -6,6 +6,8 @@ import { scrollToEl } from '../lib/motion'
 
 const Palettes = lazy(() => import('../resources/Palettes'))
 const ChartChooser = lazy(() => import('../resources/ChartChooser'))
+const ModelChooser = lazy(() => import('../resources/ModelChooser'))
+const Sketch = lazy(() => import('../resources/Sketch'))
 const Diagnostic = lazy(() => import('../resources/Diagnostic'))
 const PromptImprover = lazy(() => import('../resources/PromptImprover'))
 const GridNow = lazy(() => import('../resources/GridNow'))
@@ -18,6 +20,8 @@ const OpenData = lazy(() => import('../resources/OpenData'))
 export const RESOURCE_LIST: { id: string; title: string; tag: string; note: string; node: () => ReactNode }[] = [
   { id: 'palettes', title: 'Palettes et design system BI', tag: 'Couleur', note: 'Un générateur façon Coolors, 381 palettes réfléchies, la simulation du daltonisme et un design system complet pour vos tableaux de bord.', node: () => <Palettes /> },
   { id: 'visuel', title: 'Quel visuel choisir ?', tag: 'Dataviz', note: 'Un parcours en trois questions, 28 fiches de graphiques et un atelier pour désencombrer pas à pas.', node: () => <ChartChooser /> },
+  { id: 'modele', title: 'Quel modèle pour prédire ma donnée ?', tag: 'Machine learning', note: 'Cinq questions au plus, 24 fiches de modèles avec forces et faiblesses, et un cas éolien où voir chacun tourner.', node: () => <ModelChooser /> },
+  { id: 'dessin', title: 'Dessinez, il prédit', tag: 'IA · séries temporelles', note: 'Tracez le début d’une courbe : Timestral, le modèle de Mistral AI, prédit la suite avec sa fourchette, directement dans votre navigateur. Puis découvrez quel modèle classique s’en approche le plus.', node: () => <Sketch /> },
   { id: 'diagnostic', title: 'Diagnostic express de votre projet data', tag: 'Méthode', note: 'Décrivez votre situation : le plan détaillé et le nombre de jours se calculent en direct.', node: () => <Diagnostic /> },
   { id: 'prompt', title: 'Améliorateur de prompt', tag: 'IA', note: 'Votre demande à une IA, notée sur huit bonnes pratiques et restructurée.', node: () => <PromptImprover /> },
   { id: 'reseau', title: 'Le réseau électrique, en direct', tag: 'Énergie · temps réel', note: 'Mix de production, CO₂ par kWh et meilleur moment pour lancer vos machines, d’après RTE.', node: () => <GridNow /> },
@@ -59,7 +63,7 @@ export default function Resources() {
           <p className="mono label">Gratuit · sans inscription · calculé dans votre navigateur</p>
           <SplitTitle className="page__title" delay={0.5}>Ressources</SplitTitle>
           <Reveal delay={0.7}>
-            <p className="page__lede">Dix outils que j’utilise en mission, ou que j’aurais aimé avoir sous la main : couleur et dataviz, méthode, IA, énergie, statistiques, données ouvertes. Servez-vous, partagez-les.</p>
+            <p className="page__lede">Douze outils que j’utilise en mission, ou que j’aurais aimé avoir sous la main : couleur et dataviz, machine learning, méthode, IA, énergie, statistiques, données ouvertes. Servez-vous, partagez-les.</p>
           </Reveal>
         </div>
       </section>
