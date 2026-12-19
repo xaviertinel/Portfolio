@@ -16,10 +16,16 @@ export function LoadCurves() {
   useEffect(() => {
     const cv = ref.current!
     const ctx = cv.getContext('2d')!
-    const css = getComputedStyle(document.documentElement)
-    const paper = css.getPropertyValue('--paper').trim() || '#f1efe9'
-    const ink = css.getPropertyValue('--ink').trim() || '#0d0d0c'
-    const signal = css.getPropertyValue('--signal').trim() || '#ff4f1a'
+    let paper = '#f1efe9', ink = '#0d0d0c', signal = '#e8b21a'
+    const readColors = () => {
+      const css = getComputedStyle(document.documentElement)
+      paper = css.getPropertyValue('--paper').trim() || paper
+      ink = css.getPropertyValue('--ink').trim() || ink
+      signal = css.getPropertyValue('--signal').trim() || signal
+    }
+    readColors()
+    const onNight = () => requestAnimationFrame(readColors)
+    window.addEventListener('xt:night', onNight)
     const still = reduced()
 
     // Bruit déterministe par jour, lissé : chaque courbe garde sa personnalité.
@@ -191,6 +197,7 @@ export function LoadCurves() {
       ro.disconnect()
       io.disconnect()
       window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('xt:night', onNight)
       document.removeEventListener('pointerleave', onLeave)
     }
   }, [])

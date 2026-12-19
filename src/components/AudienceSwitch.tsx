@@ -20,8 +20,10 @@ export function AudienceSwitch({ className = '' }: { className?: string }) {
     }
     place()
     document.fonts?.ready.then(place)
-    window.addEventListener('resize', place)
-    return () => window.removeEventListener('resize', place)
+    // Les libellés changent de largeur à la traduction : on suit chaque bouton.
+    const ro = new ResizeObserver(place)
+    wrap.current?.querySelectorAll('button').forEach((b) => ro.observe(b))
+    return () => ro.disconnect()
   }, [audience])
   return (
     <div ref={wrap} className={`aswitch ${className}`} role="group" aria-label="Vous êtes">

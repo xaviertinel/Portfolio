@@ -16,7 +16,9 @@ const TOPICS: { id: Topic; label: string; prompt: string }[] = [
 /** Formulaire sans serveur : il prépare un e-mail dans votre messagerie. */
 export default function Contact() {
   const [params] = useSearchParams()
-  const initial = (['recrutement', 'mission', 'autre'] as Topic[]).find((t) => t === params.get('sujet')) ?? 'recrutement'
+  const raw = params.get('sujet') ?? ''
+  const alias: Record<string, Topic> = { flotte: 'mission', dataviz: 'mission', diagnostic: 'mission', jeu: 'autre', livre: 'autre' }
+  const initial = (['recrutement', 'mission', 'autre'] as Topic[]).find((t) => t === raw) ?? alias[raw] ?? 'recrutement'
   const [topic, setTopic] = useState<Topic>(initial)
   const [name, setName] = useState('')
   const [org, setOrg] = useState('')

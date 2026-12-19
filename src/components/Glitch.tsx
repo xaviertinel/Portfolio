@@ -1,0 +1,78 @@
+import { useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
+import { reduced } from '../lib/motion'
+
+/**
+ * Effet « décodage » façon terminal : les petits textes techniques se brouillent en
+ * caractères #/?1… puis se recomposent de gauche à droite, au survol et à l'entrée à l'écran.
+ * Une seule couche globale, par délégation d'événements : aucun composant à modifier.
+ */
+const GLYPHS = '#/?1!<>_[]{}=+*%$&@0|\\^~'
+const HOVER = '[data-glitch], .mono, .label, .header__link, .btn, .chip, .link-arrow, .tool-badge, .menu__hint'
+const busy = new WeakSet<Element>()
+
+function textNodeOf(el: Element): Text | null {
+  // Uniquement les éléments dont le contenu est un seul nœud texte court : la mise en page ne bouge pas.
+  const nodes = Array.from(el.childNodes).filter((n) => n.nodeType !== Node.COMMENT_NODE)
+  if (nodes.length !== 1 || nodes[0].nodeType !== Node.TEXT_NODE) return null
+  const t = nodes[0] as Text
+  const len = (t.nodeValue ?? '').trim().length
+  return len > 0 && len <= 64 ? t : null
+}
+
+export function decode(el: Element, speed = 1) {
+  if (reduced() || busy.has(el)) return
+  const node = textNodeOf(el)
+  if (!node) return
+  const original = node.nodeValue ?? ''
+  busy.add(el)
+  const start = performance.now()
+  const total = Math.min(520, 160 + original.length * 14) / speed
+  let last = original
+  const frame = (now: number) => {
+    // React a réécrit le texte entre-temps : on s'arrête sans rien écraser.
+    if (node.nodeValue !== last) { busy.delete(el); return }
+    const p = Math.min(1, (now - start) / total)
+    const solved = Math.floor(p * original.length)
+    let out = ''
+    for (let i = 0; i < original.length; i++) {
+      const c = original[i]
+      out += i < solved || c === ' ' ? c : GLYPHS[(Math.random() * GLYPHS.length) | 0]
+    }
+    node.nodeValue = last = p >= 1 ? original : out
+    if (p < 1) requestAnimationFrame(frame)
+    else busy.delete(el)
+  }
+  requestAnimationFrame(frame)
+}
+
+export function GlitchLayer() {
+  const { pathname } = useLocation()
+
+  useEffect(() => {
+    if (reduced()) return
+    const over = (e: PointerEvent) => {
+      const el = (e.target as Element | null)?.closest?.(HOVER)
+      if (!el) return
+      // Un bouton contient souvent un <span> : on décode le premier descendant purement textuel.
+      const target = textNodeOf(el) ? el : el.querySelector(':scope > span, :scope > *')
+      if (target) decode(target, 1.4)
+    }
+    document.addEventListener('pointerover', over, { passive: true })
+    return () => document.removeEventListener('pointerover', over)
+  }, [])
+
+  // Entrée à l'écran : les étiquettes de section se décodent une fois.
+  useEffect(() => {
+    if (reduced()) return
+    const io = new IntersectionObserver((entries) => {
+      for (const en of entries) if (en.isIntersecting) { decode(en.target, 0.8); io.unobserve(en.target) }
+    }, { rootMargin: '0px 0px -12% 0px' })
+    const id = window.setTimeout(() => {
+      document.querySelectorAll('main .label, main .section-head .mono, main [data-glitch]').forEach((el) => io.observe(el))
+    }, 250)
+    return () => { window.clearTimeout(id); io.disconnect() }
+  }, [pathname])
+
+  return null
+}

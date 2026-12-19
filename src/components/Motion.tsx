@@ -78,8 +78,8 @@ export function Magnetic({ children, strength = 0.35, className = '' }: { childr
   useEffect(() => {
     const el = ref.current
     if (!el || reduced() || matchMedia('(pointer: coarse)').matches) return
-    const xTo = gsap.quickTo(el, 'x', { duration: 0.6, ease: 'elastic.out(1, 0.4)' })
-    const yTo = gsap.quickTo(el, 'y', { duration: 0.6, ease: 'elastic.out(1, 0.4)' })
+    const xTo = gsap.quickTo(el, 'x', { duration: 0.35, ease: 'power3.out' })
+    const yTo = gsap.quickTo(el, 'y', { duration: 0.35, ease: 'power3.out' })
     const move = (e: PointerEvent) => {
       const r = el.getBoundingClientRect()
       xTo((e.clientX - (r.left + r.width / 2)) * strength)

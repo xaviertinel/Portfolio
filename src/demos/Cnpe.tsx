@@ -1,0 +1,131 @@
+import { useMemo, useState } from 'react'
+import { FR_H, FR_W, REGIONS, project } from '../data/franceRegions'
+import { fmt } from '../lib/util'
+import { Seg, Tile } from './ui'
+
+// Données publiques : sites, réacteurs, paliers, mises en service (EDF, ASNR).
+type Palier = '900' | '1300' | '1450' | 'EPR'
+type Cold = 'mer' | 'fleuve' | 'estuaire'
+type Site = { name: string; lat: number; lon: number; units: { p: Palier; mw: number; n: number }[]; cold: Cold; river: string; start: number; fact: string }
+
+export const CNPE: Site[] = [
+  { name: 'Belleville', lat: 47.51, lon: 2.875, units: [{ p: '1300', mw: 1310, n: 2 }], cold: 'fleuve', river: 'Loire', start: 1987, fact: 'Palier P’4, la version optimisée du 1 300 MW, comme Cattenom, Golfech, Nogent et Penly.' },
+  { name: 'Blayais', lat: 45.256, lon: -0.693, units: [{ p: '900', mw: 910, n: 4 }], cold: 'estuaire', river: 'Gironde', start: 1981, fact: 'Inondé lors de la tempête de 1999 : l’événement a refondu les règles de protection contre les crues de tout le parc.' },
+  { name: 'Bugey', lat: 45.798, lon: 5.27, units: [{ p: '900', mw: 910, n: 4 }], cold: 'fleuve', river: 'Rhône', start: 1978, fact: 'Le plus ancien site en exploitation depuis la fermeture de Fessenheim en 2020.' },
+  { name: 'Cattenom', lat: 49.415, lon: 6.218, units: [{ p: '1300', mw: 1300, n: 4 }], cold: 'fleuve', river: 'Moselle', start: 1986, fact: 'Lac artificiel du Mirgenbach pour le refroidissement, et un réseau électrique tourné vers l’Allemagne et le Luxembourg.' },
+  { name: 'Chinon', lat: 47.23, lon: 0.17, units: [{ p: '900', mw: 905, n: 4 }], cold: 'fleuve', river: 'Loire', start: 1982, fact: 'Le site abrite aussi les réacteurs graphite-gaz des débuts, en démantèlement.' },
+  { name: 'Chooz', lat: 50.09, lon: 4.79, units: [{ p: '1450', mw: 1500, n: 2 }], cold: 'fleuve', river: 'Meuse', start: 1996, fact: 'Palier N4 : les réacteurs les plus puissants du parc avant l’EPR, avec Civaux.' },
+  { name: 'Civaux', lat: 46.457, lon: 0.653, units: [{ p: '1450', mw: 1495, n: 2 }], cold: 'fleuve', river: 'Vienne', start: 1997, fact: 'Civaux 2, couplé en 1999, est resté le dernier réacteur mis en service en France pendant vingt-cinq ans.' },
+  { name: 'Cruas', lat: 44.633, lon: 4.757, units: [{ p: '900', mw: 915, n: 4 }], cold: 'fleuve', river: 'Rhône', start: 1983, fact: 'Une tour de refroidissement peinte, « Le Verseau », visible depuis l’A7.' },
+  { name: 'Dampierre', lat: 47.733, lon: 2.517, units: [{ p: '900', mw: 890, n: 4 }], cold: 'fleuve', river: 'Loire', start: 1980, fact: 'Quatre tours aéroréfrigérantes : la vapeur vue de l’autoroute, c’est de l’eau, pas de la fumée.' },
+  { name: 'Flamanville', lat: 49.537, lon: -1.882, units: [{ p: '1300', mw: 1330, n: 2 }, { p: 'EPR', mw: 1650, n: 1 }], cold: 'mer', river: 'Manche', start: 1985, fact: 'L’EPR, couplé au réseau en décembre 2024, est le réacteur le plus puissant de France : 1 650 MW.' },
+  { name: 'Golfech', lat: 44.107, lon: 0.845, units: [{ p: '1300', mw: 1310, n: 2 }], cold: 'fleuve', river: 'Garonne', start: 1990, fact: 'Ses tours de 178 m comptent parmi les plus hautes du parc.' },
+  { name: 'Gravelines', lat: 51.015, lon: 2.136, units: [{ p: '900', mw: 910, n: 6 }], cold: 'mer', river: 'mer du Nord', start: 1980, fact: 'Six réacteurs : la plus grande centrale d’Europe de l’Ouest par la puissance installée.' },
+  { name: 'Nogent', lat: 48.515, lon: 3.518, units: [{ p: '1300', mw: 1310, n: 2 }], cold: 'fleuve', river: 'Seine', start: 1987, fact: 'La centrale la plus proche de Paris, à une centaine de kilomètres en amont sur la Seine.' },
+  { name: 'Paluel', lat: 49.858, lon: 0.636, units: [{ p: '1300', mw: 1330, n: 4 }], cold: 'mer', river: 'Manche', start: 1984, fact: 'Quatre réacteurs de 1 300 MW au pied des falaises du pays de Caux.' },
+  { name: 'Penly', lat: 49.977, lon: 1.212, units: [{ p: '1300', mw: 1330, n: 2 }], cold: 'mer', river: 'Manche', start: 1990, fact: 'Site retenu pour la première paire d’EPR2 du nouveau programme nucléaire.' },
+  { name: 'Saint-Alban', lat: 45.404, lon: 4.755, units: [{ p: '1300', mw: 1335, n: 2 }], cold: 'fleuve', river: 'Rhône', start: 1985, fact: 'Refroidi directement par le Rhône, sans tour : la contrainte vient alors de la température du fleuve l’été.' },
+  { name: 'Saint-Laurent', lat: 47.72, lon: 1.578, units: [{ p: '900', mw: 915, n: 2 }], cold: 'fleuve', river: 'Loire', start: 1981, fact: 'Ses anciens réacteurs graphite-gaz ont connu en 1969 et 1980 les deux incidents de fusion de combustible les plus sérieux du nucléaire civil français.' },
+  { name: 'Tricastin', lat: 44.33, lon: 4.732, units: [{ p: '900', mw: 915, n: 4 }], cold: 'fleuve', river: 'Rhône', start: 1980, fact: 'Sa chaleur résiduelle a longtemps chauffé des serres… et une ferme aux crocodiles à Pierrelatte.' },
+]
+
+const PALIER_LABEL: Record<Palier, string> = { '900': '900 MW (CP0, CPY)', '1300': '1 300 MW (P4, P’4)', '1450': '1 450 MW (N4)', EPR: 'EPR, 1 650 MW' }
+// Production nucléaire française, TWh (RTE, bilans électriques)
+const PROD = [
+  { y: 2015, v: 416.8 }, { y: 2016, v: 384.0 }, { y: 2017, v: 379.1 }, { y: 2018, v: 393.2 }, { y: 2019, v: 379.5 },
+  { y: 2020, v: 335.4 }, { y: 2021, v: 360.7 }, { y: 2022, v: 279.0 }, { y: 2023, v: 320.4 }, { y: 2024, v: 361.7 },
+]
+
+const mwOf = (s: Site) => s.units.reduce((a, u) => a + u.mw * u.n, 0)
+const nOf = (s: Site) => s.units.reduce((a, u) => a + u.n, 0)
+const NOW = 2026
+
+export default function Cnpe() {
+  const [palier, setPalier] = useState<'all' | Palier>('all')
+  const [cold, setCold] = useState<'all' | Cold>('all')
+  const [hover, setHover] = useState<string>('Gravelines')
+
+  const visible = useMemo(() => CNPE.filter((s) =>
+    (palier === 'all' || s.units.some((u) => u.p === palier)) && (cold === 'all' || s.cold === cold)), [palier, cold])
+  const mw = visible.reduce((a, s) => a + mwOf(s), 0)
+  const reactors = visible.reduce((a, s) => a + nOf(s), 0)
+  const age = visible.length ? visible.reduce((a, s) => a + (NOW - s.start) * nOf(s), 0) / Math.max(1, reactors) : 0
+  const cur = CNPE.find((s) => s.name === hover) ?? CNPE[0]
+  const maxP = 420
+
+  return (
+    <div className="demo">
+      <div className="demo__controls">
+        <Seg label="Palier" value={palier} onChange={setPalier} options={[
+          { id: 'all', label: 'Tous paliers' }, { id: '900', label: '900 MW' }, { id: '1300', label: '1 300 MW' }, { id: '1450', label: '1 450 MW' }, { id: 'EPR', label: 'EPR' },
+        ]} />
+        <Seg label="Source froide" value={cold} onChange={setCold} options={[
+          { id: 'all', label: 'Toutes sources' }, { id: 'fleuve', label: 'Fleuve' }, { id: 'mer', label: 'Mer' }, { id: 'estuaire', label: 'Estuaire' },
+        ]} />
+      </div>
+
+      <div className="demo__kpis">
+        <Tile tone="blue" label="sites" value={visible.length} />
+        <Tile label="réacteurs" value={reactors} />
+        <Tile tone="gold" label="puissance installée" value={`${fmt(mw / 1000, 1)} GW`} />
+        <Tile label="âge moyen pondéré" value={`${fmt(age, 0)} ans`} />
+      </div>
+
+      <div className="demo__split demo__split--map">
+        <svg className="frmap" viewBox={`-10 -10 ${FR_W + 20} ${FR_H + 20}`} role="img" aria-label="Carte des 18 centrales nucléaires françaises">
+          {Object.entries(REGIONS).map(([name, r]) => <path key={name} className="frmap__region" d={r.d} />)}
+          {CNPE.map((s) => {
+            const [x, y] = project(s.lon, s.lat)
+            const on = visible.includes(s)
+            const r = 4 + Math.sqrt(mwOf(s)) / 9
+            return (
+              <g key={s.name} className={`frmap__site${on ? '' : ' is-off'}${hover === s.name ? ' is-cur' : ''}`}
+                onPointerEnter={() => setHover(s.name)} onFocus={() => setHover(s.name)} tabIndex={on ? 0 : -1}
+                role="button" aria-label={`${s.name}, ${nOf(s)} réacteurs, ${fmt(mwOf(s))} MW`}>
+                <circle cx={x} cy={y} r={r + 6} className="frmap__halo" />
+                <circle cx={x} cy={y} r={r} className={`frmap__dot frmap__dot--${s.cold}`} />
+                <text x={x + r + 5} y={y + 4} className="frmap__lbl">{s.name}</text>
+              </g>
+            )
+          })}
+        </svg>
+
+        <aside className="sitecard" aria-live="polite">
+          <p className="mono sitecard__k">CNPE · {cur.river}</p>
+          <h4 className="sitecard__name">{cur.name}</h4>
+          <dl className="sitecard__dl">
+            <div><dt>Réacteurs</dt><dd>{cur.units.map((u) => `${u.n} × ${fmt(u.mw)} MW`).join(' + ')}</dd></div>
+            <div><dt>Palier</dt><dd>{cur.units.map((u) => PALIER_LABEL[u.p]).join(', ')}</dd></div>
+            <div><dt>Puissance</dt><dd>{fmt(mwOf(cur))} MW</dd></div>
+            <div><dt>Mise en service</dt><dd>{cur.start}, il y a {NOW - cur.start} ans</dd></div>
+            <div><dt>Refroidissement</dt><dd>{cur.cold === 'mer' ? 'Eau de mer, circuit ouvert' : cur.cold === 'estuaire' ? 'Estuaire, circuit ouvert' : `${cur.river}`}</dd></div>
+          </dl>
+          <p className="sitecard__fact"><span className="mono">Le saviez-vous ?</span> {cur.fact}</p>
+        </aside>
+      </div>
+
+      <div className="prodbars">
+        <p className="mono prodbars__t">Production nucléaire française, TWh par an (RTE)</p>
+        <div className="prodbars__row">
+          {PROD.map((p) => (
+            <div key={p.y} className={`prodbars__col${p.y === 2022 ? ' is-low' : ''}`}>
+              <span className="prodbars__v">{fmt(p.v)}</span>
+              <span className="prodbars__bar" style={{ height: `${(p.v / maxP) * 100}%` }} />
+              <span className="prodbars__y">{p.y}</span>
+            </div>
+          ))}
+        </div>
+        <p className="prodbars__note">
+          <strong>2022 :</strong> 279 TWh, plus bas niveau depuis 1988. La découverte de fissures de corrosion sous contrainte a imposé des contrôles sur de nombreux réacteurs, en plus d’un programme de maintenance décalé par la crise sanitaire. C’est exactement là que le pilotage de la maintenance devient stratégique.
+        </p>
+      </div>
+
+      <ul className="facts">
+        <li><b>Un arrêt tous les 12 à 18 mois</b> par réacteur pour recharger le combustible et réaliser la maintenance programmée.</li>
+        <li><b>Une visite décennale tous les dix ans</b>, la quatrième conditionnant la poursuite au-delà de 40 ans.</li>
+        <li><b>Grand carénage :</b> un programme de plus de 60 Md€ pour prolonger et moderniser le parc.</li>
+        <li><b>Une pièce critique manquante</b> peut allonger un arrêt de plusieurs jours : chaque jour d’arrêt d’un réacteur de 1 300 MW, c’est environ 30 GWh non produits.</li>
+      </ul>
+    </div>
+  )
+}

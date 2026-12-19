@@ -50,15 +50,15 @@ export function Footer() {
           </div>
           <div>
             <p className="mono footer__h">Le saviez-vous ?</p>
-            <p className="footer__note">Des éclairs sont cachés dans tout le site. Le mode jeu les révèle.</p>
+            <p className="footer__note">Douze postes électriques sont cachés dans le site. Lancez Black-out et rétablissez le réseau avant 49 Hz.</p>
             <button type="button" className={`switch${game.on ? ' is-on' : ''}`} aria-pressed={game.on} onClick={game.toggle}>
               <span className="switch__knob" aria-hidden="true" />
-              <span className="mono">{game.on ? 'Mode jeu activé' : 'Activer le mode jeu'}</span>
+              <span className="mono">{game.on ? 'Partie en cours' : 'Jouer à Black-out'}</span>
             </button>
           </div>
           <div>
             <p className="mono footer__h">Colophon</p>
-            <p className="footer__note">Helvetica, React, GSAP et Lenis. Toutes les démos tournent sur des données synthétiques, dans votre navigateur.</p>
+            <p className="footer__note">Helvetica, React, GSAP et Lenis. Les démos tournent dans votre navigateur, sur des données publiques (citées) ou fictives (signalées).</p>
           </div>
         </div>
 

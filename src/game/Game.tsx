@@ -1,108 +1,285 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
-import { Icon } from '../design-system/Icon'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import { projects } from '../data/projects'
+import { isNight, setNight } from '../lib/night'
 
-/**
- * Mode jeu « Chasse aux kWh » : des éclairs sont cachés dans tout le site.
- * Chaque éclair trouvé recharge la batterie. La progression est gardée dans le navigateur.
- */
-export const KWH_IDS = [
-  'home-hero', 'home-methode', 'home-articles', 'projets', 'recruteurs', 'missions', 'a-propos', 'starter-pack', 'articles', 'ressources', 'contact',
-  ...projects.map((p) => `projet-${p.slug}`),
+// ────────────────────────────────────────────────────────────────
+//  BLACK-OUT. La fréquence du réseau chute : à 49,00 Hz, c'est le
+//  délestage. La nuit tombe sur le site, votre souris devient une lampe
+//  torche. Des postes électriques sont cachés dans les meilleurs coins
+//  du site : chacun remis en service remonte la fréquence.
+// ────────────────────────────────────────────────────────────────
+
+/** Où sont cachés les postes, et l'indice pour les trouver. */
+export const POSTES: { id: string; to: string; where: string }[] = [
+  { id: 'home-hero', to: '/', where: 'Accueil, près du titre' },
+  { id: 'home-methode', to: '/', where: 'Accueil, dans la méthode' },
+  { id: 'home-articles', to: '/', where: 'Accueil, vers les articles' },
+  { id: 'projets', to: '/projets', where: 'Liste des projets' },
+  { id: 'recruteurs', to: '/recruteurs', where: 'Page recruteurs' },
+  { id: 'missions', to: '/missions', where: 'Page missions' },
+  { id: 'a-propos', to: '/a-propos', where: 'À propos' },
+  { id: 'starter-pack', to: '/a-propos', where: 'À propos, dans le starter pack' },
+  { id: 'articles', to: '/articles', where: 'Articles' },
+  { id: 'ressources', to: '/ressources', where: 'Ressources' },
+  { id: 'contact', to: '/contact', where: 'Contact' },
+  { id: 'cv', to: '/cv', where: 'CV à la carte' },
+  { id: 'bibliotheque', to: '/bibliotheque', where: 'Bibliothèque' },
+  { id: 'livre-d-or', to: '/livre-d-or', where: 'Livre d’or' },
+  ...projects.map((p) => ({ id: `projet-${p.slug}`, to: `/projets/${p.slug}`, where: `Projet « ${p.short} »` })),
+]
+export const KWH_IDS = POSTES.map((p) => p.id)
+export const GOAL = 12
+
+const START = 49.7, FLOOR = 49.0, TOP = 50.0
+const DROP_PER_S = 0.0024 // ≈ 4 min 50 avant le délestage sans rien trouver
+const GAIN = 0.11
+const HINT_COST = 0.04
+
+const FACTS = [
+  'En Europe continentale, 50 Hz est la fréquence de 400 millions de clients : tout le monde tourne au même rythme.',
+  'Quand la consommation dépasse la production, les alternateurs ralentissent : la fréquence baisse.',
+  'Sous 49 Hz, les gestionnaires de réseau délestent automatiquement des clients pour éviter l’effondrement.',
+  'Le 28 avril 2025, la péninsule Ibérique a connu un black-out quasi total en quelques secondes.',
+  'Le 4 novembre 2006, une ligne coupée en Allemagne a privé de courant 15 millions d’Européens.',
+  'La réserve primaire européenne, 3 000 MW, réagit en moins de 30 secondes à un écart de fréquence.',
+  'L’inertie des grosses machines tournantes amortit les chocs : c’est un enjeu clé avec plus de solaire et d’éolien.',
+  'Les batteries stationnaires peuvent répondre en quelques millisecondes, bien plus vite qu’une turbine.',
+  'Les pics de consommation français tombent l’hiver vers 19 h : chauffage, cuisson, éclairage en même temps.',
+  'Record français : 102 GW appelés le 8 février 2012, par grand froid.',
+  'Un poste source transforme la haute tension du transport en moyenne tension pour la distribution : il y en a environ 2 200 en France.',
+  'Un réacteur de 1 300 MW qui décroche, c’est l’équivalent de plus d’un million de foyers qui perdent leur source d’un coup.',
+  'Le dispatching national de RTE surveille l’équilibre offre-demande à la seconde près, 24 h sur 24.',
+  'La fréquence électrique sert aussi d’horloge : certaines pendules la comptent pour donner l’heure.',
+]
+const EVENTS = [
+  { t: 'Pic de 19 h : chauffage et cuisson en même temps', d: 0.06 },
+  { t: 'Une ligne 400 kV déclenche après un orage', d: 0.08 },
+  { t: 'Le vent tombe sur la mer du Nord', d: 0.05 },
+  { t: 'Coucher de soleil : le solaire s’efface', d: 0.05 },
+  { t: 'Vague de froid annoncée', d: 0.07 },
+]
+const RANKS = [
+  { min: 0, t: 'Stagiaire au dispatching' }, { min: 25, t: 'Opérateur de conduite' },
+  { min: 50, t: 'Chef de quart' }, { min: 75, t: 'Ingénieur équilibre offre-demande' }, { min: 92, t: 'Légende du réseau' },
 ]
 
-type Game = { on: boolean; toggle: () => void; found: string[]; collect: (id: string) => void; reset: () => void }
-const Ctx = createContext<Game>({ on: false, toggle: () => {}, found: [], collect: () => {}, reset: () => {} })
+type Status = 'off' | 'play' | 'won' | 'lost'
+type Toast = { id: number; kind: 'find' | 'event'; text: string; sub?: string }
+type Game = {
+  on: boolean; status: Status; freq: number; found: string[]; elapsed: number; toasts: Toast[]
+  start: () => void; stop: () => void; toggle: () => void; collect: (id: string) => void; hint: () => string | null; reset: () => void
+}
+const Ctx = createContext<Game>({
+  on: false, status: 'off', freq: START, found: [], elapsed: 0, toasts: [],
+  start: () => {}, stop: () => {}, toggle: () => {}, collect: () => {}, hint: () => null, reset: () => {},
+})
 export const useGame = () => useContext(Ctx)
 
-const load = <T,>(key: string, fallback: T): T => {
-  try {
-    const v = localStorage.getItem(key)
-    return v ? (JSON.parse(v) as T) : fallback
-  } catch {
-    return fallback
-  }
-}
-const save = (key: string, v: unknown) => {
-  try {
-    localStorage.setItem(key, JSON.stringify(v))
-  } catch {
-    /* stockage indisponible : la partie vaut pour la session */
-  }
-}
+const BEST = 'xt:blackout:best'
 
 export function GameProvider({ children }: { children: ReactNode }) {
-  const [on, setOn] = useState(() => load('game:on', false))
-  const [found, setFound] = useState<string[]>(() => load<string[]>('game:found', []).filter((id) => KWH_IDS.includes(id)))
+  const [status, setStatus] = useState<Status>('off')
+  const [freq, setFreq] = useState(START)
+  const [found, setFound] = useState<string[]>([])
+  const [elapsed, setElapsed] = useState(0)
+  const [toasts, setToasts] = useState<Toast[]>([])
+  const nightBefore = useRef(false)
+  const factIdx = useRef(0)
+  const nextEvent = useRef(40)
+
+  const pushToast = useCallback((t: Omit<Toast, 'id'>) => {
+    const id = Date.now() + Math.random()
+    setToasts((x) => [...x.slice(-2), { ...t, id }])
+    window.setTimeout(() => setToasts((x) => x.filter((y) => y.id !== id)), 5200)
+  }, [])
+
+  const start = useCallback(() => {
+    nightBefore.current = isNight()
+    setNight(true)
+    setFreq(START); setFound([]); setElapsed(0); setToasts([])
+    factIdx.current = Math.floor(Math.random() * FACTS.length)
+    nextEvent.current = 40
+    setStatus('play')
+    document.documentElement.classList.add('is-game')
+  }, [])
+  const stop = useCallback(() => {
+    setStatus('off')
+    document.documentElement.classList.remove('is-game')
+    setNight(nightBefore.current)
+  }, [])
+  const toggle = useCallback(() => (status === 'off' ? start() : stop()), [status, start, stop])
+
+  // Horloge du jeu : une seule boucle, en pause si l'onglet est caché.
+  useEffect(() => {
+    if (status !== 'play') return
+    let last = performance.now()
+    const id = window.setInterval(() => {
+      const now = performance.now()
+      const dt = Math.min(1, (now - last) / 1000)
+      last = now
+      if (document.hidden) return
+      setElapsed((e) => {
+        const ne = e + dt
+        if (ne >= nextEvent.current) {
+          const ev = EVENTS[Math.floor(Math.random() * EVENTS.length)]
+          nextEvent.current = ne + 35 + Math.random() * 25
+          setFreq((f) => f - ev.d)
+          pushToast({ kind: 'event', text: ev.t, sub: `−${ev.d.toFixed(2).replace('.', ',')} Hz` })
+        }
+        return ne
+      })
+      setFreq((f) => f - DROP_PER_S * dt)
+    }, 250)
+    return () => window.clearInterval(id)
+  }, [status, pushToast])
 
   useEffect(() => {
-    document.documentElement.classList.toggle('is-game', on)
-    save('game:on', on)
-  }, [on])
-  useEffect(() => save('game:found', found), [found])
+    if (status === 'play' && freq <= FLOOR) { setStatus('lost'); setFreq(FLOOR) }
+  }, [freq, status])
 
-  const toggle = useCallback(() => setOn((v) => !v), [])
-  const collect = useCallback((id: string) => setFound((f) => (f.includes(id) ? f : [...f, id])), [])
-  const reset = useCallback(() => setFound([]), [])
-  const value = useMemo(() => ({ on, toggle, found, collect, reset }), [on, toggle, found, collect, reset])
+  const collect = useCallback((id: string) => {
+    if (status !== 'play') return
+    setFound((f) => {
+      if (f.includes(id)) return f
+      const nf = [...f, id]
+      setFreq((x) => Math.min(TOP, x + GAIN))
+      const fact = FACTS[factIdx.current++ % FACTS.length]
+      pushToast({ kind: 'find', text: `Poste ${nf.length} / ${GOAL} remis en service`, sub: fact })
+      if (nf.length >= GOAL) {
+        setStatus('won')
+        try {
+          const best = Number(localStorage.getItem(BEST) || 0)
+          const score = Math.round(1000 + Math.max(0, 600 - elapsed) * 2)
+          if (score > best) localStorage.setItem(BEST, String(score))
+        } catch { /* stockage indisponible */ }
+      }
+      return nf
+    })
+  }, [status, pushToast, elapsed])
+
+  const hint = useCallback(() => {
+    const left = POSTES.filter((p) => !found.includes(p.id))
+    if (!left.length) return null
+    const path = window.location.pathname.replace(/^\/Portfolio/, '').replace(/\/$/, '') || '/'
+    const here = left.find((p) => p.to === path)
+    const pick = here ?? left[Math.floor(Math.random() * left.length)]
+    setFreq((f) => f - HINT_COST)
+    return pick.to
+  }, [found])
+
+  const reset = useCallback(() => start(), [start])
+
+  const value = useMemo(() => ({
+    on: status !== 'off', status, freq, found, elapsed, toasts, start, stop, toggle, collect, hint, reset,
+  }), [status, freq, found, elapsed, toasts, start, stop, toggle, collect, hint, reset])
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
 
-/** Éclair à ramasser. Invisible hors mode jeu ou une fois trouvé. */
+/** Poste électrique caché. Visible seulement en partie, et sous la lampe torche. */
 export function Kwh({ id, style }: { id: string; style?: CSSProperties }) {
-  const { on, found, collect } = useGame()
-  if (!on || found.includes(id)) return null
+  const { status, found, collect } = useGame()
+  if (status !== 'play' || found.includes(id)) return null
   return (
-    <button type="button" className="kwh" style={style} onClick={() => collect(id)} aria-label="Ramasser un kWh">
-      <Icon name="bolt" size="sm" />
+    <button type="button" className="poste" style={style} onClick={() => collect(id)} aria-label="Remettre ce poste électrique en service" data-cursor="Rétablir">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 3 L7 29 M16 3 L25 29 M10 20 H22 M11.5 15 H20.5 M13 10 H19 M8 26 H24" />
+        <path className="poste__bolt" d="M17 12 l-3 6 h3 l-2 6 l6 -8 h-3 l2 -4 z" />
+      </svg>
     </button>
   )
 }
 
-/** Bouton d'en-tête qui active le mode jeu. */
-export function GameToggle() {
-  const { on, toggle } = useGame()
+/** Bouton d'appel, très visible, dans l'en-tête. */
+export function PlayButton({ className = '' }: { className?: string }) {
+  const { status, toggle } = useGame()
+  const on = status !== 'off'
   return (
-    <button type="button" className="game-toggle" aria-pressed={on} onClick={toggle}>
-      <Icon name="rocket-lunch" size="sm" />
-      <span>Mode jeu</span>
-      <span className="game-toggle__knob" aria-hidden="true" />
+    <button type="button" className={`play-btn ${className}${on ? ' is-on' : ''}`} onClick={toggle} aria-pressed={on}>
+      <span className="play-btn__dot" aria-hidden="true" />
+      <span>{on ? 'Quitter le jeu' : 'Jouer'}</span>
     </button>
   )
 }
 
-const RANKS = ['Pile bouton', 'Batterie de vélo', 'Borne de recharge', 'Poste source', 'Centrale à vous seul']
+const fmtHz = (f: number) => f.toFixed(2).replace('.', ',')
+const fmtT = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
-/** Tableau de bord du jeu : batterie, rang, remise à zéro. */
+/** Tableau de bord : fréquence, postes, indices, écrans de fin. */
 export function GameHud() {
-  const { on, found, reset, toggle } = useGame()
-  if (!on) return null
-  const total = KWH_IDS.length
-  const pct = Math.round((found.length / total) * 100)
-  const rank = RANKS[Math.min(RANKS.length - 1, Math.floor((found.length / total) * (RANKS.length - 1) + 0.001))]
-  const done = found.length === total
+  const g = useGame()
+  const [hintTo, setHintTo] = useState<string | null>(null)
+  if (g.status === 'off') return null
+  const pct = Math.max(0, Math.min(1, (g.freq - FLOOR) / (TOP - FLOOR)))
+  const danger = g.freq < 49.3
+  const score = Math.round((g.found.length / GOAL) * 100)
+  const rank = [...RANKS].reverse().find((r) => score >= r.min)!.t
+  const hintPage = hintTo ? POSTES.find((p) => p.to === hintTo && !g.found.includes(p.id)) : null
+
   return (
-    <aside className={`hud${done ? ' hud--done' : ''}`} aria-label="Chasse aux kWh">
-      <div className="hud__head">
-        <strong>Chasse aux kWh</strong>
-        <button type="button" className="hud__close" onClick={toggle} aria-label="Quitter le mode jeu">
-          <Icon name="cross" size="sm" />
-        </button>
+    <>
+      <aside className={`hud${danger ? ' is-danger' : ''}`} aria-label="Jeu Black-out" data-lenis-prevent>
+        <div className="hud__head">
+          <strong className="mono">BLACK-OUT</strong>
+          <button type="button" className="hud__close" onClick={g.stop} aria-label="Quitter le jeu">×</button>
+        </div>
+        <p className="hud__freq mono" aria-live="off"><b>{fmtHz(g.freq)}</b> Hz</p>
+        <div className="hud__gauge" role="meter" aria-valuemin={49} aria-valuemax={50} aria-valuenow={+g.freq.toFixed(2)} aria-label="Fréquence du réseau">
+          <span style={{ width: `${pct * 100}%` }} />
+          <i style={{ left: '0%' }}>49</i><i style={{ left: '50%' }}>49,5</i><i style={{ left: '100%' }}>50</i>
+        </div>
+        <div className="hud__postes" aria-label={`${g.found.length} postes sur ${GOAL}`}>
+          {Array.from({ length: GOAL }, (_, i) => <span key={i} className={i < g.found.length ? 'is-on' : ''} />)}
+        </div>
+        <p className="hud__line mono">{g.found.length} / {GOAL} postes · {fmtT(g.elapsed)}</p>
+        <div className="hud__actions">
+          <button type="button" className="hud__hint" onClick={() => setHintTo(g.hint())}>Indice (−0,04 Hz)</button>
+        </div>
+        {hintPage && <p className="hud__tip">Un poste vous attend : <Link to={hintPage.to}>{hintPage.where}</Link>. Balayez la page avec la lampe.</p>}
+      </aside>
+
+      <div className="toasts" aria-live="polite">
+        {g.toasts.map((t) => (
+          <div key={t.id} className={`toast is-${t.kind}`}>
+            <b>{t.text}</b>
+            {t.sub && <span>{t.sub}</span>}
+          </div>
+        ))}
       </div>
-      <div className="hud__battery" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={found.length}>
-        <span className="hud__charge" style={{ width: `${pct}%` }} />
-      </div>
-      <p className="hud__line" aria-live="polite">
-        <span className="mono">{found.length} / {total} kWh</span> · {rank}
-      </p>
-      <p className="hud__hint">
-        {done
-          ? 'Batterie pleine. Vous avez exploré tout le site : il ne reste plus qu’à m’écrire.'
-          : 'Des éclairs orange sont cachés sur chaque page et dans chaque projet. Cliquez pour recharger.'}
-      </p>
-      {found.length > 0 && (
-        <button type="button" className="xt-link hud__reset" onClick={reset}>Recommencer</button>
+
+      {(g.status === 'won' || g.status === 'lost') && (
+        <div className="endgame" role="dialog" aria-modal="true" aria-labelledby="end-title">
+          <div className="endgame__card">
+            <p className="mono">{g.status === 'won' ? 'Réseau rétabli' : 'Délestage à 49,00 Hz'}</p>
+            <h2 id="end-title" className="display-m">{g.status === 'won' ? 'La lumière revient.' : 'Black-out.'}</h2>
+            <p>{g.status === 'won'
+              ? `Douze postes remis en service en ${fmtT(g.elapsed)}. Votre grade : ${rank}.`
+              : `${g.found.length} postes rétablis sur ${GOAL}. Votre grade : ${rank}. Le réseau a besoin de vous, réessayez.`}</p>
+            <p className="endgame__fact"><span className="mono">Le saviez-vous ?</span> {FACTS[(g.found.length + 3) % FACTS.length]}</p>
+            <div className="btn-row">
+              <button type="button" className="btn btn--ink" onClick={g.reset}>Rejouer</button>
+              <button type="button" className="btn btn--line" onClick={g.stop}>Rallumer le site</button>
+              {g.status === 'won' && <Link to="/contact?sujet=jeu" className="btn btn--line" onClick={g.stop}>Me le dire</Link>}
+            </div>
+          </div>
+        </div>
       )}
-    </aside>
+    </>
+  )
+}
+
+/** Bandeau d'invitation (accueil). */
+export function GameBanner() {
+  const { status, start } = useGame()
+  if (status !== 'off') return null
+  return (
+    <section className="shell game-banner">
+      <div>
+        <p className="mono">Mini-jeu · 5 minutes</p>
+        <h3>Le réseau décroche. Rétablissez-le avant le black-out.</h3>
+        <p>La nuit tombe sur le site et votre souris devient une lampe torche. Douze postes électriques sont cachés dans les meilleurs coins du portfolio : retrouvez-les avant que la fréquence tombe à 49 Hz.</p>
+      </div>
+      <button type="button" className="btn btn--ink" onClick={start}>Lancer la partie</button>
+    </section>
   )
 }

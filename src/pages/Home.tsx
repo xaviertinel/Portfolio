@@ -5,7 +5,6 @@ import { projects } from '../data/projects'
 import { articles } from '../data/articles'
 import type { OrgKey } from '../data/tools'
 import { useAudience } from '../lib/audience'
-import { cvUrl, CV_FILENAME } from '../lib/assets'
 import { gsap, reduced, ScrollTrigger, useGSAP } from '../lib/motion'
 import { AudienceSwitch } from '../components/AudienceSwitch'
 import { LoadCurves } from '../components/LoadCurves'
@@ -13,7 +12,7 @@ import { OrgLogo } from '../components/Logos'
 import { Counter, Magnetic, Marquee, Reveal, ScrubText, SplitTitle } from '../components/Motion'
 import { ProjectThumb } from '../components/ProjectThumb'
 import { RESOURCE_LIST } from './Resources'
-import { Kwh } from '../game/Game'
+import { GameBanner, Kwh } from '../game/Game'
 
 const CLIENTS: OrgKey[] = ['edf', 'enedis', 'cre', 'onee', 'edfps', 'bearingpoint']
 
@@ -50,7 +49,7 @@ function Hero() {
         <div key={`c-${audience}`} className="hero__ctas swap">
           <Magnetic><Link to={h.cta.to} className="btn btn--ink" data-cursor="Go">{h.cta.label} →</Link></Magnetic>
           {'cv' in h.alt
-            ? <a className="btn btn--line" href={cvUrl} download={CV_FILENAME}>{h.alt.label} ↓</a>
+            ? <Link className="btn btn--line" to="/cv">{h.alt.label} ↓</Link>
             : <Link className="btn btn--line" to={h.alt.to}>{h.alt.label}</Link>}
         </div>
       </div>
@@ -85,7 +84,7 @@ function Manifesto() {
       <div className="kpis">
         {site.kpis.map((k) => (
           <div key={k.label} className="kpi">
-            <span className="kpi__v"><Counter to={k.value} suffix={k.suffix} /></span>
+            <span className="kpi__v"><Counter to={k.value} suffix={k.suffix} digits={(k as { digits?: number }).digits ?? 0} /></span>
             <span className="kpi__l">{k.label}</span>
           </div>
         ))}
@@ -130,14 +129,14 @@ function Selected() {
         <div className="hscroll__intro">
           <p className="mono label">(02) Projets choisis</p>
           <h2 id="sel-title" className="display">Cinq missions,<br />cinq démos<br />à manipuler.</h2>
-          <p className="hscroll__lede">Chaque projet a sa démo interactive, sur données synthétiques. Faites défiler, puis ouvrez celle qui vous parle.</p>
+          <p className="hscroll__lede">Chaque projet a sa démo interactive, sur données publiques ou fictives, toujours signalées. Faites défiler, puis ouvrez celle qui vous parle.</p>
           <Link to="/projets" className="link-arrow">Les 7 projets →</Link>
         </div>
         {list.map((p, i) => (
           <Link key={p.slug} to={`/projets/${p.slug}`} className="panel" data-cursor="Ouvrir">
             <div className="panel__top">
               <span className="panel__n mono">{String(i + 1).padStart(2, '0')} / {String(list.length).padStart(2, '0')}</span>
-              {p.org && <OrgLogo id={p.org} size={26} />}
+              {p.org && <OrgLogo id={p.org} size={26} link={false} />}
             </div>
             <div className="panel__thumbwrap"><ProjectThumb kind={p.demo} className="panel__thumb" /></div>
             <div className="panel__body">
@@ -260,6 +259,7 @@ export default function Home() {
       <Manifesto />
       <Selected />
       <Method />
+      <GameBanner />
       <Marquee speed={40} className="tagline-marquee" reverse>
         {site.marquee.map((m) => <span key={m} className="tagline-marquee__item">{m}<span className="star" aria-hidden="true">✳</span></span>)}
       </Marquee>

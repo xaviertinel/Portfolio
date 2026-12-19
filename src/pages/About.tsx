@@ -4,7 +4,7 @@ import { site } from '../data/site'
 import { starterPack } from '../data/starterpack'
 import { Reveal, SplitTitle } from '../components/Motion'
 import { Kwh } from '../game/Game'
-import { cvUrl, CV_FILENAME, packUrl } from '../lib/assets'
+import { packUrl } from '../lib/assets'
 
 function StarterPack() {
   const [id, setId] = useState(starterPack[0].id)
@@ -54,7 +54,7 @@ export default function About() {
           <Reveal className="about__text" stagger={0.1} delay={0.6}>
             {site.about.map((para, i) => <p key={i} className={i === 0 ? 'about__lead' : ''}>{para}</p>)}
             <div className="btn-row">
-              <a className="btn btn--ink" href={cvUrl} download={CV_FILENAME}>Télécharger le CV ↓</a>
+              <Link className="btn btn--ink" to="/cv">Télécharger le CV ↓</Link>
               <Link className="btn btn--line" to="/recruteurs">Le parcours détaillé</Link>
             </div>
           </Reveal>

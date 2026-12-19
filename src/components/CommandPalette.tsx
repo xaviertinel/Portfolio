@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { projects } from '../data/projects'
 import { articles } from '../data/articles'
 import { site } from '../data/site'
-import { cvUrl, CV_FILENAME } from '../lib/assets'
 import { lockScroll } from '../lib/motion'
 import { norm } from '../lib/util'
 import { useGame } from '../game/Game'
@@ -16,12 +15,12 @@ type Item = { id: string; group: string; label: string; hint?: string; run?: () 
 
 /** Questions fréquentes : réponses immédiates, sans serveur. */
 const FAQ: { q: string; a: string; k: string }[] = [
-  { q: 'Qui est Xavier en une phrase ?', a: "Ingénieur CentraleSupélec et ESCP, consultant en stratégie et data scientist dans l'énergie depuis 2021 : il transforme des données volumineuses en décisions.", k: 'qui profil resume bio' },
-  { q: 'Quelles compétences techniques ?', a: 'Python (pandas, scikit-learn), SQL, Power BI, Tableau, Excel avancé, statistiques, Monte Carlo, économétrie, machine learning.', k: 'competences stack python sql power bi' },
+  { q: 'Qui est Xavier en une phrase ?', a: "Ingénieur Centrale Paris et ESCP, cinq ans de conseil en stratégie et de data science dans l'énergie et le transport : il transforme des données volumineuses en décisions.", k: 'qui profil resume bio' },
+  { q: 'Quelles compétences techniques ?', a: 'Python (pandas, scikit-learn, LightGBM), SQL, Power BI, Tableau, statistiques, Monte Carlo, économétrie, machine learning, datavisualisation.', k: 'competences stack python sql power bi' },
   { q: 'Est-il disponible ?', a: `${site.status}. Écrivez à ${site.email}, réponse sous 48 h.`, k: 'disponible disponibilite recrutement cdi mission freelance' },
-  { q: 'Quels clients ?', a: 'EDF (nucléaire), Enedis, la CRE et la DGEC, EDF Power Solutions et l’ONEE au Maroc, via BearingPoint.', k: 'clients references entreprises' },
-  { q: 'Les démos utilisent-elles des données clients ?', a: 'Non. Toutes les démos tournent sur des données synthétiques, générées dans votre navigateur.', k: 'donnees confidentialite demo client' },
-  { q: 'Quelles langues ?', a: 'Français et espagnol (langues maternelles), anglais courant professionnel.', k: 'langues anglais espagnol' },
+  { q: 'Quels clients ?', a: 'EDF (nucléaire et renouvelables), Enedis, la CRE et la DGEC, SNCF Réseau, l’aéroport de La Réunion, Île-de-France Mobilités et l’ONEE au Maroc.', k: 'clients references entreprises' },
+  { q: 'Les démos utilisent-elles des données clients ?', a: 'Non. Les démos utilisent des données publiques (sources citées) ou fictives, signalées sur chaque projet.', k: 'donnees confidentialite demo client' },
+  { q: 'Quelles langues ?', a: 'Français et espagnol (langues maternelles, double nationalité), anglais courant.', k: 'langues anglais espagnol' },
 ]
 
 export function CommandPalette() {
@@ -60,8 +59,8 @@ export function CommandPalette() {
       id: 'mail', group: 'Actions', label: 'Copier mon adresse e-mail', hint: site.email,
       run: () => { navigator.clipboard?.writeText(site.email); setToast('Adresse copiée'); setTimeout(() => setToast(''), 1600) },
     },
-    { id: 'cv', group: 'Actions', label: 'Télécharger le CV (PDF)', run: () => { const a = document.createElement('a'); a.href = cvUrl; a.download = CV_FILENAME; a.click(); setOpen(false) } },
-    { id: 'game', group: 'Actions', label: game.on ? 'Quitter le mode jeu' : 'Activer le mode jeu : chasse aux kWh', run: () => { game.toggle(); setOpen(false) } },
+    { id: 'cv', group: 'Actions', label: 'Télécharger le CV (PDF)', run: go('/cv') },
+    { id: 'game', group: 'Actions', label: game.on ? 'Quitter le jeu' : 'Jouer : Black-out, rétablir le réseau', run: () => { game.toggle(); setOpen(false) } },
   ], [game.on])
 
   const list = useMemo(() => {

@@ -3,12 +3,17 @@ import type { OrgKey, ToolKey } from './tools'
 // ────────────────────────────────────────────────────────────────
 //  AJOUTER UN PROJET
 //  Dupliquez un bloc et changez les valeurs. `demo` désigne la démo
-//  interactive (voir src/demos/index.tsx). Les démos tournent sur des
-//  données synthétiques : aucune donnée client n'est publiée.
+//  interactive (voir src/demos/index.tsx), `viz` l'avant / après de
+//  datavisualisation (voir src/demos/BeforeAfter.tsx).
+//  Règle : aucune donnée client n'est publiée. Les démos utilisent des
+//  données publiques (sources citées) ou fictives (signalées comme telles).
 // ────────────────────────────────────────────────────────────────
 
-export type DemoKey = 'bi' | 'tco' | 'matching' | 'wind' | 'forecast' | 'trajectory' | 'math'
+export type DemoKey = 'cnpe' | 'fleet' | 'matching' | 'wind' | 'parking' | 'trajectory' | 'math'
 export type Kind = 'Data & BI' | 'Machine learning' | 'Stratégie' | 'Produit'
+export type DataNature = 'publiques' | 'fictives' | 'mixtes'
+
+export type Source = { label: string; url: string }
 
 export type Project = {
   /** Identifiant en kebab-case, sert d'URL : /projets/<slug> */
@@ -21,23 +26,24 @@ export type Project = {
   role: string
   /** Entreprise cliente, ou nom du projet personnel */
   client: string
-  /** Logo dans public/logos (voir src/data/tools.ts) */
   org?: OrgKey
   sector: string
   kind: Kind
-  /** Qualité mise en avant pour un recruteur */
-  quality: string
-  /** Le problème posé */
+  /** Compétence démontrée, en deux ou trois mots */
+  skill: string
+  /** Métiers concernés */
+  jobs: string
   context: string
-  /** Ce que j'ai fait, étape par étape */
   approach: string[]
-  /** Ce que ça a changé */
   result: string
   metrics: { value: string; label: string }[]
   tools: ToolKey[]
   demo: DemoKey
-  /** Ce qu'il faut essayer dans la démo */
   demoNote: string
+  /** Nature des données utilisées dans la démo, et sources publiques */
+  data: { nature: DataNature; note: string; sources: Source[] }
+  /** Avant / après de datavisualisation : le raisonnement */
+  viz?: { title: string; before: string; after: string; steps: string[] }
   featured?: boolean
 }
 
@@ -48,158 +54,271 @@ export const projects: Project[] = [
     org: 'edf',
     title: 'Piloter la maintenance des centrales nucléaires',
     short: 'Maintenance des CNPE',
-    tagline: 'Un tableau de bord décisionnel bâti avec le terrain, pour arbitrer la maintenance du parc nucléaire.',
+    tagline: 'Dix-huit centrales, cinquante-sept réacteurs, une seule lecture de la maintenance : un tableau de bord construit avec le terrain.',
     year: '2025 · 2026',
     role: 'Data Scientist, direction des opérations',
     sector: 'Production nucléaire',
     kind: 'Data & BI',
-    quality: 'Visualisation BI',
+    skill: 'Datavisualisation décisionnelle',
+    jobs: 'Directions des opérations, responsables maintenance, pièces de rechange',
     context:
-      "La direction des opérations disposait de beaucoup de données sur la maintenance des centres nucléaires de production d'électricité, mais pas d'une lecture commune. Chaque site suivait ses propres indicateurs, avec ses propres définitions : impossible de comparer, donc difficile d'arbitrer.",
+      "Le parc nucléaire français compte 18 centres nucléaires de production d'électricité (CNPE) et 57 réacteurs, répartis en paliers techniques (900, 1 300, 1 450 MW, EPR). Chaque site suivait ses propres indicateurs de maintenance avec ses propres définitions : impossible de comparer les sites, donc difficile d'arbitrer les moyens au niveau national.",
     approach: [
-      'Ateliers avec les opérateurs de terrain pour définir plus de 50 indicateurs métiers, avec une définition écrite et partagée pour chacun',
-      'Traitement et contrôle qualité de bases volumineuses à fort enjeu de sûreté (doublons, ruptures de série, valeurs aberrantes)',
-      'Modèle de données en étoile et tableau de bord sous Power BI',
-      "Lecture en trois niveaux : direction, site, équipe d'intervention",
+      "Ateliers avec les responsables des pièces de rechange et les équipes maintenance des sites : qui regarde quoi, pour décider quoi, à quelle fréquence",
+      'Plus de 50 indicateurs métiers écrits noir sur blanc : définition, formule, source, seuil cible, propriétaire',
+      'Traitement de bases volumineuses à fort enjeu de sûreté : doublons, ruptures de série, valeurs aberrantes, historisation',
+      "Refonte des visuels selon la méthode Storytelling with Data (C. Nussbaumer Knaflic) : un message par écran, la couleur réservée à ce qui demande une action",
+      'Modèle en étoile et tableau de bord Power BI à trois niveaux de lecture : direction, site, équipe',
     ],
     result:
-      "Un référentiel d'indicateurs unique, reconnu par le terrain, et un tableau de bord utilisé dans les revues de performance de la direction. Les arbitrages se font sur les mêmes chiffres, du site au siège.",
+      "Un référentiel d'indicateurs reconnu par le terrain et un tableau de bord utilisé en revue de performance. Les arbitrages se font sur les mêmes chiffres, du site au siège, et les écarts à la cible sautent aux yeux au lieu de se cacher dans un nuage de points.",
     metrics: [
       { value: '50+', label: 'indicateurs définis avec le terrain' },
-      { value: '3', label: 'niveaux de lecture' },
-      { value: '1', label: 'référentiel commun' },
+      { value: '18', label: 'sites comparables sur une même échelle' },
+      { value: '3', label: 'niveaux de lecture, du siège à l’équipe' },
     ],
     tools: ['powerbi', 'sql', 'python', 'pandas', 'excel'],
-    demo: 'bi',
-    demoNote: 'Changez d’indicateur, cliquez sur un site dans le classement : tendance, rang et évolution se recalculent.',
+    demo: 'cnpe',
+    demoNote: "Filtrez par palier ou par source froide, survolez un site : puissance, âge, nombre de réacteurs. Puis passez à l'avant / après du tableau de bord.",
+    data: {
+      nature: 'mixtes',
+      note: "La carte et les caractéristiques des centrales sont publiques. Les niveaux de stock de pièces de rechange sont fictifs : ils reproduisent la forme du problème, jamais les chiffres réels.",
+      sources: [
+        { label: 'EDF, le parc nucléaire en exploitation', url: 'https://www.edf.fr/groupe-edf/nos-energies/nucleaire/notre-parc-nucleaire' },
+        { label: 'ASNR, autorité de sûreté nucléaire et de radioprotection', url: 'https://www.asnr.fr' },
+        { label: 'RTE, éCO2mix production par filière', url: 'https://www.rte-france.com/eco2mix' },
+        { label: 'ODRÉ, registre national des installations', url: 'https://odre.opendatasoft.com' },
+      ],
+    },
+    viz: {
+      title: 'Taux de couverture du stock de pièces critiques, par site',
+      before: "Une courbe reliant les sites entre eux, une couleur par site, aucune cible. Le lecteur doit deviner que relier Belleville à Blayais n'a aucun sens, et chercher lui-même qui est en difficulté.",
+      after: 'Des barres triées, une ligne de seuil cible, vert au-dessus, rouge en dessous, et un titre qui dit la conclusion. En trois secondes, on sait quels sites traiter en premier.',
+      steps: [
+        'Atelier : « Quelle décision prenez-vous en regardant ce graphique ? » Réponse des responsables pièces de rechange : prioriser les réapprovisionnements.',
+        'Une ligne relie des points ordonnés dans le temps. Les sites ne sont pas ordonnés : on passe aux barres.',
+        'Tri décroissant, pour que le rang se lise sans effort.',
+        'Seuil cible tracé, couleur réservée à l’écart : vert si conforme, rouge sinon.',
+        'Titre actif : la phrase dit ce qu’il faut retenir, le graphique le prouve.',
+      ],
+    },
     featured: true,
   },
   {
     slug: 'enedis-veille-mobilite',
     client: 'Enedis',
     org: 'enedis',
-    title: 'Électrifier une flotte de véhicules à 100\u00a0%',
+    title: 'Électrifier une flotte d’intervention sans perdre une intervention',
     short: 'Électrification de la flotte',
-    tagline: 'Objectiver chaque remplacement de véhicule par le coût total de possession, et répartir 75\u00a0M€ par an.',
+    tagline: 'Trois ans de recherche, 60+ expérimentations sur site : ce qui marche vraiment pour passer une flotte de véhicules utilitaires à l’électrique.',
     year: '2025 · 2026',
-    role: 'Data Scientist, direction stratégique',
-    sector: 'Réseau de distribution',
+    role: 'Data Scientist, direction stratégique · programme de recherche (CIR)',
+    sector: 'Réseau de distribution, mobilité électrique',
     kind: 'Stratégie',
-    quality: 'Modélisation économique',
+    skill: 'Recherche appliquée et modélisation économique',
+    jobs: 'Gestionnaires de flottes, directions RSE et achats, transporteurs',
     context:
-      "Objectif : 100\u00a0% de véhicules électriques à horizon 2030, sur une flotte très hétérogène (utilitaires, véhicules d'intervention, véhicules légers). La question n'était pas « faut-il électrifier » mais « quel véhicule, où, quand, et avec quel budget ».",
+      "Enedis s'est fixé une flotte légère 100\u00a0% électrique en 2030. Derrière l'objectif, des milliers de véhicules utilitaires qui interviennent chaque jour sur le réseau, parfois en zone rurale, parfois en astreinte la nuit. La question n'est pas « faut-il électrifier ? » mais « comment le faire sans dégrader une seule intervention ».",
     approach: [
-      'Veille continue sur la mobilité électrique : marché, autonomie réelle, recharge, prix',
-      'Calcul du coût total de possession sur 10 ans, véhicule par véhicule',
-      "Analyses prédictives de l'usage réel pour repérer les véhicules électrifiables sans gêner l'activité",
-      'Répartition territoriale du budget annuel et jalons de la trajectoire bas-carbone',
+      'Programme de recherche sur trois ans, éligible au crédit d’impôt recherche (CIR)',
+      'Analyse de 60+ expérimentations menées sur des sites pilotes : nouveaux véhicules, recharge pilotée, bornes partagées, gestion de l’astreinte. Retour d’expérience formalisé pour chacune : industrialiser, adapter ou abandonner',
+      'Études statistiques sur les usages réels des véhicules par les techniciens : kilométrage journalier, temps d’immobilisation, profils de tournée',
+      'Échanges avec les plus grandes flottes de véhicules utilitaires de France pour comparer les pratiques',
+      'Modèle de coût total de possession (TCO) et répartition territoriale du budget annuel de 75\u00a0M€',
+      'Travaux en cours : les poids lourds, où l’autonomie, la puissance de recharge et la masse des batteries changent tout',
     ],
     result:
-      "Une trajectoire d'électrification chiffrée année par année, une règle de priorisation partagée par les régions et un budget de 75\u00a0M€ par an réparti sur des critères explicites.",
+      "Une trajectoire d'électrification chiffrée année par année, un budget réparti par territoire selon des critères explicites, et un catalogue des solutions éprouvées sur le terrain. La transition avance sans perte d’activité, parce que chaque choix technique a été testé avant d’être généralisé.",
     metrics: [
+      { value: '60+', label: 'expérimentations analysées' },
       { value: '75\u00a0M€', label: 'de budget annuel réparti' },
-      { value: '100\u00a0%', label: 'de véhicules électriques visés en 2030' },
-      { value: '10 ans', label: 'de TCO par véhicule' },
+      { value: '3 ans', label: 'de recherche (CIR)' },
     ],
     tools: ['python', 'pandas', 'sklearn', 'excel', 'powerbi'],
-    demo: 'tco',
-    demoNote: 'Déplacez les curseurs de kilométrage et de prix : le point de bascule entre thermique et électrique se déplace en direct.',
+    demo: 'fleet',
+    demoNote: "Entrez la taille de votre flotte : le simulateur calcule la taxe annuelle incitative si vous n'électrifiez pas assez vite, puis explorez les solutions testées sur le terrain.",
+    data: {
+      nature: 'mixtes',
+      note: "Le barème de la taxe et les objectifs sont officiels. Les profils d'usage et les retours d'expérience sont présentés sous forme d'exemples types, sans aucune donnée interne d'Enedis.",
+      sources: [
+        { label: 'Ministère de la Transition écologique, verdissement du parc', url: 'https://www.ecologie.gouv.fr/politiques-publiques/verdissement-du-parc-automobile' },
+        { label: 'CMS, loi de finances 2026 et flottes', url: 'https://cms.law/fr/fra/publication/verdissement-des-flottes-de-vehicules-legers-ce-que-prevoit-la-loi-de-finances-pour-2026' },
+        { label: 'Programme Advenir (aides à la recharge)', url: 'https://advenir.mobi' },
+        { label: 'data.gouv.fr, bornes de recharge (IRVE)', url: 'https://www.data.gouv.fr/fr/datasets/fichier-consolide-des-bornes-de-recharge-pour-vehicules-electriques/' },
+      ],
+    },
+    viz: {
+      title: 'Avancement de l’électrification, par territoire',
+      before: 'Un camembert par région : des camemberts côte à côte, impossibles à comparer, sans repère de l’objectif.',
+      after: 'Une barre par territoire, triée, avec la cible de l’année en trait et l’écart en couleur. On voit qui est en avance, qui décroche, et de combien.',
+      steps: [
+        "L'œil compare mal des angles, très bien des longueurs : on remplace les camemberts par des barres.",
+        'Une seule échelle commune à tous les territoires.',
+        'La cible de l’année est tracée : la question devient « suis-je au-dessus ? ».',
+        'Les territoires en retard passent en rouge, le reste en vert : l’attention va à l’action.',
+      ],
+    },
     featured: true,
   },
   {
     slug: 'onee-rapprochement-inventaire',
     client: 'ONEE',
     org: 'onee',
-    title: "Réconcilier l'inventaire physique et comptable par l'IA",
-    short: 'Rapprochement d’inventaire',
-    tagline: 'Deux registres, les mêmes actifs, des libellés différents : un outil de rapprochement qui a assaini plus de 100\u00a0M€.',
+    title: "Réconcilier l'inventaire physique et la comptabilité par l'IA",
+    short: 'Rapprochement comptable par IA',
+    tagline: "D'un côté ce qui existe sur le terrain, de l'autre ce qui figure dans SAP : un algorithme de rapprochement flou pour assainir 100\u00a0M€ d'encours.",
     year: '2023 · 2024',
-    role: 'Conseiller, direction financière',
-    sector: "Opérateur national d'électricité",
+    role: 'Conseiller de la direction financière',
+    sector: 'Électricité et eau, Maroc',
     kind: 'Machine learning',
-    quality: 'Traitement de données',
+    skill: 'IA appliquée à la qualité des données',
+    jobs: 'Directions financières, contrôle de gestion, gestion d’actifs',
     context:
-      "L'inventaire technique et le registre comptable décrivaient les mêmes équipements avec des libellés, des abréviations et des unités différents. Des encours anciens s'accumulaient faute de pouvoir relier les lignes entre elles.",
+      "L'Office national de l'électricité et de l'eau potable gère des actifs sur tout le Maroc : production, transport, distribution, foncier. L'inventaire physique et le registre des immobilisations dans SAP avaient divergé au fil des années : libellés abrégés, centres de coût réorganisés, pièces regroupées ou éclatées. Plus de 100\u00a0M€ d'encours anciens ne pouvaient être ni confirmés ni sortis du bilan.",
     approach: [
-      'Normalisation des libellés : casse, accents, abréviations métier, unités',
-      'Score de similarité textuelle combiné à des règles de cohérence sur les montants et les dates',
-      'File de validation pour les cas ambigus, avec la décision humaine en dernier ressort',
-      "Plan d'investissement résilient aux aléas climatiques, construit sur le patrimoine fiabilisé",
+      'Entretiens avec les référents de tout le périmètre (villes, production, transport, distribution, foncier) pour comprendre comment chaque type d’actif est nommé, compté et rattaché',
+      'Normalisation des libellés et détection des acronymes métier (TR → transformateur, PS → poste source, DJ → disjoncteur…)',
+      'Score de rapprochement multicritère : similarité du libellé, localisation, centre de coût, cohérence de la valeur, taille (surface, volume, nombre de pièces)',
+      'Traitement des cas sans correspondance : pièces trop petites pour être immobilisées seules, immobilisations sans pièce physique, regroupements',
+      'Validation humaine des cas ambigus, priorisée par montant',
     ],
     result:
-      "Un patrimoine fiabilisé et plus de 100\u00a0M€ d'encours anciens résorbés. L'outil a été transmis à la direction financière avec son mode opératoire.",
+      "Plus de 100\u00a0M€ d'encours anciens résorbés, des comptes assainis et un outil réutilisable pour les inventaires suivants. Le même principe s'applique à toute base comptable qui a divergé du terrain.",
     metrics: [
       { value: '100\u00a0M€+', label: "d'encours anciens résorbés" },
-      { value: '2', label: 'référentiels réconciliés' },
-      { value: '1', label: "plan d'investissement" },
+      { value: '5', label: 'critères de rapprochement' },
+      { value: '5', label: 'métiers rencontrés sur le terrain' },
     ],
     tools: ['python', 'pandas', 'sklearn', 'sql', 'excel'],
     demo: 'matching',
-    demoNote: 'Réglez le seuil de similarité : précision, rappel et montant rapproché se recalculent sur les deux registres.',
+    demoNote: "Choisissez une pièce de l'inventaire : suivez la normalisation, la détection des acronymes, puis le score critère par critère. Bougez le seuil pour voir les cas basculer.",
+    data: {
+      nature: 'fictives',
+      note: "Les actifs, libellés et montants sont inventés pour reproduire la forme du problème. Aucune donnée de l'ONEE n'est publiée.",
+      sources: [
+        { label: 'ONEE, présentation de l’office', url: 'https://www.one.org.ma' },
+        { label: 'RapidFuzz, bibliothèque de rapprochement flou', url: 'https://github.com/rapidfuzz/RapidFuzz' },
+      ],
+    },
+    viz: {
+      title: 'Où en est l’assainissement des encours ?',
+      before: 'Un tableau Excel de 40 000 lignes d’écarts, trié par numéro d’immobilisation. Personne ne sait ce qui reste à faire.',
+      after: 'Une cascade : encours de départ, puis ce qui a été rapproché automatiquement, validé à la main, sorti du bilan, et ce qui reste. Le chemin parcouru et le reste à faire en une image.',
+      steps: [
+        "Question de la direction financière : « combien reste-t-il, et d'où vient le progrès ? »",
+        'Une cascade montre une décomposition additive : exactement le besoin.',
+        'Les étapes suivent le processus réel, de gauche à droite.',
+        'Le reste à traiter est la seule barre en couleur vive.',
+      ],
+    },
     featured: true,
   },
   {
     slug: 'edf-ps-prediction-eolien',
-    client: 'EDF Power Solutions',
+    client: 'EDF Renouvelables',
     org: 'edfps',
-    title: 'Prédire la production des parcs éoliens',
+    title: 'Prédire le vent, et choisir le bon modèle pour chaque question',
     short: 'Prédiction éolienne',
-    tagline: 'Un modèle de machine learning qui transforme la météo en mégawattheures.',
+    tagline: 'Production du lendemain, productible à cinq ans, rafales extrêmes, jours dangereux : une question, un modèle, et la preuve que c’est le bon.',
     year: '2021 · 2022',
-    role: 'Data Scientist R&D',
+    role: 'Data Scientist R&D, direction des opérations',
     sector: 'Énergies renouvelables',
     kind: 'Machine learning',
-    quality: 'Machine Learning',
+    skill: 'Prévision et sélection de modèles',
+    jobs: 'Exploitants éoliens, développeurs de projets, maintenance',
     context:
-      "La production d'un parc éolien dépend du vent, et le vent se prévoit mal. Les équipes d'exploitation avaient besoin d'une estimation fiable de la production à venir, parc par parc.",
+      "Un parc éolien vit de prévisions : combien produire demain pour le marché, combien sur vingt ans pour financer le projet, quand arrêter les machines avant un orage. Chaque question a sa propre échelle de temps et son propre coût d'erreur : il n'existe pas un modèle unique qui les sert toutes.",
     approach: [
-      'Collecte automatisée des données météo par API',
-      'Préparation et contrôle des séries en SQL',
-      'Comparaison de plusieurs familles de modèles, validées sur des données jamais vues',
-      'Restitution des KPI sous Tableau, mode opératoire et passation aux équipes',
+      'Récupération des réanalyses météo ERA5 (Copernicus) et des prévisions par API, préparation SQL de séries temporelles volumineuses',
+      'Un banc d’essai commun : mêmes données, même validation temporelle, mêmes métriques, pour comparer honnêtement les modèles',
+      'Choix du modèle selon la question : gradient boosting pour le lendemain, régression de type MCP sur ERA5 pour le long terme, lois des extrêmes pour les rafales, classification à fort rappel pour les jours dangereux',
+      'Restitution des indicateurs sous Tableau, mode opératoire de maintenance et passation aux équipes',
     ],
     result:
-      "Un modèle prospectif en production, documenté et repris par les équipes R&D, avec un tableau de suivi de l'erreur de prévision.",
+      "Des prévisions plus fiables, une cartographie de la ressource en vent pour mieux cibler les futurs parcs, et une alerte sur les journées à risque (rafales, foudre, grêle, givre) pour arrêter les pales ou envoyer la maintenance au bon moment.",
     metrics: [
-      { value: 'API', label: 'météo branchée en continu' },
-      { value: '3', label: 'familles de modèles comparées' },
-      { value: '1', label: 'passation aux équipes' },
+      { value: 'A+5', label: 'horizon de prédiction' },
+      { value: '4', label: 'questions, 4 familles de modèles' },
+      { value: 'ERA5', label: 'réanalyse horaire depuis 1940' },
     ],
     tools: ['python', 'sklearn', 'numpy', 'sql', 'api', 'tableau'],
     demo: 'wind',
-    demoNote: "Changez de modèle et de nombre de voisins : la courbe s'ajuste, l'erreur sur les données de test se met à jour.",
+    demoNote: 'Choisissez une question : les modèles candidats s’affrontent sur le même jeu de test, et le vainqueur est expliqué. En bas, la ressource réelle par région.',
+    data: {
+      nature: 'mixtes',
+      note: "La carte de ressource utilise le registre national des installations (production réelle des parcs de 12 MW et plus, fin 2024). Les séries de prévision et les scores des modèles sont simulés pour l'illustration.",
+      sources: [
+        { label: 'Copernicus, réanalyse ERA5', url: 'https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels' },
+        { label: 'ODRÉ, registre national des installations au 31/12/2024', url: 'https://odre.opendatasoft.com/explore/dataset/registre-national-installation-production-stockage-electricite-agrege-311224/' },
+        { label: 'Global Wind Atlas (DTU)', url: 'https://globalwindatlas.info' },
+        { label: 'Open-Meteo, API météo libre', url: 'https://open-meteo.com' },
+      ],
+    },
+    viz: {
+      title: 'Production prévue et réalisée',
+      before: "Un tableau de chiffres journaliers : production prévue, production réalisée, écart en %. Trente lignes par mois, aucune tendance visible.",
+      after: "La production réalisée en trait, la prévision avec sa bande d'incertitude, et les jours hors bande signalés. On voit quand le modèle se trompe, et si l'erreur est systématique.",
+      steps: [
+        "Pour une série temporelle, le temps va sur l'axe horizontal : on quitte le tableau.",
+        "La prévision n'est pas un nombre mais une fourchette : on montre la bande P10 à P90.",
+        "Seuls les jours hors de la bande sont marqués : ce sont eux qu'on analyse.",
+        "L'erreur moyenne est écrite dans le titre, pas cachée dans une infobulle.",
+      ],
+    },
     featured: true,
   },
   {
     slug: 'cre-dgec-monte-carlo-irve',
-    client: 'CRE & DGEC',
+    client: 'DGEC / CRE',
     org: 'cre',
-    title: 'Simuler le besoin en bornes de recharge à 2030',
-    short: 'Monte Carlo des IRVE',
-    tagline: "400 futurs possibles pour dimensionner un plan, avec son incertitude affichée.",
+    title: 'Chiffrer une borne de recharge avant de creuser',
+    short: 'Coût des bornes par Monte Carlo',
+    tagline: "Combien coûte vraiment l'équipement d'un parking ? Une maquette, des lois calibrées sur 3 000 affaires réelles, et des milliers de simulations.",
     year: '2022 · 2023',
     role: 'Analyste, domaine opérations',
-    sector: "Régulation de l'énergie",
+    sector: 'Régulation, infrastructures de recharge',
     kind: 'Machine learning',
-    quality: 'Statistiques',
+    skill: 'Simulation et quantification de l’incertitude',
+    jobs: 'Gestionnaires de réseau, bailleurs, gestionnaires de parkings, collectivités',
     context:
-      "Combien de points de recharge faudra-t-il en 2030, et pour quelle consommation d'électricité ? Une prévision unique aurait donné une fausse certitude : il fallait des scénarios et leur dispersion.",
+      "Le coût d'une infrastructure de recharge dépend de mille détails : nombre de places, distance au tableau électrique, longueur de câble, parking intérieur ou extérieur, puissance appelée, besoin de renforcer le raccordement. Un chiffrage unique « au doigt mouillé » est presque toujours faux. La régulation avait besoin d'une fourchette crédible, pas d'un chiffre rond.",
     approach: [
-      "Simulations Monte Carlo du déploiement des infrastructures de recharge (IRVE)",
-      "Prévision de la consommation d'électricité à horizon 2030 par machine learning",
-      'Modélisation économétrique des activités régionales (200\u00a0M€, 800 agents)',
-      'Dimensionnement du plan à moyen terme à partir des intervalles P10 · P90',
+      "Échanges avec les équipes métier, maquettes de parkings à l'appui : comment se construit vraiment une affaire, poste par poste",
+      'Calibration d’une loi de probabilité par poste de coût (borne, génie civil, câble, tableau, raccordement, études) sur un historique d’environ 3 000 affaires réelles',
+      "Historique trop mince pour certaines configurations : simulation Monte Carlo pour générer des milliers d'affaires plausibles et étendre le volume de données",
+      'Restitution en fourchettes P10, P50, P90 et analyse de sensibilité : quel poste fait varier le total',
+      'En parallèle : prévision de consommation à 2030 par machine learning et économétrie des activités régionales (200\u00a0M€, 800 agents)',
     ],
     result:
-      "Des scénarios chiffrés avec leur incertitude, qui ont servi à dimensionner le plan à moyen terme et à fixer des points de revoyure plutôt qu'une cible figée.",
+      "Une méthode de chiffrage qui donne une fourchette défendable plutôt qu'un chiffre unique, et qui montre où se loge l'incertitude. Les décideurs savent ce qui coûte cher, et ce qui coûte imprévisible.",
     metrics: [
-      { value: '200\u00a0M€', label: "d'activités modélisées" },
-      { value: '800', label: 'agents concernés' },
-      { value: 'P10 · P90', label: "d'intervalle de décision" },
+      { value: '3 000', label: 'affaires réelles pour calibrer les lois' },
+      { value: '4 000', label: 'simulations par chiffrage' },
+      { value: 'P10 · P90', label: 'une fourchette, pas un chiffre' },
     ],
     tools: ['python', 'numpy', 'scipy', 'sklearn', 'excel'],
-    demo: 'forecast',
-    demoNote: "Modifiez les hypothèses : 400 simulations redessinent le besoin médian et l'éventail P10 · P90.",
+    demo: 'parking',
+    demoNote: 'Dessinez votre parking : cliquez sur les places à équiper, déplacez le tableau électrique, choisissez intérieur ou extérieur. La fourchette de coût se recalcule en direct.',
+    data: {
+      nature: 'fictives',
+      note: "Les fourchettes de prix sont des ordres de grandeur publics du marché français, pas les lois calibrées sur l'historique réel (confidentiel).",
+      sources: [
+        { label: 'Programme Advenir, barèmes d’aide', url: 'https://advenir.mobi' },
+        { label: 'Enedis, recharge en immeuble collectif', url: 'https://www.enedis.fr' },
+        { label: 'Avere-France, baromètre de la recharge', url: 'https://www.avere-france.org' },
+      ],
+    },
+    viz: {
+      title: 'Coût estimé d’un projet',
+      before: 'Un seul chiffre en gros dans une case : « 48 000 € ». Aucune idée de la confiance qu’on peut lui accorder.',
+      after: "L'histogramme des simulations, la médiane, la fourchette P10 à P90 surlignée, et une tornade des postes qui font varier le total.",
+      steps: [
+        'Un chiffre unique laisse croire à une certitude qui n’existe pas.',
+        'On montre la distribution : sa forme dit si le risque est symétrique ou s’il y a une longue queue de surcoûts.',
+        'P10, P50 et P90 sont nommés en langage clair : optimiste, probable, prudent.',
+        'La tornade répond à « que dois-je préciser en premier ? ».',
+      ],
+    },
     featured: true,
   },
   {
@@ -212,7 +331,8 @@ export const projects: Project[] = [
     role: 'Conception et développement',
     sector: 'Outil personnel',
     kind: 'Produit',
-    quality: 'Synthèse stratégique',
+    skill: 'Synthèse stratégique',
+    jobs: 'Directions RSE, consultants climat',
     context:
       "Les bilans carbone s'arrêtent souvent au constat. Je voulais un outil qui passe du « combien » au « quoi faire », en classant les leviers par coût de la tonne évitée.",
     approach: [
@@ -230,6 +350,11 @@ export const projects: Project[] = [
     tools: ['react', 'typescript', 'd3', 'vite'],
     demo: 'trajectory',
     demoNote: "Activez des leviers : la trajectoire se rapproche de la cible et le coût net s'additionne.",
+    data: {
+      nature: 'fictives',
+      note: "Entreprise fictive. Les ordres de grandeur des facteurs d'émission suivent la Base Empreinte.",
+      sources: [{ label: 'ADEME, Base Empreinte', url: 'https://base-empreinte.ademe.fr' }],
+    },
   },
   {
     slug: 'mathware',
@@ -241,12 +366,13 @@ export const projects: Project[] = [
     role: 'Game design et développement',
     sector: 'Jeu web',
     kind: 'Produit',
-    quality: 'Sens du produit',
+    skill: 'Sens du produit',
+    jobs: 'Éducation, produit',
     context:
       "Faire aimer les maths sans exercices : estimer une pente, trouver le nombre premier, viser un angle, le tout en quelques secondes, avec une anecdote sur votre score à la fin.",
     approach: [
       'Boucle de jeu immédiate, sans écran de configuration',
-      'Huit micro-jeux, une vitesse qui augmente à chaque manche',
+      'Micro-jeux enchaînés, une vitesse qui augmente à chaque manche',
       'Un « Le saviez-vous ? » sur le nombre obtenu en fin de partie',
       'Moteur canvas en JavaScript pur, 23 Ko compressé',
     ],
@@ -259,6 +385,7 @@ export const projects: Project[] = [
     tools: ['javascript', 'vite', 'git'],
     demo: 'math',
     demoNote: 'Le vrai jeu, ici même. Cliquez pour lancer, la souris suffit.',
+    data: { nature: 'fictives', note: 'Un jeu : pas de données.', sources: [] },
   },
 ]
 

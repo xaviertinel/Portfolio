@@ -16,8 +16,8 @@ function useHoverPreview() {
   useEffect(() => {
     const el = ref.current
     if (!el || coarse() || reduced()) return
-    const xTo = gsap.quickTo(el, 'x', { duration: 0.5, ease: 'power3.out' })
-    const yTo = gsap.quickTo(el, 'y', { duration: 0.5, ease: 'power3.out' })
+    const xTo = gsap.quickTo(el, 'x', { duration: 0.12, ease: 'power2.out' })
+    const yTo = gsap.quickTo(el, 'y', { duration: 0.12, ease: 'power2.out' })
     const move = (e: PointerEvent) => { xTo(e.clientX + 24); yTo(e.clientY - 120) }
     window.addEventListener('pointermove', move, { passive: true })
     return () => window.removeEventListener('pointermove', move)
@@ -56,7 +56,7 @@ export default function Work() {
           <p className="mono label">Index · {projects.length} projets · {projects.length} démos</p>
           <SplitTitle className="page__title" delay={0.5}>Projets</SplitTitle>
           <Reveal delay={0.7}>
-            <p className="page__lede">Cinq missions de conseil et deux projets personnels. Chaque fiche contient une démo que vous pouvez manipuler, sur des données synthétiques qui reproduisent la forme du problème, jamais les données du client.</p>
+            <p className="page__lede">Cinq missions de conseil et deux projets personnels. Chaque fiche contient une démo que vous pouvez manipuler, sur des données publiques ou fictives qui reproduisent la forme du problème, jamais les données du client.</p>
           </Reveal>
         </div>
 
@@ -89,11 +89,11 @@ export default function Work() {
                 <span className="work__n mono">{n}</span>
                 <span className="work__title">{p.title}</span>
                 <span className="work__client">
-                  {p.org ? <OrgLogo id={p.org} size={22} /> : <span className="mono">{p.client}</span>}
+                  {p.org ? <OrgLogo id={p.org} size={22} link={false} /> : <span className="mono">{p.client}</span>}
                 </span>
                 <span className="work__kind mono">{p.kind}</span>
                 <span className="work__year mono">{p.year}</span>
-                {view === 'grid' && <span className="work__tools"><ToolRow ids={p.tools.slice(0, 4)} showLabel={false} /></span>}
+                {view === 'grid' && <span className="work__tools"><ToolRow ids={p.tools.slice(0, 4)} showLabel={false} link={false} /></span>}
               </Link>
             )
           })}

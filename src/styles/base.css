@@ -1,6 +1,6 @@
 /* ════════════════════════════════════════════════════════════════
    Xavier Tinel · système visuel « salle de contrôle sur papier »
-   Papier, encre, une seule couleur signal. Helvetica + monospace.
+   Papier, encre, or électrique et bleu. Helvetica + monospace.
    ════════════════════════════════════════════════════════════════ */
 
 :root {
@@ -12,8 +12,19 @@
   --muted: #6b6963;
   --line: rgba(13, 13, 12, 0.14);
   --line-2: rgba(13, 13, 12, 0.28);
-  --signal: #ff4f1a;
-  --signal-ink: #c8360a; /* orange lisible en petit texte sur papier */
+  /* Or électrique pour les aplats et les traits, bleu pour le texte et l'interaction. */
+  --gold: #e8b21a;
+  --gold-2: #f3cf5e;
+  --gold-ink: #8a6a0b;
+  --blue: #2546d4;
+  --blue-2: #6f86e8;
+  --blue-ink: #1c35a5;
+  --blue-tint: #e4e8f7;
+  --good: #1f8a4c;
+  --bad: #c8322b;
+  --signal: var(--gold);
+  --signal-ink: var(--blue);
+  --hot: var(--blue);
 
   --bg: var(--paper);
   --fg: var(--ink);
@@ -43,6 +54,8 @@
 }
 
 [data-theme='dark'] {
+  --hot: var(--gold);
+  --signal-ink: var(--gold);
   --bg: var(--ink);
   --fg: var(--paper);
   --fg-2: #c9c6bd;
@@ -110,7 +123,7 @@ strong { font-weight: 600; }
 .skip { position: fixed; left: 12px; top: -60px; z-index: 300; background: var(--ink); color: var(--paper); padding: 10px 16px; }
 .skip:focus { top: 12px; }
 .split-line { padding-bottom: 0.06em; margin-bottom: -0.06em; }
-.swap { animation: swap 0.6s var(--ease) both; }
+.swap { animation: swap 0.35s var(--ease) both; }
 @keyframes swap { from { opacity: 0; transform: translateY(12px); filter: blur(4px); } }
 
 /* ───────── Boutons et liens ───────── */
@@ -129,7 +142,7 @@ strong { font-weight: 600; }
   overflow: hidden;
   isolation: isolate;
   white-space: nowrap;
-  transition: color 0.45s var(--ease);
+  transition: color 0.25s var(--ease);
 }
 .btn::before {
   content: '';
@@ -138,7 +151,7 @@ strong { font-weight: 600; }
   z-index: -1;
   border-radius: inherit;
   transform: translateY(101%);
-  transition: transform 0.55s var(--ease);
+  transition: transform 0.3s var(--ease);
 }
 .btn:hover::before { transform: translateY(0); }
 .btn--ink { background: var(--fg); color: var(--bg); }
@@ -159,10 +172,10 @@ strong { font-weight: 600; }
   font-weight: 500;
   background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
   padding-bottom: 3px;
-  transition: background-size 0.5s var(--ease), color 0.3s;
+  transition: background-size 0.28s var(--ease), color 0.3s;
 }
 .link-arrow:hover { background-size: 0 1px; background-position: 100% 100%; color: var(--signal-ink); }
-[data-theme='dark'] .link-arrow:hover { color: var(--signal); }
+[data-theme='dark'] .link-arrow:hover { color: var(--hot); }
 
 .magnetic { display: inline-block; will-change: transform; }
 
@@ -181,7 +194,7 @@ strong { font-weight: 600; }
 .chip sup { font-size: 0.65rem; top: -0.5em; color: var(--fg-m); }
 button.chip:hover { box-shadow: inset 0 0 0 1px var(--fg); }
 .chip[aria-pressed='true'] { background: var(--fg); color: var(--bg); box-shadow: none; }
-.chip[aria-pressed='true'] sup { color: var(--signal); }
+.chip[aria-pressed='true'] sup { color: var(--hot); }
 .chips--static .chip { background: var(--paper-2); box-shadow: none; }
 
 .ticks li { position: relative; padding: 9px 0 9px 26px; border-top: 1px solid var(--rule); }

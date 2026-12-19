@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { getProject, projects } from '../data/projects'
 import { demos } from '../demos'
+import BeforeAfter from '../demos/BeforeAfter'
 import { gsap, reduced, useGSAP } from '../lib/motion'
 import { OrgLogo, ToolRow } from '../components/Logos'
 import { Counter, Magnetic, Reveal, SplitTitle } from '../components/Motion'
@@ -13,6 +14,8 @@ function Metric({ value }: { value: string }) {
   if (!m || value.includes('·')) return <>{value}</>
   return <Counter to={parseFloat(m[2].replace(',', '.'))} prefix={m[1]} suffix={m[3]} />
 }
+
+const NATURE = { publiques: 'Données publiques', fictives: 'Données fictives', mixtes: 'Données publiques et fictives' } as const
 
 export default function ProjectDetail() {
   const { slug } = useParams()
@@ -56,7 +59,8 @@ export default function ProjectDetail() {
           <div><dt className="mono">Rôle</dt><dd>{p.role}</dd></div>
           <div><dt className="mono">Période</dt><dd>{p.year}</dd></div>
           <div><dt className="mono">Secteur</dt><dd>{p.sector}</dd></div>
-          <div><dt className="mono">Compétence</dt><dd>{p.quality}</dd></div>
+          <div><dt className="mono">Compétence</dt><dd>{p.skill}</dd></div>
+          <div><dt className="mono">Pour qui</dt><dd>{p.jobs}</dd></div>
         </Reveal>
       </div>
 
@@ -65,10 +69,18 @@ export default function ProjectDetail() {
           <header className="demo-frame__bar mono">
             <span className="demo-frame__dot" aria-hidden="true" />
             <span id="demo-title">Démo interactive · {p.short}</span>
-            <span className="demo-frame__tag">Données synthétiques, anonymisées</span>
+            <span className={`demo-frame__tag is-${p.data.nature}`}>{NATURE[p.data.nature]}</span>
           </header>
           <p className="demo-frame__note"><span className="mono">Essayez :</span> {p.demoNote}</p>
           <div className="demo-frame__body"><Demo /></div>
+          <div className="demo-frame__data">
+            <p><span className="mono">Données · {NATURE[p.data.nature]}</span> {p.data.note}</p>
+            {p.data.sources.length > 0 && (
+              <ul className="sources">
+                {p.data.sources.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer">{s.label} ↗</a></li>)}
+              </ul>
+            )}
+          </div>
           <span className="corner corner--tl" aria-hidden="true" />
           <span className="corner corner--tr" aria-hidden="true" />
           <span className="corner corner--bl" aria-hidden="true" />
@@ -107,6 +119,8 @@ export default function ProjectDetail() {
           <ToolRow ids={p.tools} />
         </Reveal>
       </section>
+
+      <BeforeAfter p={p} />
 
       <section className="shell case__cta">
         <p>Un problème qui ressemble à celui-ci ?</p>

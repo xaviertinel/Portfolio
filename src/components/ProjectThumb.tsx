@@ -24,7 +24,7 @@ function Grid() {
 }
 
 const SHAPES: Record<DemoKey, () => JSX.Element> = {
-  bi: () => {
+  cnpe: () => {
     const r = rng(3)
     const bars = Array.from({ length: 12 }, (_, i) => 60 + i * 9 + r() * 40)
     const line = bars.map((b, i) => [40 + i * 28, 230 - b * 1.05] as [number, number])
@@ -36,7 +36,7 @@ const SHAPES: Record<DemoKey, () => JSX.Element> = {
       </g>
     )
   },
-  tco: () => {
+  fleet: () => {
     const a = Array.from({ length: 11 }, (_, t) => [30 + t * 34, 200 - t * 15] as [number, number])
     const b = Array.from({ length: 11 }, (_, t) => [30 + t * 34, 160 - t * 8] as [number, number])
     return (
@@ -80,7 +80,7 @@ const SHAPES: Record<DemoKey, () => JSX.Element> = {
       </g>
     )
   },
-  forecast: () => {
+  parking: () => {
     const hist = [[20, 225], [60, 215], [100, 200], [140, 180], [180, 150]] as [number, number][]
     const p50 = [[180, 150], [230, 120], [280, 95], [330, 75], [380, 58]] as [number, number][]
     const p90 = [[180, 150], [230, 100], [280, 60], [330, 32], [380, 14]] as [number, number][]

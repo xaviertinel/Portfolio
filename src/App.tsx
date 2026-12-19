@@ -6,6 +6,10 @@ import { Cursor } from './components/Cursor'
 import { CommandPalette } from './components/CommandPalette'
 import { Curtain, Preloader } from './components/Transitions'
 import { GameHud, GameProvider } from './game/Game'
+import { Chatbot } from './components/Chatbot'
+import { GlitchLayer } from './components/Glitch'
+import { LangProvider, PageTranslator } from './lib/i18n'
+import { Torch } from './lib/night'
 import { AudienceProvider } from './lib/audience'
 import { ScrollTrigger, scrollToTop, startSmoothScroll } from './lib/motion'
 import { getProject } from './data/projects'
@@ -20,10 +24,13 @@ import Articles, { ArticleDetail } from './pages/Articles'
 import About from './pages/About'
 import Contact from './pages/Contact'
 import NotFound from './pages/NotFound'
+import Cv from './pages/Cv'
+import Library from './pages/Library'
+import Guestbook from './pages/Guestbook'
 
 const LABELS: Record<string, string> = {
   '': 'Accueil', projets: 'Projets', recruteurs: 'Recruteurs', missions: 'Missions', ressources: 'Ressources',
-  articles: 'Articles', 'a-propos': 'À propos', contact: 'Contact',
+  articles: 'Articles', 'a-propos': 'À propos', contact: 'Contact', cv: 'CV', bibliotheque: 'Bibliothèque', 'livre-d-or': 'Livre d’or',
 }
 
 function labelFor(pathname: string) {
@@ -48,6 +55,7 @@ export default function App() {
   }, [pathname])
 
   return (
+    <LangProvider>
     <AudienceProvider>
       <GameProvider>
         <Preloader />
@@ -66,14 +74,22 @@ export default function App() {
             <Route path="/articles/:slug" element={<ArticleDetail />} />
             <Route path="/a-propos" element={<About />} />
             <Route path="/contact" element={<Contact />} />
+            <Route path="/cv" element={<Cv />} />
+            <Route path="/bibliotheque" element={<Library />} />
+            <Route path="/livre-d-or" element={<Guestbook />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </main>
         <Footer />
+        <Torch />
         <GameHud />
+        <Chatbot />
         <CommandPalette />
+        <GlitchLayer />
+        <PageTranslator />
         <Cursor />
       </GameProvider>
     </AudienceProvider>
+    </LangProvider>
   )
 }

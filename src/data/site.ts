@@ -50,10 +50,10 @@ export const site = {
     "Les données de l'énergie sont *énormes,* *bruitées* et éparpillées. Les décisions, elles, doivent tenir sur *une* *page.* Mon métier : faire le chemin entre les deux, avec le terrain, un modèle solide et une synthèse que tout le monde comprend.",
 
   kpis: [
-    { value: 11, suffix: '', label: 'missions de conseil' },
-    { value: 7, suffix: '', label: "acteurs de l'énergie accompagnés" },
-    { value: 100, prefix: '', suffix: '\u00a0M€', label: "d'encours assainis à l'ONEE" },
-    { value: 50, suffix: '+', label: 'indicateurs construits avec le terrain' },
+    { value: 11, suffix: '', label: "missions de conseil dans l'énergie et le transport" },
+    { value: 3.2, digits: 1, suffix: '\u00a0Md€', label: 'de budget annuel alloué par modèle (SNCF Réseau)' },
+    { value: 100, prefix: '', suffix: '\u00a0M€', label: "d'encours comptables assainis à l'ONEE" },
+    { value: 60, suffix: '+', label: 'expérimentations de mobilité électrique analysées (Enedis)' },
   ],
 
   method: [
@@ -75,26 +75,34 @@ export const site = {
   ],
 
   about: [
-    "Je travaille là où la stratégie rencontre la donnée. Depuis 2022, chez BearingPoint, j'ai mené onze missions pour sept acteurs de l'énergie : production nucléaire, réseau de distribution, régulation, renouvelables, et un opérateur national au Maroc.",
-    "Mon métier : transformer des bases volumineuses et des questions floues en décisions claires, pour des directions des opérations, de la stratégie ou des finances. Ingénieur CentraleSupélec, diplômé de l'ESCP, je suis aussi à l'aise dans un notebook Python que devant un comité exécutif.",
-    "En dehors des missions, je m'engage pour la cause animale, je pratique le judo et j'écris sur les liens entre énergie et vivant. Français et espagnol sont mes deux langues maternelles.",
+    "Je travaille là où la stratégie rencontre la donnée. Depuis 2022, chez BearingPoint, j'ai mené onze missions pour sept grands acteurs de l'énergie et du transport : production nucléaire, réseau de distribution, régulation, ferroviaire, aérien, transport francilien, et un opérateur national au Maroc.",
+    "Avant le conseil, j'étais data scientist R&D chez EDF Renouvelables, à prédire la production des parcs éoliens. Aujourd'hui, je conduis pour Enedis un programme de recherche de trois ans sur l'électrification des flottes, et je construis pour EDF la vision stratégique de la maintenance du parc nucléaire.",
+    "Ingénieur Centrale Paris (spécialité production durable, avec AgroParisTech), double diplômé de l'ESCP (Turin, Londres), je suis aussi à l'aise dans un notebook Python que devant un comité exécutif. Français et espagnol sont mes deux langues maternelles ; j'ai la double nationalité.",
+    "En dehors des missions : co-fondateur et président de Cœur d'Artichaud depuis 2021, ambassadeur du Pacte européen pour le climat, référent RSE de mon équipe. Et du judo, de l'escalade, de la guitare.",
+  ],
+
+  /** Recommandations publiques (LinkedIn) */
+  quotes: [
+    { text: "Solides compétences scientifiques et qualités rédactionnelles, qui soulignent ses capacités à communiquer et à synthétiser son travail. Une attitude positive et le sens du travail en équipe.", by: 'Wassim B. M.', role: 'Recommandation LinkedIn, projets d’études' },
+    { text: 'A very open-minded person, with very good team spirit and seriousness.', by: 'Matthieu C.', role: 'Recommandation LinkedIn' },
   ],
 
   /** Arguments pour un recruteur (à valider) */
   pitch: [
-    { title: 'Double compétence', text: "Ingénieur et diplômé d'école de commerce : je fais le modèle et je le défends en comité." },
-    { title: 'Ancré dans le terrain', text: 'Mes indicateurs sont construits avec les opérateurs. Ils sont utilisés, pas seulement livrés.' },
-    { title: "Spécialiste de l'énergie", text: 'Nucléaire, réseau, renouvelables, régulation, mobilité électrique : je connais les métiers et leurs contraintes.' },
-    { title: 'Transmission', text: "J'encadre, je documente, je passe la main. Les équipes restent autonomes après mon départ." },
+    { title: 'Double compétence', text: "Ingénieur Centrale et diplômé de l'ESCP : je construis le modèle et je le défends en comité de direction." },
+    { title: 'Ancré dans le terrain', text: "Mes indicateurs sont construits en atelier avec les opérateurs. Ils sont utilisés, pas seulement livrés : 50+ indicateurs adoptés à EDF." },
+    { title: 'Énergie et transport', text: 'Nucléaire, réseau, éolien, régulation, ferroviaire, aérien, flottes électriques : je connais les métiers, leurs données et leurs contraintes.' },
+    { title: 'Recherche appliquée', text: "Trois ans de recherche (CIR) sur l'électrification des flottes, 60+ expérimentations analysées : je sais ce qui marche vraiment sur le terrain." },
+    { title: 'Transmission', text: "J'encadre des équipes de 5 à 10 personnes, je documente, je passe la main. Les équipes restent autonomes après mon départ." },
   ],
 
   /** Postes recherchés (à valider) */
-  looking: ['Data Scientist énergie', 'Consultant senior stratégie et data', 'Responsable analytique, transition énergétique'],
+  looking: ['Data Scientist énergie', 'Consultant senior stratégie et data', 'Lead data, mobilité électrique', 'Responsable analytique, transition énergétique'],
 
   recruiterFaq: [
-    { q: 'Quel type de poste recherchez-vous ?', a: "Un rôle où la donnée sert directement une décision : data science appliquée à l'énergie, conseil en stratégie et data, ou pilotage de la performance dans une entreprise du secteur. À valider." },
-    { q: 'Où pouvez-vous travailler ?', a: 'Basé à Paris, mobile en France et à l’international. Habitué au travail hybride et aux missions sur site. À valider.' },
-    { q: 'Quelles langues parlez-vous ?', a: 'Français et espagnol (langues maternelles, double nationalité), anglais courant professionnel.' },
+    { q: 'Quel type de poste recherchez-vous ?', a: "Un rôle où la donnée sert directement une décision : data science appliquée à l'énergie, conseil en stratégie et data, ou pilotage de la performance dans une entreprise du secteur." },
+    { q: 'Où pouvez-vous travailler ?', a: 'Basé à Paris, mobile en France et à l’international. Habitué au travail hybride et aux missions sur site.' },
+    { q: 'Quelles langues parlez-vous ?', a: 'Français et espagnol (langues maternelles, double nationalité), anglais courant : deux ans de vie et de travail à Londres.' },
     { q: 'Pouvez-vous encadrer une équipe ?', a: "Oui : j'ai encadré des équipes projet de 5 à 10 personnes et assuré le PMO de plusieurs missions." },
   ],
 
@@ -111,38 +119,55 @@ export const site = {
   /** Parcours antichronologique */
   experience: [
     {
-      title: 'Consultant en stratégie', org: 'BearingPoint', logo: 'bearingpoint' as OrgKey,
-      date: '2022 · aujourd’hui', place: 'Paris, La Défense', current: true,
+      title: 'Consultant en stratégie, équipe Énergie et Transports', org: 'BearingPoint', logo: 'bearingpoint' as OrgKey,
+      date: '2022 · aujourd’hui', place: 'Paris, La Défense', current: true, tags: ['energie', 'transport', 'data'],
       points: [
-        "11 missions chez 7 acteurs de l'énergie",
+        "11 missions chez 7 acteurs de l'énergie et du transport",
+        'Propositions commerciales et soutenances',
         'Newsletter hebdomadaire « Sustainability in utilities »',
         'Livre blanc « Impact des EnR sur le vivant »',
+        "Référent RSE : bilan carbone des missions, initiatives pro bono",
       ],
     },
     {
-      title: 'Data Scientist, direction des opérations', org: 'EDF, nucléaire', logo: 'edf' as OrgKey,
-      date: '2025 · aujourd’hui', place: 'Île-de-France', current: true, project: 'edf-maintenance-cnpe',
-      points: ['Vision stratégique de la maintenance des CNPE', '50+ indicateurs définis avec le terrain', 'Tableau de bord décisionnel Power BI'],
+      title: 'Data Scientist, direction des opérations', org: 'EDF, parc nucléaire', logo: 'edf' as OrgKey,
+      date: '2025 · aujourd’hui', place: 'Val d’Europe', current: true, project: 'edf-maintenance-cnpe', tags: ['energie', 'data'],
+      points: ['Vision stratégique de la maintenance des 18 CNPE', '50+ indicateurs définis en atelier avec les opérateurs', 'Bases volumineuses à fort enjeu de sûreté', 'Tableau de bord décisionnel Power BI'],
     },
     {
-      title: 'Data Scientist, direction stratégique', org: 'Enedis', logo: 'enedis' as OrgKey,
-      date: '2025 · aujourd’hui', place: 'Paris, La Défense', current: true, project: 'enedis-veille-mobilite',
-      points: ['Électrification de la flotte interne', 'Répartition territoriale de 75\u00a0M€ par an', 'Analyses prédictives des usages'],
+      title: 'Data Scientist, direction stratégique · programme de recherche (CIR)', org: 'Enedis', logo: 'enedis' as OrgKey,
+      date: '2025 · aujourd’hui', place: 'Paris, La Défense', current: true, project: 'enedis-veille-mobilite', tags: ['energie', 'transport', 'data'],
+      points: ["Recherche sur trois ans sur l'électrification des flottes", '60+ expérimentations analysées et retours d’expérience', 'Répartition territoriale de 75\u00a0M€ par an, trajectoire 100\u00a0% VE en 2030', 'Analyses prédictives des usages réels, échanges avec les plus grandes flottes de VUL'],
+    },
+    {
+      title: 'Conseiller de la direction financière', org: 'SNCF Réseau', logo: 'sncf' as OrgKey,
+      date: '2023 · 2024', place: 'Paris', tags: ['transport', 'data'],
+      points: ['1 600 projets de régénération de voies évalués sur 5 critères', 'Première allocation automatique du budget annuel de 3,2\u00a0Md€', '3 scénarios de cotation pour tester la robustesse du modèle'],
     },
     {
       title: 'Conseiller de la direction financière', org: 'ONEE, Maroc', logo: 'onee' as OrgKey,
-      date: '2023 · 2024', place: 'Casablanca', project: 'onee-rapprochement-inventaire',
-      points: ['Rapprochement comptable par IA', '100\u00a0M€+ d’encours résorbés', "Plan d'investissement résilient au climat"],
+      date: '2023 · 2024', place: 'Casablanca', project: 'onee-rapprochement-inventaire', tags: ['energie', 'data'],
+      points: ['Outil de rapprochement comptable fiabilisant les actifs par IA', '100\u00a0M€+ d’encours anciens résorbés', "Plan d'investissement résilient aux aléas climatiques"],
+    },
+    {
+      title: 'Data Scientist, direction stratégique', org: 'Aéroport de La Réunion', logo: 'aeroport' as OrgKey,
+      date: '2023', place: 'Sainte-Marie, La Réunion', tags: ['transport', 'data'],
+      points: ['Nouvelles liaisons à fort potentiel identifiées', 'Trajets à escale optimisés : jusqu’à 15\u00a0% de temps de vol en moins', 'Tableau de bord dynamique de connectivité'],
     },
     {
       title: 'Analyste, domaine opérations', org: 'DGEC / CRE', logo: 'cre' as OrgKey,
-      date: '2022 · 2023', place: 'Hauts-de-France', project: 'cre-dgec-monte-carlo-irve',
-      points: ['Prévision de consommation à 2030 par ML', 'Économétrie des activités (200\u00a0M€, 800 agents)', 'Dimensionnement d’un plan à moyen terme'],
+      date: '2022 · 2023', place: 'Hauts-de-France', project: 'cre-dgec-monte-carlo-irve', tags: ['energie', 'data'],
+      points: ['Prévision de consommation à 2030 par machine learning', 'Économétrie des activités régionales (200\u00a0M€, 800 agents)', 'Chiffrage Monte Carlo des infrastructures de recharge'],
     },
     {
-      title: 'Data Scientist R&D', org: 'EDF Power Solutions', logo: 'edfps' as OrgKey,
-      date: '2021 · 2022', place: 'Montpellier', project: 'edf-ps-prediction-eolien',
-      points: ['Prédiction de production éolienne', 'Données météo par API, préparation SQL', 'KPI sous Tableau et passation'],
+      title: 'AMOA, direction des achats', org: 'Île-de-France Mobilités', logo: 'idfm' as OrgKey,
+      date: '2022 · 2023', place: 'Paris', tags: ['transport'],
+      points: ['Consultation de prestations informatiques (Comutitres)', "Système d'évaluation technique et financière", 'Maintien négocié de 100+ prestataires, continuité assurée'],
+    },
+    {
+      title: 'Data Scientist R&D, direction des opérations', org: 'EDF Renouvelables (EDF power solutions)', logo: 'edfps' as OrgKey,
+      date: '2021 · 2022', place: 'Montpellier et Paris', project: 'edf-ps-prediction-eolien', tags: ['energie', 'data'],
+      points: ['Prédiction de la production éolienne jusqu’à A+5 par ML', 'Données météo par API, préparation SQL de séries volumineuses', 'KPI sous Tableau, mode opératoire et passation'],
     },
   ],
 
@@ -153,23 +178,33 @@ export const site = {
 
   certifications: [
     { name: "Politique et économie de l'énergie internationale", org: 'Sciences Po' },
+    { name: 'Données et gouvernance urbaine', org: 'Sciences Po' },
     { name: "L'énergie au 21ᵉ siècle", org: 'Mines Paris' },
     { name: 'Modèles graphiques probabilistes', org: 'Stanford University' },
+    { name: 'Aléatoire et probabilités (1 et 2)', org: 'École polytechnique' },
+    { name: 'Python avancé, pandas pour la data science', org: 'Python Software Foundation, LinkedIn' },
     { name: "Excel TCD, cas réels de l'industrie", org: 'Microsoft' },
     { name: 'Altruisme efficace', org: 'Princeton University' },
   ],
 
   languages: [
     { name: 'Français', level: 'Langue maternelle' },
-    { name: 'Espagnol', level: 'Langue maternelle' },
-    { name: 'Anglais', level: 'Courant professionnel' },
+    { name: 'Espagnol', level: 'Langue maternelle, double nationalité' },
+    { name: 'Anglais', level: 'Courant, deux ans à Londres' },
+  ],
+
+  engagement: [
+    { name: "Cœur d'Artichaud", role: 'Co-fondateur et président, depuis 2021', text: 'Maraudes végétales : des invendus 100 % végétaux distribués aux personnes sans abri et à leurs animaux.' },
+    { name: 'Pacte européen pour le climat', role: 'Ambassadeur', text: 'Réseau de la Commission européenne : ateliers et prises de parole sur la transition.' },
+    { name: 'Campus animaliste', role: 'Co-fondateur', text: 'Structuration, trésorerie, chaîne vidéo et outils numériques de l’association.' },
+    { name: 'Association Socrate', role: 'Parrain, 2010 · 2013', text: "Trois années d'accompagnement d'élèves en difficulté scolaire." },
   ],
 
   passions: [
-    { name: 'Cause animale', text: "Soins aux animaux sauvages à l'école vétérinaire d'Alfort, co-fondateur de Cœur d'Artichaud (maraudes pour les animaux de ville)." },
-    { name: 'Judo', text: 'Discipline, résilience, respect : des valeurs qui servent aussi en mission.' },
-    { name: 'Jeux de stratégie', text: "D'où MathWare, et le mode jeu caché sur ce site." },
-    { name: 'Guitare', text: 'Pour couper les écrans le soir.' },
+    { name: 'Cause animale', text: "Soins aux animaux sauvages à l'école vétérinaire d'Alfort, maraudes avec Cœur d'Artichaud." },
+    { name: 'Judo et escalade', text: 'Discipline, résilience, lecture de l’adversaire ou de la voie : des réflexes qui servent aussi en mission.' },
+    { name: 'Jeux de stratégie', text: "D'où MathWare, et le jeu Black-out caché dans ce site." },
+    { name: 'Lecture et guitare', text: 'Une bibliothèque de 31 livres commentés, à parcourir sur ce site.' },
   ],
 
   /** Offres pour les entreprises (à valider : durées et contenus indicatifs) */
@@ -199,7 +234,7 @@ export const site = {
       id: 'strategy', n: '04', title: 'Étude économique et trajectoire', duration: '2 à 4 semaines',
       pitch: "Électrifier une flotte, décarboner une activité, prioriser des investissements : un modèle économique clair et une trajectoire chiffrée.",
       deliverables: ['Modèle TCO ou coût d’abattement', 'Trajectoire année par année', 'Note de synthèse d’une page', 'Support de comité'],
-      for: 'Directions stratégie, RSE, flottes',
+      for: 'Directions stratégie, RSE, gestionnaires de flottes (taxe annuelle incitative)',
       example: 'enedis-veille-mobilite',
     },
   ],
@@ -220,10 +255,10 @@ export const site = {
 
   clientFaq: [
     { q: 'Combien coûte une mission ?', a: 'Je travaille au forfait, par livrable, pour que le budget soit connu dès le départ. La proposition écrite arrive sous 48 h après l’appel découverte.' },
-    { q: 'Mes données sont sensibles. Comment faites-vous ?', a: "Je signe un accord de confidentialité et je travaille dans votre environnement. Les démos de ce site tournent toutes sur des données synthétiques : rien de client n'y figure." },
+    { q: 'Mes données sont sensibles. Comment faites-vous ?', a: "Je signe un accord de confidentialité et je travaille dans votre environnement. Les démos de ce site utilisent uniquement des données publiques ou fictives : rien de client n'y figure." },
     { q: 'Vous travaillez avec quels outils ?', a: 'Ceux que vous avez déjà, de préférence : Power BI, Excel, Python, SQL, Tableau. Je peux aussi livrer un outil web léger quand c’est plus simple.' },
     { q: 'Je suis une petite structure, est-ce pour moi ?', a: 'Oui. Le diagnostic express est pensé pour ça : cinq jours, un livrable clair, et vous décidez ensuite.' },
   ],
 
-  marquee: ['Python', 'Machine learning', 'Power BI', 'SQL', 'Monte Carlo', 'TCO', 'Trajectoires bas-carbone', 'Économétrie', 'Data storytelling', 'PMO'],
+  marquee: ['Python', 'Machine learning', 'Power BI', 'SQL', 'Monte Carlo', 'TCO', 'Trajectoires bas-carbone', 'Économétrie', 'Storytelling with Data', 'Fuzzy matching', 'ERA5', 'PMO'],
 }

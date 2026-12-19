@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { site } from '../data/site'
-import { cvUrl, CV_FILENAME } from '../lib/assets'
 import { OrgLogo, ToolRow } from '../components/Logos'
 import { Magnetic, Reveal, SplitTitle } from '../components/Motion'
 import { Kwh } from '../game/Game'
@@ -39,7 +38,7 @@ export default function Recruiters() {
               <OrgLogo id="bearingpoint" size={18} />
             </div>
             <div className="btn-row">
-              <Magnetic><a className="btn btn--ink" href={cvUrl} download={CV_FILENAME} data-cursor="PDF">Télécharger le CV ↓</a></Magnetic>
+              <Magnetic><Link className="btn btn--ink" to="/cv" data-cursor="CV">Mon CV, à la carte ↓</Link></Magnetic>
               <a className="btn btn--line" href={`mailto:${site.email}?subject=${subject}`}>Proposer un échange</a>
             </div>
           </Reveal>
