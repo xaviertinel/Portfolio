@@ -15,8 +15,11 @@ export type Op =
 
 export type Entry = { id: string; name: string; date: string; ops: Op[]; paper: string; mine?: boolean }
 
-const URL_ = import.meta.env.VITE_SUPABASE_URL as string | undefined
-const KEY_ = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
+// Projet Supabase « portfolio-livre-d-or ». La clé « publishable » est faite pour
+// être publique : la sécurité repose sur les droits de la base (supabase/guestbook.sql),
+// pas sur le secret de cette clé. Les variables d'environnement restent prioritaires.
+const URL_ = (import.meta.env.VITE_SUPABASE_URL as string | undefined) ?? 'https://ovyoduyuaziifaxmcdzk.supabase.co'
+const KEY_ = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) ?? 'sb_publishable_MdG78GIB6fmsA1_kh1IWWg_kvh1zLXj'
 export const shared = Boolean(URL_ && KEY_)
 
 const LOCAL = 'xt:guestbook'

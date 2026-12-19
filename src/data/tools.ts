@@ -52,7 +52,7 @@ export const orgs: Record<OrgKey, Org> = {
   sciencespo: { name: 'Sciences Po', logo: 'logos/sciencespo.svg', h: 0.75, url: 'https://www.sciencespo.fr' },
   sncf: { name: 'SNCF Réseau', logo: 'logos/sncf-reseau.svg', h: 1.1, url: 'https://www.sncf-reseau.com' },
   aeroport: { name: 'Aéroport de La Réunion Roland Garros', logo: 'logos/aeroport-reunion.svg', h: 1.3, url: 'https://www.reunion.aeroport.fr' },
-  idfm: { name: 'Île-de-France Mobilités', logo: 'logos/idfm.svg', h: 1.1, url: 'https://www.iledefrance-mobilites.fr' },
+  idfm: { name: 'Île-de-France Mobilités', logo: 'logos/idfm.png', h: 1.1, url: 'https://www.iledefrance-mobilites.fr' },
 }
 
 /** Chemin public, compatible avec la base de déploiement (/Portfolio/ sur GitHub Pages). */
