@@ -1,0 +1,9 @@
+Sketch-a-Series (outil « Dessinez, il prédit » du portfolio)
+
+- timestral.js et worker.js : repris de https://huggingface.co/spaces/mrfakename/sketch-a-series-webgpu,
+  sous licence Apache 2.0 (texte complet dans LICENSE). timestral.js est lui-même un port JavaScript du code
+  officiel https://github.com/mistralai/timestral (Apache 2.0).
+- Interaction d'origine : Sketch-a-Series par townbox, https://huggingface.co/spaces/townbox/sketch-a-series
+- Modèle : Timestral-5M, Mistral AI, licence MIT modifiée (Attribution notice: 2026 - Mistral AI).
+  Poids chargés à la volée depuis https://huggingface.co/mrfakename/Timestral-5M-ONNX, non redistribués ici.
+- Modifications : en-têtes d'attribution ajoutés ; l'interface a été réécrite en React pour le portfolio.
