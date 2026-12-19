@@ -1,34 +1,33 @@
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { articles } from '../data/articles'
 import { articleBodies } from '../articles'
-import { Icon } from '../design-system/Icon'
-import { spot } from '../components/effects'
-import { AnimatedTitle, Reveal, Stagger, StaggerGroup } from '../components/motion'
+import { Reveal, SplitTitle } from '../components/Motion'
 import { Kwh } from '../game/Game'
 
 export default function Articles() {
   return (
-    <section className="section section--top">
-      <div className="shell rel">
+    <div className="page">
+      <section className="shell rel">
         <Kwh id="articles" style={{ top: 20, right: '30%' }} />
-        <Reveal><p className="xt-eyebrow">Énergie, vivant et données</p></Reveal>
-        <AnimatedTitle text="Articles" className="xt-h1 page__title" delay={0.1} />
-        <Reveal delay={0.3}><p className="xt-lead page__lead">Des analyses, un récit, un quiz et une carte : quatre façons de regarder l'énergie.</p></Reveal>
-        <StaggerGroup className="grid grid--wide">
-          {articles.map((a) => (
-            <Stagger key={a.slug}>
-              <Link to={`/articles/${a.slug}`} className="xt-card project-card spot" onMouseMove={spot}>
-                <span className="article-card__icon"><Icon name={a.icon} size="lg" /></span>
-                <span className="xt-eyebrow">{a.kind} · {a.minutes} min</span>
-                <h2 className="xt-h3">{a.title}</h2>
-                <p className="xt-small">{a.summary}</p>
-                <span className="project-card__cta">Lire <Icon name="arrow-right" size="sm" /></span>
+        <div className="page__head">
+          <p className="mono label">Énergie, vivant et données · {articles.length} formats</p>
+          <SplitTitle className="page__title" delay={0.5}>Articles</SplitTitle>
+          <Reveal delay={0.7}><p className="page__lede">Une analyse, un récit, un quiz et une carte : quatre façons de regarder l'énergie, toutes interactives.</p></Reveal>
+        </div>
+        <ul className="articles">
+          {articles.map((a, i) => (
+            <Reveal as="li" key={a.slug}>
+              <Link to={`/articles/${a.slug}`} className="article-row" data-cursor="Lire">
+                <span className="mono article-row__n">{String(i + 1).padStart(2, '0')}</span>
+                <span className="article-row__t">{a.title}</span>
+                <span className="article-row__s">{a.summary}</span>
+                <span className="mono article-row__k">{a.kind} · {a.minutes} min</span>
               </Link>
-            </Stagger>
+            </Reveal>
           ))}
-        </StaggerGroup>
-      </div>
-    </section>
+        </ul>
+      </section>
+    </div>
   )
 }
 
@@ -39,20 +38,23 @@ export function ArticleDetail() {
   if (!meta || !Body) return <Navigate to="/articles" replace />
   const next = articles[(articles.indexOf(meta) + 1) % articles.length]
   return (
-    <article className="section section--top" key={meta.slug}>
+    <article className="page">
       <div className="shell">
-        <Reveal>
-          <Link to="/articles" className="xt-btn xt-btn--ghost backlink"><Icon name="angle-small-right" size="sm" className="flip" />Articles</Link>
-        </Reveal>
-        <Reveal><p className="xt-eyebrow">{meta.kind} · {meta.minutes} min de lecture</p></Reveal>
-        <AnimatedTitle text={meta.title} className="xt-h1 page__title" delay={0.1} />
-        <Reveal delay={0.3}><p className="xt-lead page__lead">{meta.summary}</p></Reveal>
+        <div className="page__head page__head--article">
+          <Reveal className="case__crumbs mono" delay={0.4}>
+            <Link to="/articles">Articles</Link><span>/</span><span>{meta.kind}</span><span>{meta.minutes} min de lecture</span>
+          </Reveal>
+          <SplitTitle className="page__title page__title--md" delay={0.5}>{meta.title}</SplitTitle>
+          <Reveal delay={0.7}><p className="page__lede">{meta.summary}</p></Reveal>
+        </div>
         <div className="article"><Body /></div>
-        <Link to={`/articles/${next.slug}`} className="nextlink">
-          <span className="xt-eyebrow">Article suivant</span>
-          <span className="xt-h2 nextlink__title">{next.title}</span>
-        </Link>
       </div>
+      <Link to={`/articles/${next.slug}`} className="next" data-cursor="Lire">
+        <span className="shell next__inner">
+          <span className="mono">Article suivant</span>
+          <span className="next__title">{next.title}</span>
+        </span>
+      </Link>
     </article>
   )
 }

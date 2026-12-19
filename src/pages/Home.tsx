@@ -1,152 +1,270 @@
-import { useState } from 'react'
+import { useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { AnimatePresence, motion } from 'framer-motion'
 import { site } from '../data/site'
 import { projects } from '../data/projects'
 import { articles } from '../data/articles'
-import { Icon } from '../design-system/Icon'
-import { Marquee } from '../components/Marquee'
-import { ProjectCard } from '../components/ProjectCard'
-import { Tesseract } from '../components/Tesseract'
-import { CountUp, Typed, spot } from '../components/effects'
-import { Reveal, Stagger, StaggerGroup } from '../components/motion'
-import { Button } from '../components/ui'
+import type { OrgKey } from '../data/tools'
+import { useAudience } from '../lib/audience'
+import { cvUrl, CV_FILENAME } from '../lib/assets'
+import { gsap, reduced, ScrollTrigger, useGSAP } from '../lib/motion'
+import { AudienceSwitch } from '../components/AudienceSwitch'
+import { LoadCurves } from '../components/LoadCurves'
+import { OrgLogo } from '../components/Logos'
+import { Counter, Magnetic, Marquee, Reveal, ScrubText, SplitTitle } from '../components/Motion'
+import { ProjectThumb } from '../components/ProjectThumb'
+import { RESOURCE_LIST } from './Resources'
 import { Kwh } from '../game/Game'
-import { CV_FILENAME, cvUrl, packUrl } from '../lib/assets'
 
-/** Parcours en onglets : un poste à la fois. */
-function Experience() {
-  const [i, setI] = useState(0)
-  const e = site.experience[i]
+const CLIENTS: OrgKey[] = ['edf', 'enedis', 'cre', 'onee', 'edfps', 'bearingpoint']
+
+function Hero() {
+  const { audience } = useAudience()
+  const h = site.hero[audience]
   return (
-    <div className="xp">
-      <div className="xp__tabs" role="tablist" aria-label="Expériences">
-        {site.experience.map((x, n) => (
-          <button key={x.tab} type="button" role="tab" aria-selected={n === i} className="xp__tab" onClick={() => setI(n)}>
-            {x.tab}
-          </button>
+    <section className="hero" aria-labelledby="hero-title">
+      <div className="hero__meta shell mono">
+        <span>Portfolio · édition 2026</span>
+        <span className="hide-sm">Data · Stratégie · Énergie</span>
+        <span className="hide-sm">48,86° N · 2,35° E</span>
+        <span>Défilez ↓</span>
+      </div>
+      <h1 id="hero-title" className="hero__name">
+        <SplitTitle as="span" className="hero__line" delay={0.55}>{site.first}</SplitTitle>
+        <SplitTitle as="span" className="hero__line hero__line--right" delay={0.65}>{site.last}</SplitTitle>
+      </h1>
+      <div className="hero__stage">
+        <LoadCurves />
+        <Kwh id="home-hero" style={{ top: '30%', left: '62%' }} />
+        <Reveal className="hero__card" delay={1}>
+          <p className="mono hero__card-k">Ce que je fais</p>
+          <p className="hero__role">{site.role}</p>
+          <p className="mono hero__card-n">Courbes : 32 jours de consommation, données synthétiques. Survolez-les.</p>
+        </Reveal>
+      </div>
+      <div className="hero__bar shell">
+        <div className="hero__who">
+          <span className="mono">Vous êtes</span>
+          <AudienceSwitch />
+        </div>
+        <p key={audience} className="hero__pitch swap">{h.line}</p>
+        <div key={`c-${audience}`} className="hero__ctas swap">
+          <Magnetic><Link to={h.cta.to} className="btn btn--ink" data-cursor="Go">{h.cta.label} →</Link></Magnetic>
+          {'cv' in h.alt
+            ? <a className="btn btn--line" href={cvUrl} download={CV_FILENAME}>{h.alt.label} ↓</a>
+            : <Link className="btn btn--line" to={h.alt.to}>{h.alt.label}</Link>}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function Clients() {
+  return (
+    <section className="clients" aria-label="Organisations">
+      <div className="shell clients__head mono">
+        <span>Missions menées pour</span>
+        <span className="hide-sm">Via BearingPoint, 2021 · 2026</span>
+      </div>
+      <Marquee speed={32} className="clients__marquee">
+        {CLIENTS.map((c) => <span key={c} className="clients__item"><OrgLogo id={c} size={34} /></span>)}
+      </Marquee>
+      <div className="shell clients__school mono">
+        <span>Formé à</span>
+        <OrgLogo id="centralesupelec" size={30} />
+        <OrgLogo id="escp" size={26} />
+      </div>
+    </section>
+  )
+}
+
+function Manifesto() {
+  return (
+    <section className="manifesto shell">
+      <p className="mono label">(01) Le métier</p>
+      <ScrubText className="manifesto__text">{site.manifesto}</ScrubText>
+      <div className="kpis">
+        {site.kpis.map((k) => (
+          <div key={k.label} className="kpi">
+            <span className="kpi__v"><Counter to={k.value} suffix={k.suffix} /></span>
+            <span className="kpi__l">{k.label}</span>
+          </div>
         ))}
       </div>
-      <div className="xp__panel" role="tabpanel">
-        <AnimatePresence mode="wait">
-          <motion.div key={e.tab} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -8 }} transition={{ duration: 0.2 }}>
-            <h3 className="xt-h3">{e.title}</h3>
-            <p className="xp__org">{e.org}</p>
-            <p className="xt-timeline__date">{e.date} · {e.place}</p>
-            <ul className="ticks">{e.points.map((p) => <li key={p}>{p}</li>)}</ul>
-          </motion.div>
-        </AnimatePresence>
+    </section>
+  )
+}
+
+/** Projets phares en défilement horizontal épinglé (ordinateur), en pile (mobile). */
+function Selected() {
+  const ref = useRef<HTMLElement>(null)
+  const list = projects.filter((p) => p.featured)
+  useGSAP(() => {
+    const mm = gsap.matchMedia()
+    mm.add('(min-width: 900px) and (prefers-reduced-motion: no-preference)', () => {
+      const track = ref.current!.querySelector<HTMLElement>('.hscroll__track')!
+      const dist = () => track.scrollWidth - window.innerWidth
+      const tween = gsap.to(track, {
+        x: () => -dist(), ease: 'none',
+        scrollTrigger: {
+          trigger: ref.current, start: 'top top', end: () => `+=${dist()}`,
+          scrub: 0.8, pin: true, invalidateOnRefresh: true, anticipatePin: 1,
+        },
+      })
+      gsap.utils.toArray<HTMLElement>('.panel__thumb').forEach((el) => {
+        gsap.fromTo(el, { xPercent: 12 }, {
+          xPercent: -12, ease: 'none',
+          scrollTrigger: { trigger: el, containerAnimation: tween, start: 'left right', end: 'right left', scrub: true },
+        })
+      })
+      gsap.to('.hscroll__progress span', {
+        scaleX: 1, ease: 'none',
+        scrollTrigger: { trigger: ref.current, start: 'top top', end: () => `+=${dist()}`, scrub: true },
+      })
+    })
+    return () => mm.revert()
+  }, { scope: ref })
+
+  return (
+    <section ref={ref} className="hscroll" aria-labelledby="sel-title">
+      <div className="hscroll__track">
+        <div className="hscroll__intro">
+          <p className="mono label">(02) Projets choisis</p>
+          <h2 id="sel-title" className="display">Cinq missions,<br />cinq démos<br />à manipuler.</h2>
+          <p className="hscroll__lede">Chaque projet a sa démo interactive, sur données synthétiques. Faites défiler, puis ouvrez celle qui vous parle.</p>
+          <Link to="/projets" className="link-arrow">Les 7 projets →</Link>
+        </div>
+        {list.map((p, i) => (
+          <Link key={p.slug} to={`/projets/${p.slug}`} className="panel" data-cursor="Ouvrir">
+            <div className="panel__top">
+              <span className="panel__n mono">{String(i + 1).padStart(2, '0')} / {String(list.length).padStart(2, '0')}</span>
+              {p.org && <OrgLogo id={p.org} size={26} />}
+            </div>
+            <div className="panel__thumbwrap"><ProjectThumb kind={p.demo} className="panel__thumb" /></div>
+            <div className="panel__body">
+              <p className="mono panel__kind">{p.kind} · {p.year}</p>
+              <h3 className="panel__title">{p.title}</h3>
+              <div className="panel__foot">
+                <span className="panel__metric"><strong>{p.metrics[0].value}</strong> {p.metrics[0].label}</span>
+                <span className="panel__go">Démo →</span>
+              </div>
+            </div>
+          </Link>
+        ))}
       </div>
-    </div>
+      <div className="hscroll__progress" aria-hidden="true"><span /></div>
+    </section>
+  )
+}
+
+function Method() {
+  const ref = useRef<HTMLElement>(null)
+  useGSAP(() => {
+    if (reduced()) return
+    gsap.fromTo('.method__fill', { scaleY: 0 }, {
+      scaleY: 1, ease: 'none',
+      scrollTrigger: { trigger: '.method__steps', start: 'top 70%', end: 'bottom 60%', scrub: true },
+    })
+    gsap.utils.toArray<HTMLElement>('.method__step').forEach((el) => {
+      ScrollTrigger.create({ trigger: el, start: 'top 62%', end: 'bottom 40%', toggleClass: 'is-active' })
+    })
+  }, { scope: ref })
+  return (
+    <section ref={ref} className="method shell" aria-labelledby="method-title">
+      <div className="method__aside">
+        <p className="mono label">(03) Méthode</p>
+        <SplitTitle as="h2" id="method-title" className="display" onScroll>Terrain, modèle, synthèse.</SplitTitle>
+        <p className="method__lede">Trois temps, toujours dans cet ordre. C'est ce qui fait qu'un tableau de bord est ouvert le lundi matin, et pas seulement livré.</p>
+        <Kwh id="home-methode" style={{ position: 'relative', marginTop: 24 }} />
+      </div>
+      <div className="method__steps">
+        <span className="method__rail" aria-hidden="true"><span className="method__fill" /></span>
+        <ol>
+        {site.method.map((m) => (
+          <li key={m.n} className="method__step">
+            <span className="method__n">{m.n}</span>
+            <h3 className="method__t">{m.title}</h3>
+            <p>{m.text}</p>
+            <p className="mono method__out">{m.out}</p>
+          </li>
+        ))}
+        </ol>
+      </div>
+    </section>
+  )
+}
+
+function Paths() {
+  return (
+    <section className="paths" aria-label="Deux parcours">
+      <Link to="/recruteurs" className="paths__half" data-cursor="Parcours">
+        <span className="mono">Vous recrutez</span>
+        <span className="paths__big">Le parcours,<br />le CV, les preuves.</span>
+        <span className="paths__arrow" aria-hidden="true">→</span>
+      </Link>
+      <Link to="/missions" className="paths__half paths__half--alt" data-cursor="Offres">
+        <span className="mono">Vous avez un projet</span>
+        <span className="paths__big">Quatre offres,<br />un estimateur, 48 h.</span>
+        <span className="paths__arrow" aria-hidden="true">→</span>
+      </Link>
+    </section>
+  )
+}
+
+function FreeStuff() {
+  return (
+    <section className="free shell" aria-labelledby="free-title">
+      <div className="free__head">
+        <p className="mono label">(04) En libre accès</p>
+        <SplitTitle as="h2" id="free-title" className="display" onScroll>Gratuit, sans inscription.</SplitTitle>
+      </div>
+      <div className="free__cols">
+        <div>
+          <p className="mono free__h">Outils</p>
+          <ul className="rows">
+            {RESOURCE_LIST.slice(0, 6).map((r, i) => (
+              <li key={r.id}>
+                <Link to={`/ressources#${r.id}`} className="row" data-cursor="Utiliser">
+                  <span className="row__n mono">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="row__t">{r.title}</span>
+                  <span className="row__h mono">{r.tag}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="rel">
+          <Kwh id="home-articles" style={{ top: -8, right: 0 }} />
+          <p className="mono free__h">Articles</p>
+          <ul className="rows">
+            {articles.map((a, i) => (
+              <li key={a.slug}>
+                <Link to={`/articles/${a.slug}`} className="row" data-cursor="Lire">
+                  <span className="row__n mono">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="row__t">{a.title}</span>
+                  <span className="row__h mono">{a.kind} · {a.minutes} min</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
   )
 }
 
 export default function Home() {
-  const featured = projects.filter((p) => p.featured)
-
   return (
     <>
-      <section className="hero">
-        <div className="shell hero__grid rel">
-          <div>
-            <Reveal><p className="xt-eyebrow">{site.role}</p></Reveal>
-            <Typed text={site.hello} className="xt-display hero__title" />
-            <Reveal delay={0.3}><p className="hero__headline">{site.headline}</p></Reveal>
-            <Reveal delay={0.45}><p className="xt-lead">{site.intro}</p></Reveal>
-            <Reveal delay={0.6}>
-              <div className="btn-row">
-                <Button variant="primary" to="/projets" icon="arrow-right">Voir les projets</Button>
-                <a className="xt-btn xt-btn--secondary" href={cvUrl} download={CV_FILENAME}><Icon name="download" size="sm" />Télécharger le CV</a>
-              </div>
-            </Reveal>
-          </div>
-          <div className="hero__visual">
-            <Tesseract />
-            <Kwh id="home-hero" style={{ right: '8%', bottom: '10%' }} />
-          </div>
-        </div>
-
-        <StaggerGroup className="shell kpis">
-          {site.kpis.map((k) => (
-            <Stagger key={k.label}>
-              <div className="xt-kpi">
-                <span className="xt-kpi__value"><CountUp value={k.value} suffix={k.suffix} /></span>
-                <span className="xt-kpi__label">{k.label}</span>
-              </div>
-            </Stagger>
-          ))}
-        </StaggerGroup>
-      </section>
-
-      <Marquee items={site.marquee} />
-
-      <section className="block shell">
-        <div className="block__label">
-          <h2 className="xt-h2 slash">À propos</h2>
-        </div>
-        <Reveal className="block__body">
-          <p className="block__text">{site.about[0]}</p>
-          <Link to="/a-propos" className="pack-teaser spot" onMouseMove={spot}>
-            <img src={packUrl} alt="" loading="lazy" />
-            <span>
-              <strong>Mon starter pack</strong>
-              <small>Neuf objets pour me résumer, du casque de chantier au tesseract.</small>
-            </span>
-            <Icon name="arrow-right" />
-          </Link>
-        </Reveal>
-      </section>
-
-      <section className="block shell rel">
-        <Kwh id="home-parcours" style={{ left: '22%', top: '42%' }} />
-        <div className="block__label">
-          <h2 className="xt-h2 slash">Parcours</h2>
-          <p className="xt-small block__note">Cinq ans entre data science et conseil en stratégie, toujours dans l'énergie.</p>
-          <Link to="/a-propos" className="xt-link block__more">Parcours complet</Link>
-        </div>
-        <Reveal className="block__body"><Experience /></Reveal>
-      </section>
-
-      <section className="block block--stack shell">
-        <div className="section__head">
-          <h2 className="xt-h2 slash">Projets</h2>
-          <Button variant="ghost" to="/projets" icon="arrow-right">Tous les projets ({projects.length})</Button>
-        </div>
-        <p className="xt-lead">Chaque projet s'accompagne d'une démo interactive, sur données synthétiques.</p>
-        <StaggerGroup className="grid">
-          {featured.map((p) => <Stagger key={p.slug}><ProjectCard project={p} /></Stagger>)}
-        </StaggerGroup>
-      </section>
-
-      <section className="block shell rel">
-        <Kwh id="home-articles" style={{ right: '4%', top: '14%' }} />
-        <div className="block__label">
-          <h2 className="xt-h2 slash">Articles</h2>
-          <p className="xt-small block__note">Énergie, vivant et données : des formats à lire et à manipuler.</p>
-          <Link to="/articles" className="xt-link block__more">Tous les articles</Link>
-        </div>
-        <StaggerGroup className="block__body rows">
-          {articles.map((a, i) => (
-            <Stagger key={a.slug}>
-              <Link to={`/articles/${a.slug}`} className="row-link">
-                <span className="row-link__num">{String(i + 1).padStart(2, '0')}</span>
-                <span className="row-link__main"><strong>{a.title}</strong><small>{a.kind} · {a.minutes} min</small></span>
-                <Icon name="arrow-up-right" size="sm" />
-              </Link>
-            </Stagger>
-          ))}
-        </StaggerGroup>
-      </section>
-
-      <section className="block shell">
-        <div className="block__label">
-          <h2 className="xt-h2 slash">Ressources</h2>
-        </div>
-        <Reveal className="block__body">
-          <p className="block__text">Cinq petits outils gratuits : convertisseur d'énergie, CO₂ d'un trajet, coût de recharge, intervalle de confiance et statistiques d'un CSV.</p>
-          <div className="btn-row"><Button variant="secondary" to="/ressources" icon="arrow-right">Ouvrir les outils</Button></div>
-        </Reveal>
-      </section>
+      <Hero />
+      <Clients />
+      <Manifesto />
+      <Selected />
+      <Method />
+      <Marquee speed={40} className="tagline-marquee" reverse>
+        {site.marquee.map((m) => <span key={m} className="tagline-marquee__item">{m}<span className="star" aria-hidden="true">✳</span></span>)}
+      </Marquee>
+      <Paths />
+      <FreeStuff />
     </>
   )
 }

@@ -1,6 +1,6 @@
 import { Icon } from '../design-system/Icon'
 import type { IconName } from '../design-system/icons'
-import { Reveal } from '../components/motion'
+import { Reveal } from '../components/Motion'
 
 const STEPS: { time: string; title: string; icon: IconName; text: string }[] = [
   { time: 'T + 0 ms', title: 'Je nais dans un alternateur', icon: 'sparkles',

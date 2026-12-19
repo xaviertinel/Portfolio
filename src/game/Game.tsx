@@ -7,7 +7,7 @@ import { projects } from '../data/projects'
  * Chaque éclair trouvé recharge la batterie. La progression est gardée dans le navigateur.
  */
 export const KWH_IDS = [
-  'home-hero', 'home-parcours', 'home-articles', 'projets', 'a-propos', 'starter-pack', 'articles', 'ressources', 'contact',
+  'home-hero', 'home-methode', 'home-articles', 'projets', 'recruteurs', 'missions', 'a-propos', 'starter-pack', 'articles', 'ressources', 'contact',
   ...projects.map((p) => `projet-${p.slug}`),
 ]
 
@@ -98,7 +98,7 @@ export function GameHud() {
       <p className="hud__hint">
         {done
           ? 'Batterie pleine. Vous avez exploré tout le site : il ne reste plus qu’à m’écrire.'
-          : 'Des éclairs dorés sont cachés sur chaque page et dans chaque projet. Cliquez pour recharger.'}
+          : 'Des éclairs orange sont cachés sur chaque page et dans chaque projet. Cliquez pour recharger.'}
       </p>
       {found.length > 0 && (
         <button type="button" className="xt-link hud__reset" onClick={reset}>Recommencer</button>

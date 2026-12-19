@@ -1,58 +1,23 @@
-import { useEffect, useRef, useState } from 'react'
-import { Tile } from './ui'
+import { useState } from 'react'
 
-const newQ = () => {
-  const a = 2 + Math.floor(Math.random() * 11)
-  const b = 2 + Math.floor(Math.random() * 11)
-  return Math.random() < 0.5 ? { text: `${a} × ${b}`, ans: a * b } : { text: `${a * 7} + ${b * 3}`, ans: a * 7 + b * 3 }
-}
-
+/** Le vrai MathWare, intégré tel quel (build statique dans public/mathware). */
 export default function MathGame() {
-  const [left, setLeft] = useState(0)
-  const [score, setScore] = useState(0)
-  const [best, setBest] = useState(0)
-  const [q, setQ] = useState(newQ)
-  const [input, setInput] = useState('')
-  const ref = useRef<HTMLInputElement>(null)
-
-  useEffect(() => {
-    if (left <= 0) return
-    const id = setTimeout(() => setLeft((s) => s - 1), 1000)
-    return () => clearTimeout(id)
-  }, [left])
-  useEffect(() => {
-    if (left === 0) setBest((b) => Math.max(b, score))
-  }, [left, score])
-
-  const start = () => {
-    setScore(0); setLeft(30); setQ(newQ()); setInput('')
-    setTimeout(() => ref.current?.focus(), 0)
-  }
-  const type = (v: string) => {
-    setInput(v)
-    if (+v === q.ans && v !== '') { setScore((s) => s + 1); setQ(newQ()); setInput('') }
-  }
-
+  const [on, setOn] = useState(false)
+  const src = `${import.meta.env.BASE_URL}mathware/index.html`
   return (
-    <div className="demo">
-      <div className="demo__kpis">
-        <Tile tone="blue" label="Temps restant" value={`${left} s`} />
-        <Tile label="Score" value={score} />
-        <Tile tone="gold" label="Meilleur score" value={best} />
-      </div>
-      {left > 0 ? (
-        <div className="mathgame">
-          <p className="mathgame__q" aria-live="polite">{q.text}</p>
-          <input ref={ref} className="field mathgame__in" inputMode="numeric" aria-label="Votre réponse"
-            value={input} onChange={(e) => type(e.target.value.replace(/\D/g, ''))} />
-        </div>
+    <div className="demo mathware">
+      {on ? (
+        <iframe className="mathware__frame" src={src} title="MathWare, mini-jeux de mathématiques" allow="autoplay" />
       ) : (
-        <div className="mathgame">
-          <button type="button" className="xt-btn xt-btn--primary" onClick={start}>
-            {best ? 'Rejouer 30 secondes' : 'Lancer 30 secondes'}
-          </button>
-        </div>
+        <button type="button" className="mathware__start" onClick={() => setOn(true)} data-cursor="Jouer">
+          <span className="mathware__glyphs mono" aria-hidden="true">π √2 e i φ ∞</span>
+          <span className="mathware__play">Lancer MathWare</span>
+          <span className="mono">8 micro-jeux · 4 vies · le son peut être activé</span>
+        </button>
       )}
+      <p className="demo__legend">
+        <a href={src} target="_blank" rel="noreferrer">Ouvrir en plein écran ↗</a>
+      </p>
     </div>
   )
 }

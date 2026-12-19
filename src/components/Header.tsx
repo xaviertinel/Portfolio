@@ -1,110 +1,119 @@
 import { useEffect, useRef, useState } from 'react'
-import { NavLink, Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { site } from '../data/site'
-import { GameToggle } from '../game/Game'
+import { gsap, ScrollTrigger, lockScroll, reduced, useGSAP } from '../lib/motion'
+import { openPalette } from './CommandPalette'
+import { Scramble } from './Motion'
 
-const NAV = [
-  { to: '/', label: 'Accueil' },
-  { to: '/projets', label: 'Projets' },
-  { to: '/articles', label: 'Articles' },
-  { to: '/ressources', label: 'Ressources' },
-  { to: '/a-propos', label: 'À propos' },
-  { to: '/contact', label: 'Contact' },
+export const NAV = [
+  { to: '/projets', label: 'Projets', hint: '7 démos interactives' },
+  { to: '/recruteurs', label: 'Recruteurs', hint: 'Parcours, CV, compétences' },
+  { to: '/missions', label: 'Missions', hint: 'Offres pour les entreprises' },
+  { to: '/ressources', label: 'Ressources', hint: 'Outils gratuits' },
+  { to: '/articles', label: 'Articles', hint: 'Énergie et vivant' },
+  { to: '/a-propos', label: 'À propos', hint: 'Starter pack et passions' },
+  { to: '/contact', label: 'Contact', hint: 'Réponse sous 48 h' },
 ]
 
-function useLocalDate() {
-  const [date, setDate] = useState('')
-
+/** Heure de Paris, mise à jour chaque minute. */
+export function useParisTime() {
+  const fmt = () => new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: site.timeZone })
+  const [time, setTime] = useState(fmt)
   useEffect(() => {
-    const tick = () => {
-      const now = new Date()
-      setDate(
-        now.toLocaleDateString('fr-FR', {
-          day: '2-digit',
-          month: 'short',
-          timeZone: site.timeZone,
-        }),
-      )
-    }
-    tick()
-    const id = setInterval(tick, 60_000)
+    const id = setInterval(() => setTime(fmt()), 15_000)
     return () => clearInterval(id)
   }, [])
-
-  return date
+  return time
 }
 
-function Nav() {
+function Menu({ open, close }: { open: boolean; close: () => void }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const tl = useRef<gsap.core.Timeline>()
+  useGSAP(() => {
+    tl.current = gsap.timeline({ paused: true })
+      .set(ref.current, { visibility: 'visible' })
+      .fromTo(ref.current, { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: 0.7, ease: 'expo.inOut' })
+      .from('.menu__link', { yPercent: 110, duration: 0.8, ease: 'expo.out', stagger: 0.05 }, '-=0.25')
+      .from('.menu__foot', { autoAlpha: 0, y: 12, duration: 0.5 }, '-=0.5')
+  }, { scope: ref })
+  useEffect(() => {
+    if (!tl.current) return
+    if (open) tl.current.timeScale(1).play()
+    else tl.current.timeScale(1.6).reverse()
+    lockScroll(open)
+  }, [open])
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && close()
+    window.addEventListener('keydown', esc)
+    return () => window.removeEventListener('keydown', esc)
+  }, [close])
   return (
-    <nav className="nav__links" aria-label="Navigation principale">
-      {NAV.map((item) => (
-        <NavLink
-          key={item.to}
-          to={item.to}
-          end={item.to === '/'}
-          className={({ isActive }) => (isActive ? 'is-active' : undefined)}
-        >
-          {item.label}
+    <div ref={ref} className="menu" id="menu" aria-hidden={!open} data-lenis-prevent>
+      <nav aria-label="Menu" className="menu__nav">
+        <NavLink to="/" end className="menu__row" onClick={close} tabIndex={open ? 0 : -1}>
+          <span className="menu__n mono">00</span>
+          <span className="menu__mask"><span className="menu__link">Accueil</span></span>
         </NavLink>
-      ))}
-    </nav>
+        {NAV.map((n, i) => (
+          <NavLink key={n.to} to={n.to} className="menu__row" onClick={close} tabIndex={open ? 0 : -1}>
+            <span className="menu__n mono">{String(i + 1).padStart(2, '0')}</span>
+            <span className="menu__mask"><span className="menu__link">{n.label}</span></span>
+            <span className="menu__hint mono">{n.hint}</span>
+          </NavLink>
+        ))}
+      </nav>
+      <div className="menu__foot mono">
+        <a href={`mailto:${site.email}`} tabIndex={open ? 0 : -1}>{site.email}</a>
+        {site.links.map((l) => <a key={l.url} href={l.url} target="_blank" rel="noreferrer" tabIndex={open ? 0 : -1}>{l.label} ↗</a>)}
+      </div>
+    </div>
   )
 }
 
 export function Header() {
-  const date = useLocalDate()
-  const [pinned, setPinned] = useState(false)
-  const lastY = useRef(0)
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLElement>(null)
+  const time = useParisTime()
+  const { pathname } = useLocation()
+  useEffect(() => setOpen(false), [pathname])
 
-  useEffect(() => {
-    const onScroll = () => {
-      const y = window.scrollY
-      if (y < 90) setPinned(false)
-      else if (y < lastY.current) setPinned(true)
-      else setPinned(false)
-      lastY.current = y
-    }
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+  // Se cache en descendant, revient en remontant.
+  useGSAP(() => {
+    if (reduced()) return
+    const show = gsap.to(ref.current, { yPercent: -110, duration: 0.45, ease: 'power3.inOut', paused: true })
+    ScrollTrigger.create({
+      start: 120, end: 'max',
+      onUpdate: (self) => (self.direction === 1 ? show.play() : show.reverse()),
+      onLeaveBack: () => show.reverse(),
+    })
   }, [])
 
   return (
     <>
-      <header className="topbar">
-        <div className="topbar__inner">
-          <div className="topbar__id">
-            <Link to="/" className="topbar__name">
-              {site.shortName}
-            </Link>
-            <p className="topbar__meta">
-              {date} · {site.city}
-            </p>
-          </div>
-          <div className="topbar__end">
-            <Nav />
-            <GameToggle />
-          </div>
+      <header ref={ref} className={`header${open ? ' is-open' : ''}`}>
+        <Link to="/" className="header__brand" aria-label="Accueil">
+          <span className="header__mark">XT</span>
+          <Scramble text={site.name} className="header__name" />
+        </Link>
+        <p className="header__status mono"><span className="pulse" aria-hidden="true" />{site.status}</p>
+        <nav className="header__nav" aria-label="Navigation principale">
+          {NAV.slice(0, 6).map((n) => (
+            <NavLink key={n.to} to={n.to} className={({ isActive }) => `header__link${isActive ? ' is-active' : ''}`}>
+              <Scramble text={n.label} />
+            </NavLink>
+          ))}
+        </nav>
+        <div className="header__tools">
+          <span className="header__time mono" title="Heure de Paris">PAR {time}</span>
+          <button type="button" className="header__k mono" onClick={openPalette} aria-label="Ouvrir la recherche (Cmd K)">⌘K</button>
+          <Link to="/contact" className="btn btn--ink btn--sm header__cta">Contact</Link>
+          <button type="button" className="header__burger" aria-expanded={open} aria-controls="menu" onClick={() => setOpen((o) => !o)}>
+            <span className="sr-only">{open ? 'Fermer le menu' : 'Ouvrir le menu'}</span>
+            <span className="header__burger-lines" aria-hidden="true" />
+          </button>
         </div>
       </header>
-
-      <motion.header
-        className="topbar topbar--floating"
-        initial={{ y: '-100%' }}
-        animate={{ y: pinned ? 0 : '-100%' }}
-        transition={{ duration: 0.35, ease: [0.25, 0.1, 0.25, 1] }}
-        aria-hidden={!pinned}
-      >
-        <div className="topbar__inner topbar__inner--tight">
-          <Link to="/" className="topbar__name">
-            {site.shortName}
-          </Link>
-          <div className="topbar__end">
-            <Nav />
-            <GameToggle />
-          </div>
-        </div>
-      </motion.header>
+      <Menu open={open} close={() => setOpen(false)} />
     </>
   )
 }

@@ -1,27 +1,74 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { site } from '../data/site'
-import { Icon } from '../design-system/Icon'
-import { CV_FILENAME, cvUrl } from '../lib/assets'
+import { useGame } from '../game/Game'
+import { smoothTop } from '../lib/motion'
+import { NAV, useParisTime } from './Header'
+import { Magnetic, SplitTitle } from './Motion'
+
+export function CopyEmail({ className = '' }: { className?: string }) {
+  const [done, setDone] = useState(false)
+  return (
+    <button type="button" className={`copy ${className}`} data-cursor="Copier"
+      onClick={() => { navigator.clipboard?.writeText(site.email); setDone(true); setTimeout(() => setDone(false), 1800) }}>
+      <span className="copy__mail">{site.email}</span>
+      <span className="copy__state mono">{done ? 'Copié ✓' : 'Copier'}</span>
+    </button>
+  )
+}
 
 export function Footer() {
+  const time = useParisTime()
+  const game = useGame()
   return (
-    <footer className="footer">
+    <footer className="footer" data-theme="dark">
       <div className="shell">
-        <h2 className="xt-h1 footer__title">Échangeons,<br />construisons ensemble.</h2>
-        <div className="footer__links">
-          <a href={`mailto:${site.email}`}>{site.email}</a>
-          {site.links.map((l) => (
-            <a key={l.label} href={l.url} target="_blank" rel="noreferrer">{l.label}</a>
-          ))}
-          <a href={cvUrl} download={CV_FILENAME}>CV <Icon name="download" /></a>
+        <div className="footer__cta">
+          <p className="mono footer__kicker">Un poste, une mission, une question ?</p>
+          <SplitTitle as="h2" className="footer__title" onScroll>Parlons-en.</SplitTitle>
+          <div className="footer__actions">
+            <Magnetic>
+              <Link to="/contact" className="footer__ball" data-cursor="Écrire">
+                <span>Écrire</span>
+              </Link>
+            </Magnetic>
+            <CopyEmail />
+          </div>
         </div>
-        <div className="footer__bottom xt-small">
-          <span>© {new Date().getFullYear()} {site.name}, {site.city}</span>
-          <span>
-            Icônes :{' '}
-            <a className="xt-link" href="https://www.flaticon.com/uicons" target="_blank" rel="noreferrer">UIcons par Flaticon</a>
-          </span>
+
+        <div className="footer__cols">
+          <div>
+            <p className="mono footer__h">Navigation</p>
+            <ul>{NAV.map((n) => <li key={n.to}><Link to={n.to}>{n.label}</Link></li>)}</ul>
+          </div>
+          <div>
+            <p className="mono footer__h">Ailleurs</p>
+            <ul>
+              {site.links.map((l) => <li key={l.url}><a href={l.url} target="_blank" rel="noreferrer">{l.label} ↗</a></li>)}
+              <li><a href={`mailto:${site.email}`}>E-mail ↗</a></li>
+            </ul>
+          </div>
+          <div>
+            <p className="mono footer__h">Le saviez-vous ?</p>
+            <p className="footer__note">Des éclairs sont cachés dans tout le site. Le mode jeu les révèle.</p>
+            <button type="button" className={`switch${game.on ? ' is-on' : ''}`} aria-pressed={game.on} onClick={game.toggle}>
+              <span className="switch__knob" aria-hidden="true" />
+              <span className="mono">{game.on ? 'Mode jeu activé' : 'Activer le mode jeu'}</span>
+            </button>
+          </div>
+          <div>
+            <p className="mono footer__h">Colophon</p>
+            <p className="footer__note">Helvetica, React, GSAP et Lenis. Toutes les démos tournent sur des données synthétiques, dans votre navigateur.</p>
+          </div>
+        </div>
+
+        <div className="footer__bar mono">
+          <span>© {new Date().getFullYear()} {site.name}</span>
+          <span>Paris · {time}</span>
+          <button type="button" onClick={smoothTop} data-cursor="Haut">Retour en haut ↑</button>
         </div>
       </div>
+      <p className="footer__giant" aria-hidden="true">{site.first}<br />{site.last}</p>
     </footer>
   )
 }
