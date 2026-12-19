@@ -63,7 +63,7 @@ const INTENTS: Intent[] = [
   { k: ['jeu', 'jouer', 'game', 'blackout'], raw: 'jeu', card: { t: 'game' }, a: () => <>Le jeu Black-out : la fréquence du réseau chute, votre souris devient une lampe torche, trouvez douze postes cachés. Le bouton « Jouer » est en haut de la page.</> },
   { k: ['livre', 'lecture', 'bibliotheque', 'lire', 'recommandation'], raw: 'livres', a: () => <>Trente et un livres commentés, de Fondation aux essais sur l’énergie : {L('/bibliotheque', 'la bibliothèque')}.</> },
   { k: ['association', 'benevole', 'engagement', 'animal', 'artichaud', 'climat'], raw: 'engagement', a: () => <>Xavier a cofondé et préside Cœur d’Artichaud (maraudes végétales depuis 2021), est ambassadeur du Pacte européen pour le climat et référent RSE de son équipe.</> },
-  { k: ['dataviz', 'visualisation', 'graphique', 'tableau', 'dashboard', 'storytelling'], raw: 'dataviz', a: () => <>Chaque projet montre un avant / après de graphique, avec la méthode Storytelling with Data. Et la ressource {L('/ressources#visuel', '« Quel visuel choisir ? »')} vous guide en trois questions.</> },
+  { k: ['dataviz', 'visualisation', 'graphique', 'tableau', 'dashboard', 'storytelling'], raw: 'dataviz', a: () => <>Ma méthode : une phrase avant le graphique, du gris partout, une couleur pour le message. La démo {L('/projets/edf-maintenance-cnpe', 'CNPE')} en fait dix-huit avant / après, un par centrale. Et {L('/ressources#visuel', '« Quel visuel choisir ? »')} réunit 28 fiches de graphiques et un atelier pour désencombrer.</>, card: { t: 'project', slug: 'edf-maintenance-cnpe' } },
 ]
 
 function localAnswer(q: string): { node: ReactNode; raw: string; card?: Card } {

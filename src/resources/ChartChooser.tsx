@@ -3,15 +3,177 @@ import { FR_H, FR_W, REGIONS } from '../data/franceRegions'
 import { gauss, rng } from '../lib/util'
 
 // ────────────────────────────────────────────────────────────────
-//  « Quel visuel choisir ? » : inspiré des aide-mémoire de choix de
-//  graphiques (A. Abela, Extreme Presentation) et complété des usages
-//  BI : écart à une cible, cascade, géographie, flux, incertitude.
+//  « Quel visuel choisir ? »
+//  Deux entrées : un parcours guidé (trois questions) et un catalogue
+//  de 28 graphiques, chacun avec ses usages, ses pièges et ses
+//  réglages. Le contenu est rédigé avec mes mots, à partir de ma
+//  pratique et de la méthode Storytelling with Data
+//  (storytellingwithdata.com/chart-guide), qui reste la référence.
 // ────────────────────────────────────────────────────────────────
 
 type Goal = 'compare' | 'time' | 'part' | 'dist' | 'rel' | 'target' | 'geo' | 'flow'
 type Ex = 'hbar' | 'group' | 'dot' | 'line' | 'small' | 'slope' | 'area' | 'stack100' | 'treemap' | 'waterfall' | 'hist' | 'box' | 'scatter' | 'bubble' | 'heat' | 'diverge' | 'bullet' | 'choro' | 'symbol' | 'sankey' | 'table' | 'kpi'
+  | 'pie' | 'waffle' | 'unit' | 'gantt' | 'flow' | 'spider'
 
-type Rec = { ex: Ex; name: string; why: string; avoid: string }
+type Fam = 'comparer' | 'evolution' | 'composition' | 'distribution' | 'relation' | 'ecart' | 'geo' | 'process'
+const FAMS: { id: Fam | 'all'; label: string }[] = [
+  { id: 'all', label: 'Tous' }, { id: 'comparer', label: 'Comparer' }, { id: 'evolution', label: 'Évolution' },
+  { id: 'composition', label: 'Composition' }, { id: 'distribution', label: 'Distribution' }, { id: 'relation', label: 'Relation' },
+  { id: 'ecart', label: 'Écart, chiffre' }, { id: 'geo', label: 'Géographie' }, { id: 'process', label: 'Processus, flux' },
+]
+type Tier = 1 | 2 | 3 | 4
+const TIERS: Record<Tier, { label: string; hint: string }> = {
+  1: { label: 'Le socle', hint: 'À maîtriser en premier : il couvre la majorité des besoins.' },
+  2: { label: 'Utile', hint: 'Excellent dans son cas d’usage précis.' },
+  3: { label: 'Avec précaution', hint: 'Puissant, mais facile à mal lire.' },
+  4: { label: 'Rarement le meilleur', hint: 'Une alternative plus simple fait presque toujours mieux.' },
+}
+type Chart = { id: Ex; name: string; fam: Fam; tier: Tier; use: string; avoid: string; tips: string[]; alt: Ex[] }
+
+const CHARTS: Chart[] = [
+  { id: 'hbar', name: 'Barres', fam: 'comparer', tier: 1,
+    use: 'Comparer des catégories entre elles : sites, produits, équipes. Triées, elles donnent le classement sans effort.',
+    avoid: 'Quand l’axe ne peut pas partir de zéro : la longueur de la barre mentirait.',
+    tips: ['L’axe commence toujours à zéro.', 'Triez, sauf si les catégories ont un ordre naturel.', 'À l’horizontale, les libellés longs restent lisibles.', 'Des barres plus larges que les espaces qui les séparent.'],
+    alt: ['dot', 'table'] },
+  { id: 'group', name: 'Barres groupées', fam: 'comparer', tier: 2,
+    use: 'Deux ou trois mesures par catégorie, toutes posées sur la même base.',
+    avoid: 'Plus de trois séries : on ne sait plus quoi comparer à quoi.',
+    tips: ['Choisissez ce qui doit être côte à côte : les séries ou les catégories.', 'Une série en couleur, les autres en gris.', 'Remplacez la légende par une étiquette sur le premier groupe.'],
+    alt: ['dot', 'slope', 'small'] },
+  { id: 'dot', name: 'Points (et haltères)', fam: 'comparer', tier: 2,
+    use: 'Beaucoup de catégories, ou deux valeurs par catégorie (avant, après) reliées par un trait.',
+    avoid: 'Un public qui attend une quantité absolue et ne lira que des barres.',
+    tips: ['Contrairement aux barres, l’axe peut ne pas partir de zéro.', 'Le trait entre deux points montre l’écart, la couleur montre le sens.', 'Plusieurs dimensions sur une seule ligne : c’est son super-pouvoir.'],
+    alt: ['hbar', 'slope'] },
+  { id: 'line', name: 'Courbes', fam: 'evolution', tier: 1,
+    use: 'Une ou plusieurs séries continues dans le temps : la pente se lit comme une vitesse.',
+    avoid: 'Des catégories sans ordre : relier Belleville à Blayais n’a pas de sens.',
+    tips: ['L’axe peut ne pas partir de zéro, mais restez honnête.', 'Étiquette au bout de la ligne plutôt qu’une légende.', 'Pointillés pour ce qui est projeté ou estimé.', 'Une couleur pour la série du message, gris pour le contexte.'],
+    alt: ['slope', 'small', 'area'] },
+  { id: 'slope', name: 'Pente', fam: 'evolution', tier: 2,
+    use: 'Deux dates ou deux états : qui monte, qui descend, qui se croise.',
+    avoid: 'Plus de deux points dans le temps, ou des dizaines de lignes qui s’emmêlent.',
+    tips: ['Étiquettes et valeurs des deux côtés.', 'Couleur pour la hausse ou la baisse, ou pour le seul élément qui compte.'],
+    alt: ['dot', 'line'] },
+  { id: 'small', name: 'Petits multiples', fam: 'evolution', tier: 2,
+    use: 'Plus de quatre séries : une petite courbe par série, même échelle, même format.',
+    avoid: 'Des échelles différentes d’une case à l’autre sans le dire.',
+    tips: ['Même axe partout, sinon la comparaison est fausse.', 'Ordonnez les cases par une logique (taille, tendance).', 'La couleur pour la case qui porte le message.'],
+    alt: ['line', 'heat'] },
+  { id: 'area', name: 'Aires', fam: 'evolution', tier: 3,
+    use: 'L’évolution d’un total et de ses composantes, ou des valeurs d’ordres de grandeur très différents.',
+    avoid: 'Lire précisément les couches du milieu : elles n’ont pas de base fixe.',
+    tips: ['La composante clé tout en bas, posée sur l’axe.', 'Cinq couches au plus ; regroupez le reste.', 'Jamais d’aires superposées en transparence.'],
+    alt: ['line', 'stack100'] },
+  { id: 'stack100', name: 'Barres empilées', fam: 'composition', tier: 3,
+    use: 'Le total et sa composition, ou des parts comparées entre groupes (version 100 %).',
+    avoid: 'Comparer précisément les segments du milieu.',
+    tips: ['La série importante sur la base commune.', 'Quatre ou cinq segments au plus.', 'Étiquettes directement dans les segments.'],
+    alt: ['group', 'small', 'diverge'] },
+  { id: 'pie', name: 'Camembert', fam: 'composition', tier: 4,
+    use: 'Deux ou trois parts très différentes, quand le message est « c’est la moitié » ou « c’est presque tout ».',
+    avoid: 'Des parts proches, plus de trois parts, ou plusieurs camemberts à comparer.',
+    tips: ['Commencez à midi, dans le sens des aiguilles d’une montre.', 'Étiquettes à côté des parts, pas de légende.', 'Jamais de 3D ni de part éclatée.'],
+    alt: ['hbar', 'waffle', 'stack100'] },
+  { id: 'waffle', name: 'Gaufre (aire carrée)', fam: 'composition', tier: 2,
+    use: 'Rendre une proportion concrète pour un public large : « 41 arrêts sur 100 ».',
+    avoid: 'Beaucoup de catégories à comparer.',
+    tips: ['10 × 10 carrés, un carré pour un pour cent.', 'Une couleur pour la part, gris pour le reste.', 'Le chiffre écrit en grand à côté.'],
+    alt: ['kpi', 'pie'] },
+  { id: 'unit', name: 'Unités', fam: 'composition', tier: 3,
+    use: 'Compter des objets réels : un rond égale un réacteur, une personne, un site.',
+    avoid: 'Des valeurs grandes ou décimales.',
+    tips: ['Annoncez ce que vaut une unité.', 'Alignez en grille pour pouvoir compter.', 'Des formes simples plutôt que des icônes déformées.'],
+    alt: ['waffle', 'hbar'] },
+  { id: 'treemap', name: 'Carte proportionnelle', fam: 'composition', tier: 3,
+    use: 'Une hiérarchie avec beaucoup d’éléments : parts et sous-parts.',
+    avoid: 'Des comparaisons précises ou des petits éléments à lire.',
+    tips: ['Une teinte par grande famille.', 'Étiquettes seulement sur les grands rectangles.', 'Triés par taille, du coin supérieur gauche.'],
+    alt: ['hbar', 'stack100'] },
+  { id: 'waterfall', name: 'Cascade', fam: 'composition', tier: 2,
+    use: 'Expliquer le passage d’un début à une fin : ce qui s’ajoute, ce qui se retire.',
+    avoid: 'Plus d’une dizaine d’étapes.',
+    tips: ['Les totaux en gris neutre.', 'Ajouts et retraits en deux couleurs opposées.', 'La valeur de chaque mouvement sur sa barre.', 'En présentation, construisez-la barre par barre.'],
+    alt: ['hbar', 'slope'] },
+  { id: 'hist', name: 'Histogramme', fam: 'distribution', tier: 2,
+    use: 'La forme d’une distribution : symétrique, étalée, à deux bosses, avec une queue.',
+    avoid: 'Comparer finement plusieurs groupes : superposés, ils deviennent illisibles.',
+    tips: ['Testez plusieurs largeurs de classes avant de choisir.', 'Barres jointives : c’est une variable continue.', 'Annotez la médiane ou le seuil qui compte.'],
+    alt: ['box', 'dot'] },
+  { id: 'box', name: 'Boîte à moustaches', fam: 'distribution', tier: 3,
+    use: 'Comparer la dispersion de plusieurs groupes sur une même échelle.',
+    avoid: 'Un public non initié, sans explication de la boîte.',
+    tips: ['Légendez une boîte la première fois : médiane, quartiles, extrêmes.', 'Avec peu de données, montrez plutôt tous les points.', 'Les moyennes seules cachent les avis polarisés.'],
+    alt: ['hist', 'dot'] },
+  { id: 'scatter', name: 'Nuage de points', fam: 'relation', tier: 1,
+    use: 'La relation entre deux mesures : corrélation, groupes, exceptions.',
+    avoid: 'Des points ordonnés dans le temps : reliez-les plutôt.',
+    tips: ['Une ligne de référence (moyenne, cible) découpe le nuage en zones.', 'Couleur pour les points qui demandent une action.', 'Annotez les quadrants au lieu de laisser deviner.'],
+    alt: ['bubble', 'heat'] },
+  { id: 'bubble', name: 'Bulles', fam: 'relation', tier: 4,
+    use: 'Une troisième variable portée par la taille, pour un public à l’aise.',
+    avoid: 'Comparer des tailles : l’œil lit mal les surfaces.',
+    tips: ['La surface, pas le rayon, proportionnelle à la valeur.', 'Transparence pour les chevauchements.', 'Souvent, deux graphiques simples font mieux.'],
+    alt: ['scatter', 'small'] },
+  { id: 'heat', name: 'Carte de chaleur', fam: 'relation', tier: 2,
+    use: 'Faire ressortir des motifs dans un tableau croisé : jour × heure, site × mois.',
+    avoid: 'Une palette arc-en-ciel, qui invente des frontières.',
+    tips: ['Une seule teinte, du clair au foncé.', 'Gardez les valeurs dans les cellules si on doit les lire.', 'Triez lignes et colonnes pour regrouper les motifs.'],
+    alt: ['table', 'small'] },
+  { id: 'table', name: 'Tableau', fam: 'ecart', tier: 1,
+    use: 'Des lecteurs qui cherchent leur ligne, ou des unités différentes à afficher ensemble.',
+    avoid: 'En présentation orale : chacun lit au lieu d’écouter.',
+    tips: ['Bordures légères ou absentes, chiffres alignés à droite.', 'La couleur seulement sur les écarts.', 'Arrondissez : la troisième décimale ne décide rien.'],
+    alt: ['heat', 'hbar'] },
+  { id: 'kpi', name: 'Grand chiffre', fam: 'ecart', tier: 1,
+    use: 'Un ou deux chiffres à retenir : parfois, aucun graphique n’est le meilleur graphique.',
+    avoid: 'Un chiffre sans contexte : évolution, cible, comparaison.',
+    tips: ['Le chiffre en très grand, une phrase en petit.', 'Ajoutez le repère : la cible ou l’an dernier.'],
+    alt: ['bullet', 'waffle'] },
+  { id: 'bullet', name: 'Puces (bullet)', fam: 'ecart', tier: 2,
+    use: 'Un indicateur face à sa cible et à ses zones de performance, en très peu de place.',
+    avoid: 'Un public qui ne connaît pas le format : expliquez-le une fois.',
+    tips: ['La barre fine pour le réalisé, le trait pour la cible.', 'Des fonds gris pour les zones, pas des feux tricolores.', 'Remplace avantageusement la jauge en demi-cercle.'],
+    alt: ['hbar', 'kpi'] },
+  { id: 'diverge', name: 'Barres divergentes', fam: 'ecart', tier: 2,
+    use: 'Des écarts positifs ou négatifs à une référence, ou des échelles d’accord (Likert).',
+    avoid: 'Des valeurs toutes du même côté de la référence.',
+    tips: ['Le neutre au centre, deux teintes opposées.', 'Plus la réponse est forte, plus la couleur est intense.', 'Triez par solde pour faire ressortir le message.'],
+    alt: ['stack100', 'dot'] },
+  { id: 'choro', name: 'Carte choroplèthe', fam: 'geo', tier: 3,
+    use: 'Un taux par zone : par habitant, par kilomètre, facteur de charge.',
+    avoid: 'Des quantités absolues : les grandes régions écrasent tout.',
+    tips: ['Normalisez (par habitant, par surface).', 'Palette séquentielle, cinq classes au plus.', 'Demandez-vous si la géographie est vraiment le message.'],
+    alt: ['symbol', 'hbar'] },
+  { id: 'symbol', name: 'Symboles proportionnels', fam: 'geo', tier: 2,
+    use: 'Une quantité par lieu : un cercle par site, une surface proportionnelle à la valeur.',
+    avoid: 'Des lieux trop proches, dont les cercles se recouvrent.',
+    tips: ['Surface proportionnelle, pas rayon.', 'Fond de carte très discret.', 'Légende de taille avec deux ou trois repères ronds.'],
+    alt: ['choro', 'hbar'] },
+  { id: 'sankey', name: 'Sankey', fam: 'process', tier: 3,
+    use: 'Des flux : d’où vient l’énergie, où elle va, ce qui se perd en route.',
+    avoid: 'Plus d’une quinzaine de nœuds, ou des flux qui se croisent partout.',
+    tips: ['Couleur par origine ou par destination, pas les deux.', 'Regroupez les petits flux.', 'Annotez le flux qui porte le message.'],
+    alt: ['waterfall', 'stack100'] },
+  { id: 'gantt', name: 'Gantt', fam: 'process', tier: 2,
+    use: 'Un planning : durées, chevauchements, jalons et retards.',
+    avoid: 'Des centaines de tâches à l’écran : agrégez par lot.',
+    tips: ['Une ligne « aujourd’hui » sépare le fait du reste à faire.', 'Le passé en clair, le retard en couleur.', 'Les jalons en losange, nommés.'],
+    alt: ['table', 'flow'] },
+  { id: 'flow', name: 'Logigramme', fam: 'process', tier: 2,
+    use: 'Des étapes et des décisions : un processus, un circuit de validation.',
+    avoid: 'Un schéma qui devient un plat de nouilles : découpez-le.',
+    tips: ['Un seul sens de lecture.', 'Des formes cohérentes : losange pour une décision.', 'La couleur pour le chemin qui pose problème.'],
+    alt: ['gantt', 'sankey'] },
+  { id: 'spider', name: 'Radar', fam: 'comparer', tier: 4,
+    use: 'Un profil sur plusieurs axes, quand la forme globale compte plus que les valeurs.',
+    avoid: 'Comparer précisément, ou plus de deux séries superposées.',
+    tips: ['Des barres ou des points font presque toujours mieux.', 'Si vous le gardez : axes dans un ordre logique, deux séries au plus.'],
+    alt: ['dot', 'group', 'small'] },
+]
+const byId = (id: Ex) => CHARTS.find((c) => c.id === id)!
+
 const GOALS: { id: Goal; label: string; hint: string }[] = [
   { id: 'compare', label: 'Comparer des éléments', hint: 'sites, produits, régions' },
   { id: 'time', label: 'Montrer une évolution', hint: 'dans le temps' },
@@ -20,7 +182,7 @@ const GOALS: { id: Goal; label: string; hint: string }[] = [
   { id: 'rel', label: 'Montrer une relation', hint: 'entre deux ou trois variables' },
   { id: 'target', label: 'Montrer un écart', hint: 'à une cible, un budget, une moyenne' },
   { id: 'geo', label: 'Montrer une géographie', hint: 'où se passe quoi' },
-  { id: 'flow', label: 'Montrer un flux', hint: 'd’où ça vient, où ça va' },
+  { id: 'flow', label: 'Montrer un flux ou un plan', hint: 'étapes, transferts, planning' },
 ]
 
 type Q = { id: string; q: string; opts: { id: string; label: string }[] }
@@ -34,57 +196,63 @@ const FOLLOW: Record<Goal, Q[]> = {
     { id: 's', q: 'Combien de séries ?', opts: [{ id: '1', label: 'Une à quatre' }, { id: 'many', label: 'Plus de quatre' }, { id: 'part', label: 'Des parts qui évoluent' }] },
   ],
   part: [
-    { id: 'k', q: 'Qu’est-ce qui compte ?', opts: [{ id: 'simple', label: 'Une composition simple' }, { id: 'build', label: 'Ce qui s’ajoute et se retire' }, { id: 'hier', label: 'Une hiérarchie (sous-parts)' }, { id: 'compare', label: 'Comparer plusieurs compositions' }] },
+    { id: 'k', q: 'Qu’est-ce qui compte ?', opts: [{ id: 'simple', label: 'Une part simple' }, { id: 'build', label: 'Ce qui s’ajoute et se retire' }, { id: 'hier', label: 'Une hiérarchie' }, { id: 'compare', label: 'Comparer des compositions' }] },
   ],
-  dist: [
-    { id: 'g', q: 'Combien de groupes ?', opts: [{ id: '1', label: 'Un seul' }, { id: 'many', label: 'Plusieurs à comparer' }] },
-  ],
-  rel: [
-    { id: 'v', q: 'Combien de variables ?', opts: [{ id: '2', label: 'Deux' }, { id: '3', label: 'Trois' }, { id: 'grid', label: 'Deux catégories croisées' }] },
-  ],
-  target: [
-    { id: 't', q: 'Quel type d’écart ?', opts: [{ id: 'pm', label: 'Positif ou négatif selon l’élément' }, { id: 'kpi', label: 'Un indicateur face à sa cible' }, { id: 'one', label: 'Un seul chiffre à retenir' }] },
-  ],
-  geo: [
-    { id: 'm', q: 'La valeur est…', opts: [{ id: 'rate', label: 'Un taux (par zone)' }, { id: 'abs', label: 'Une quantité (par lieu)' }] },
-  ],
-  flow: [],
+  dist: [{ id: 'g', q: 'Combien de groupes ?', opts: [{ id: '1', label: 'Un seul' }, { id: 'many', label: 'Plusieurs à comparer' }] }],
+  rel: [{ id: 'v', q: 'Combien de variables ?', opts: [{ id: '2', label: 'Deux' }, { id: '3', label: 'Trois' }, { id: 'grid', label: 'Deux catégories croisées' }] }],
+  target: [{ id: 't', q: 'Quel type d’écart ?', opts: [{ id: 'pm', label: 'Positif ou négatif selon l’élément' }, { id: 'kpi', label: 'Un indicateur face à sa cible' }, { id: 'one', label: 'Un seul chiffre à retenir' }] }],
+  geo: [{ id: 'm', q: 'La valeur est…', opts: [{ id: 'rate', label: 'Un taux (par zone)' }, { id: 'abs', label: 'Une quantité (par lieu)' }] }],
+  flow: [{ id: 'f', q: 'Il s’agit…', opts: [{ id: 'qty', label: 'De quantités qui circulent' }, { id: 'steps', label: 'D’étapes et de décisions' }, { id: 'plan', label: 'D’un planning' }] }],
 }
 
-function recommend(goal: Goal, a: Record<string, string>): Rec[] {
+function recommend(goal: Goal, a: Record<string, string>): Ex[] {
   switch (goal) {
-    case 'compare':
-      if (a.s === 'exact') return [{ ex: 'table', name: 'Tableau mis en forme', why: 'Quand le lecteur doit retrouver une valeur précise, un tableau bien aligné bat tous les graphiques. Ajoutez des barres dans les cellules pour garder l’ordre de grandeur.', avoid: 'Un graphique avec des étiquettes partout.' }]
-      if (a.s === '2') return [{ ex: 'group', name: 'Barres groupées', why: 'Deux ou trois mesures par élément restent comparables sur une même ligne de base.', avoid: 'Barres empilées : seule la première série a une base commune.' }, { ex: 'dot', name: 'Diagramme en points (dumbbell)', why: 'Plus léger que des barres, il montre l’écart entre deux valeurs.', avoid: '' }]
-      if (a.n === 'lots') return [{ ex: 'dot', name: 'Points triés', why: 'Au-delà de 30 éléments, des points prennent moins d’encre que des barres et restent lisibles.', avoid: 'Un camembert, évidemment.' }]
-      return [{ ex: 'hbar', name: 'Barres horizontales triées', why: 'L’œil compare très bien des longueurs alignées. À l’horizontale, les libellés restent lisibles ; triées, le classement se lit sans effort.', avoid: 'Camembert, jauges, barres 3D.' }]
-    case 'time':
-      if (a.p === 'two') return [{ ex: 'slope', name: 'Graphique de pente', why: 'Deux dates, une ligne par élément : la pente dit tout, et les croisements sautent aux yeux.', avoid: 'Des barres groupées avant / après, plus difficiles à suivre.' }]
-      if (a.s === 'many') return [{ ex: 'small', name: 'Petits multiples', why: 'Au-delà de quatre courbes, on obtient un plat de spaghettis. Une petite courbe par série, sur la même échelle.', avoid: 'Dix courbes de couleurs différentes sur un seul graphique.' }]
-      if (a.s === 'part') return [{ ex: 'area', name: 'Aires empilées', why: 'Elles montrent l’évolution du total et de ses composantes. Mettez la composante clé en bas, sur la base.', avoid: 'Trop de composantes : au-delà de cinq, regroupez.' }]
-      return [{ ex: 'line', name: 'Courbes', why: 'La courbe est faite pour le temps : la pente se lit comme une vitesse. Mettez en couleur la série du message, le reste en gris.', avoid: 'Des barres pour 50 périodes, ou un axe qui ne part pas d’une valeur pertinente sans le signaler.' }]
-    case 'part':
-      if (a.k === 'build') return [{ ex: 'waterfall', name: 'Cascade', why: 'Elle décompose un passage d’une valeur à une autre : ce qui s’ajoute, ce qui se retire.', avoid: 'Des camemberts avant / après.' }]
-      if (a.k === 'hier') return [{ ex: 'treemap', name: 'Carte proportionnelle (treemap)', why: 'Des rectangles imbriqués pour des parts et des sous-parts, avec beaucoup d’éléments.', avoid: 'Des camemberts imbriqués (sunburst) pour un public non initié.' }]
-      if (a.k === 'compare') return [{ ex: 'stack100', name: 'Barres empilées à 100 %', why: 'Une barre par groupe, même longueur : on compare les compositions entre elles.', avoid: 'Plusieurs camemberts côte à côte.' }]
-      return [{ ex: 'hbar', name: 'Barres triées (en %)', why: 'Plus précis qu’un camembert dès qu’il y a plus de trois parts. Le camembert reste acceptable pour deux ou trois parts très différentes.', avoid: 'Camembert à huit parts, donut 3D.' }]
-    case 'dist':
-      if (a.g === 'many') return [{ ex: 'box', name: 'Boîtes à moustaches', why: 'Médiane, quartiles et valeurs extrêmes de plusieurs groupes sur une même échelle.', avoid: 'Comparer des moyennes seules, qui cachent la dispersion.' }]
-      return [{ ex: 'hist', name: 'Histogramme', why: 'La forme de la distribution : symétrique, étalée, bimodale, avec une queue. Testez la largeur des classes.', avoid: 'Une moyenne seule.' }]
-    case 'rel':
-      if (a.v === '3') return [{ ex: 'bubble', name: 'Nuage de bulles', why: 'Deux axes et la taille pour la troisième variable. À réserver aux lecteurs à l’aise.', avoid: 'Des bulles qui se chevauchent sans transparence.' }]
-      if (a.v === 'grid') return [{ ex: 'heat', name: 'Carte de chaleur', why: 'Deux catégories croisées (jour × heure, site × mois) : la couleur révèle les motifs.', avoid: 'Une palette arc-en-ciel.' }]
-      return [{ ex: 'scatter', name: 'Nuage de points', why: 'Chaque point est une observation : on voit la corrélation, les groupes et les exceptions.', avoid: 'Relier les points par une ligne s’ils ne sont pas ordonnés.' }]
-    case 'target':
-      if (a.t === 'kpi') return [{ ex: 'bullet', name: 'Graphique à puces (bullet chart)', why: 'Une barre, une cible, des zones de performance : compact et précis.', avoid: 'Les jauges en demi-cercle, qui gâchent la place.' }]
-      if (a.t === 'one') return [{ ex: 'kpi', name: 'Tuile de chiffre clé', why: 'Un nombre en grand, son évolution et sa comparaison à la cible. Parfois, il ne faut pas de graphique.', avoid: 'Un graphique pour un seul chiffre.' }]
-      return [{ ex: 'diverge', name: 'Barres divergentes', why: 'Au-dessus ou en dessous de la référence : la couleur ne sert qu’à dire de quel côté.', avoid: 'Des barres empilées négatives illisibles.' }]
-    case 'geo':
-      if (a.m === 'abs') return [{ ex: 'symbol', name: 'Carte à symboles proportionnels', why: 'Pour une quantité, un cercle par lieu : la surface est proportionnelle à la valeur.', avoid: 'Une carte colorée par quantité, qui donne trop de poids aux grandes régions.' }]
-      return [{ ex: 'choro', name: 'Carte choroplèthe', why: 'Pour un taux (par habitant, facteur de charge…), une couleur par zone, en dégradé séquentiel.', avoid: 'Des valeurs absolues coloriées par zone.' }]
-    case 'flow':
-      return [{ ex: 'sankey', name: 'Diagramme de Sankey', why: 'L’épaisseur des flux est proportionnelle aux quantités : production, pertes, usages.', avoid: 'Trop de nœuds : au-delà de 15, regroupez.' }]
+    case 'compare': return a.s === 'exact' ? ['table', 'heat'] : a.s === '2' ? ['dot', 'group'] : a.n === 'lots' ? ['dot', 'table'] : ['hbar', 'dot']
+    case 'time': return a.p === 'two' ? ['slope', 'dot'] : a.s === 'many' ? ['small', 'heat'] : a.s === 'part' ? ['area', 'stack100'] : ['line', 'small']
+    case 'part': return a.k === 'build' ? ['waterfall'] : a.k === 'hier' ? ['treemap', 'hbar'] : a.k === 'compare' ? ['stack100', 'small'] : ['hbar', 'waffle']
+    case 'dist': return a.g === 'many' ? ['box', 'dot'] : ['hist', 'box']
+    case 'rel': return a.v === '3' ? ['bubble', 'scatter'] : a.v === 'grid' ? ['heat', 'table'] : ['scatter']
+    case 'target': return a.t === 'kpi' ? ['bullet', 'hbar'] : a.t === 'one' ? ['kpi', 'waffle'] : ['diverge', 'dot']
+    case 'geo': return a.m === 'abs' ? ['symbol', 'hbar'] : ['choro', 'hbar']
+    case 'flow': return a.f === 'steps' ? ['flow'] : a.f === 'plan' ? ['gantt'] : ['sankey', 'waterfall']
   }
+}
+
+/* ─────────── Vignettes : gris partout, une couleur ─────────── */
+function Thumb({ id }: { id: Ex }) {
+  const G = 'cct__g', A = 'cct__a'
+  let b: ReactNode
+  switch (id) {
+    case 'hbar': b = <>{[44, 34, 26, 18].map((w, i) => <rect key={i} x={6} y={6 + i * 9} width={w} height={6} className={i ? G : A} />)}</>; break
+    case 'group': b = <>{[0, 1, 2].map((i) => <g key={i}><rect x={8 + i * 18} y={40 - [26, 18, 30][i]} width={6} height={[26, 18, 30][i]} className={A} /><rect x={14 + i * 18} y={40 - [20, 24, 16][i]} width={6} height={[20, 24, 16][i]} className={G} /></g>)}</>; break
+    case 'dot': b = <>{[[14, 40], [20, 32], [10, 48], [24, 38]].map(([a, c], i) => <g key={i}><line x1={a} x2={c} y1={8 + i * 9} y2={8 + i * 9} className="cct__l" /><circle cx={a} cy={8 + i * 9} r={2.6} className={G} /><circle cx={c} cy={8 + i * 9} r={2.6} className={A} /></g>)}</>; break
+    case 'line': b = <><polyline points="4,34 16,30 28,32 40,22 56,24" className="cct__s" /><polyline points="4,30 16,24 28,20 40,14 56,8" className="cct__sa" /></>; break
+    case 'slope': b = <><line x1={14} x2={46} y1={10} y2={22} className="cct__s" /><line x1={14} x2={46} y1={20} y2={30} className="cct__s" /><line x1={14} x2={46} y1={28} y2={10} className="cct__sa" /><circle cx={14} cy={28} r={2.4} className={A} /><circle cx={46} cy={10} r={2.4} className={A} /></>; break
+    case 'small': b = <>{[0, 1, 2, 3].map((k) => <polyline key={k} transform={`translate(${(k % 2) * 28} ${Math.floor(k / 2) * 20})`} points={k === 3 ? '4,16 10,12 16,13 24,4' : '4,12 10,10 16,13 24,11'} className={k === 3 ? 'cct__sa' : 'cct__s'} />)}</>; break
+    case 'area': b = <><path d="M4,40 L4,26 L20,22 L36,24 L56,14 L56,40 Z" className={G} /><path d="M4,40 L4,34 L20,32 L36,30 L56,26 L56,40 Z" className={A} /></>; break
+    case 'stack100': b = <>{[0, 1, 2].map((i) => <g key={i}><rect x={6} y={8 + i * 11} width={[22, 16, 28][i]} height={8} className={A} /><rect x={6 + [22, 16, 28][i]} y={8 + i * 11} width={48 - [22, 16, 28][i]} height={8} className={G} /></g>)}</>; break
+    case 'pie': b = <><circle cx={30} cy={22} r={16} className={G} /><path d="M30,22 L30,6 A16,16 0 1 1 15,27 Z" className={A} /></>; break
+    case 'waffle': b = <>{Array.from({ length: 50 }, (_, i) => <rect key={i} x={6 + (i % 10) * 5} y={8 + Math.floor(i / 10) * 6} width={4} height={4.5} className={i >= 34 ? A : 'cct__e'} />)}</>; break
+    case 'unit': b = <>{Array.from({ length: 24 }, (_, i) => <circle key={i} cx={9 + (i % 8) * 6} cy={12 + Math.floor(i / 8) * 8} r={2.4} className={i >= 18 ? A : G} />)}</>; break
+    case 'treemap': b = <><rect x={4} y={4} width={30} height={36} className={A} /><rect x={35} y={4} width={21} height={20} className={G} /><rect x={35} y={25} width={12} height={15} className={G} /><rect x={48} y={25} width={8} height={15} className={G} /></>; break
+    case 'waterfall': b = <><rect x={4} y={14} width={8} height={26} className={G} /><rect x={14} y={8} width={8} height={6} className={A} /><rect x={24} y={8} width={8} height={10} className="cct__b" /><rect x={34} y={18} width={8} height={6} className="cct__b" /><rect x={44} y={24} width={8} height={16} className={G} /></>; break
+    case 'hist': b = <>{[6, 12, 22, 30, 24, 14, 8, 4].map((h, i) => <rect key={i} x={6 + i * 6} y={40 - h} width={5.6} height={h} className={i === 3 ? A : G} />)}</>; break
+    case 'box': b = <>{[0, 1].map((i) => <g key={i}><line x1={8} x2={52} y1={14 + i * 16} y2={14 + i * 16} className="cct__l" /><rect x={18 + i * 6} y={9 + i * 16} width={18} height={10} className={i ? A : G} /></g>)}</>; break
+    case 'scatter': b = <>{[[8, 34], [14, 30], [20, 28], [24, 22], [30, 24], [36, 16], [42, 14], [48, 10], [16, 14]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={2.4} className={i === 8 ? A : G} />)}</>; break
+    case 'bubble': b = <><circle cx={16} cy={28} r={8} className={G} /><circle cx={34} cy={18} r={11} className={A} opacity={0.7} /><circle cx={48} cy={30} r={5} className={G} /></>; break
+    case 'heat': b = <>{Array.from({ length: 24 }, (_, i) => <rect key={i} x={6 + (i % 8) * 6} y={8 + Math.floor(i / 8) * 9} width={5.4} height={8} className={A} opacity={0.15 + ((i * 7) % 10) / 12} />)}</>; break
+    case 'table': b = <>{[0, 1, 2, 3].map((i) => <g key={i}><rect x={6} y={8 + i * 8} width={18} height={2.4} className={G} /><rect x={38} y={8 + i * 8} width={14} height={2.4} className={i === 2 ? A : G} /></g>)}<line x1={6} x2={54} y1={5} y2={5} className="cct__l" /></>; break
+    case 'kpi': b = <><text x={30} y={28} textAnchor="middle" className="cct__t">92%</text><rect x={18} y={33} width={24} height={2.4} className={G} /></>; break
+    case 'bullet': b = <>{[0, 1].map((i) => <g key={i}><rect x={6} y={10 + i * 15} width={48} height={10} className="cct__e" /><rect x={6} y={13 + i * 15} width={[34, 22][i]} height={4} className={i ? 'cct__b' : A} /><line x1={36} x2={36} y1={9 + i * 15} y2={21 + i * 15} className="cct__k" /></g>)}</>; break
+    case 'diverge': b = <>{[12, -8, 18, -14].map((v, i) => <rect key={i} x={v > 0 ? 30 : 30 + v} y={7 + i * 9} width={Math.abs(v)} height={6} className={v > 0 ? A : 'cct__b'} />)}<line x1={30} x2={30} y1={4} y2={42} className="cct__k" /></>; break
+    case 'choro': b = <><path d="M10,10 L28,6 L32,18 L18,24 Z" className={A} opacity={0.9} /><path d="M32,18 L50,12 L52,30 L36,34 Z" className={A} opacity={0.35} /><path d="M18,24 L32,18 L36,34 L20,40 Z" className={A} opacity={0.6} /></>; break
+    case 'symbol': b = <><path d="M10,12 L30,6 L52,14 L48,38 L20,40 Z" className="cct__e" /><circle cx={24} cy={18} r={6} className={A} opacity={0.7} /><circle cx={40} cy={28} r={3.5} className={G} /><circle cx={30} cy={34} r={2.5} className={G} /></>; break
+    case 'sankey': b = <><path d="M8,8 C30,8 30,14 52,14 L52,26 C30,26 30,20 8,20 Z" className={A} opacity={0.5} /><path d="M8,22 C30,22 30,30 52,30 L52,38 C30,38 30,32 8,32 Z" className={G} opacity={0.6} /></>; break
+    case 'gantt': b = <><rect x={6} y={8} width={18} height={6} className={G} /><rect x={16} y={18} width={20} height={6} className={G} /><rect x={30} y={28} width={16} height={6} className={A} /><line x1={38} x2={38} y1={4} y2={40} className="cct__k" /></>; break
+    case 'flow': b = <><rect x={4} y={16} width={14} height={10} rx={2} className={G} /><polygon points="30,12 38,21 30,30 22,21" className={A} /><rect x={42} y={16} width={14} height={10} rx={2} className={G} /><line x1={18} x2={22} y1={21} y2={21} className="cct__l" /><line x1={38} x2={42} y1={21} y2={21} className="cct__l" /></>; break
+    case 'spider': b = <><polygon points="30,6 46,16 42,36 18,36 14,16" className="cct__e" /><polygon points="30,12 40,18 36,30 22,32 20,18" className={A} opacity={0.6} /></>; break
+  }
+  return <svg viewBox="0 0 60 44" className="cct" aria-hidden="true">{b}</svg>
 }
 
 /* ─────────── Exemples interactifs ─────────── */
@@ -245,6 +413,48 @@ function Example({ ex, seed }: { ex: Ex; seed: number }) {
       </div>
     )
   }
+  else if (ex === 'pie') {
+    const parts = [{ n: 'Nucléaire', v: 67 }, { n: 'Renouvelables', v: 28 }, { n: 'Fossiles', v: 5 }]
+    if (sorted) {
+      let a0 = -Math.PI / 2
+      body = <g transform={`translate(${VW / 2 - 60} ${VH / 2})`}>{parts.map((p, i) => {
+        const a1 = a0 + (p.v / 100) * Math.PI * 2, R = 100, am = (a0 + a1) / 2
+        const d = `M0,0 L${R * Math.cos(a0)},${R * Math.sin(a0)} A${R},${R} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${R * Math.cos(a1)},${R * Math.sin(a1)} Z`
+        a0 = a1
+        return <g key={p.n}><path d={d} fill={i === 0 ? blue : grey} stroke="#fff" strokeWidth={2} /><text x={(R + 14) * Math.cos(am)} y={(R + 14) * Math.sin(am) + 4} textAnchor={Math.cos(am) >= 0 ? 'start' : 'end'} className="cc__lbl">{p.n} {p.v} %</text></g>
+      })}</g>
+    } else body = parts.map((p, i) => <g key={p.n}><text x={110} y={60 + i * 50} textAnchor="end" className="cc__lbl">{p.n}</text><rect x={120} y={44 + i * 50} width={p.v * 5} height={24} fill={i === 0 ? blue : grey} /><text x={126 + p.v * 5} y={60 + i * 50} className="cc__val">{p.v} %</text></g>)
+    ctl = <><button type="button" className="chip" aria-pressed={sorted} onClick={() => setSorted(true)}>Camembert</button><button type="button" className="chip" aria-pressed={!sorted} onClick={() => setSorted(false)}>En barres</button><span className="mono cc__hint">Mix 2024, ordres de grandeur (RTE)</span></>
+  } else if (ex === 'waffle' || ex === 'unit') {
+    const k = ex === 'waffle' ? 41 : 18
+    const n = ex === 'waffle' ? 100 : 57, cols = ex === 'waffle' ? 10 : 19, s = ex === 'waffle' ? 19 : 22
+    body = <g transform={`translate(${ex === 'waffle' ? 40 : 30} 14)`}>{Array.from({ length: n }, (_, i) => {
+      const x = (i % cols) * (s + 3), y = Math.floor(i / cols) * (s + 3), on = i < k
+      return ex === 'waffle' ? <rect key={i} x={x} y={y} width={s} height={s} rx={2} fill={on ? blue : '#e3e4e6'} /> : <circle key={i} cx={x + s / 2} cy={y + s / 2} r={s / 2 - 1} fill={i >= 57 - 25 ? blue : '#d5d7da'} />
+    })}{ex === 'waffle' && <><text x={260} y={90} className="cc__big" style={{ fill: 'var(--blue)' }}>41</text><text x={262} y={120} className="cc__lbl">arrêts sur 100 dépassent leur durée</text></>}</g>
+    if (ex === 'unit') { body = <>{body}<text x={30} y={VH - 14} className="cc__lbl">1 rond = 1 réacteur · en bleu, les 25 réacteurs de 1 300 MW et plus (EDF)</text></> }
+  } else if (ex === 'gantt') {
+    const T = [{ n: 'Études', s: 0, e: 3 }, { n: 'Achats', s: 2, e: 6 }, { n: 'Formation', s: 5, e: 8, late: 1.5 }, { n: 'Travaux', s: 8, e: 11 }]
+    const x = (m: number) => 110 + m * 34
+    body = <>{T.map((t, i) => <g key={t.n}><text x={100} y={40 + i * 46} textAnchor="end" className="cc__lbl">{t.n}</text><rect x={x(t.s)} y={24 + i * 46} width={x(t.e) - x(t.s)} height={24} rx={3} fill={t.late ? blue : grey} />{t.late && <rect x={x(t.e)} y={24 + i * 46} width={t.late * 34} height={24} rx={3} fill={bad} opacity={0.4} />}</g>)}
+      <line x1={x(6.5)} x2={x(6.5)} y1={10} y2={VH - 20} stroke={gold} strokeWidth={2} /><text x={x(6.5)} y={VH - 6} textAnchor="middle" className="cc__val">aujourd’hui</text></>
+  } else if (ex === 'flow') {
+    const B = [{ x: 20, t: 'Demande de travaux' }, { x: 150, t: 'Pièce en stock ?' }, { x: 300, t: 'Réserver' }, { x: 300, t: 'Commander', y: 150 }, { x: 430, t: 'Intervention' }]
+    body = <>{B.map((b, i) => <g key={i}>{i === 1 ? <polygon points={`${b.x + 55},${70} ${b.x + 110},${100} ${b.x + 55},${130} ${b.x},${100}`} fill="#fff" stroke={blue} strokeWidth={2} /> : <rect x={b.x} y={(b.y ?? 75)} width={90} height={50} rx={6} fill={i === 3 ? 'var(--blue-tint)' : '#f1f2f4'} stroke={i === 3 ? blue : '#c9ccd1'} />}<text x={b.x + (i === 1 ? 55 : 45)} y={(b.y ?? 75) + 29} textAnchor="middle" className="cc__lbl">{b.t}</text></g>)}
+      <path d="M110,100 L150,100 M260,100 L300,100 M390,100 L430,100 M205,130 L205,175 L300,175 M390,175 L475,175 L475,125" fill="none" stroke="#6b7280" strokeWidth={1.5} markerEnd="url(#cc-arr)" />
+      <defs><marker id="cc-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#6b7280" /></marker></defs>
+      <text x={272} y={94} className="cc__val">oui</text><text x={210} y={160} className="cc__val">non</text></>
+  } else if (ex === 'spider') {
+    const ax = ['Sûreté', 'Coût', 'Délai', 'Qualité', 'Moral', 'Stock']
+    const A = [80, 55, 62, 74, 48, 70], Bv = [72, 68, 50, 66, 60, 58]
+    if (sorted) {
+      const c = [VW / 2, VH / 2], R = 95, pt = (v: number, i: number) => [c[0] + (v / 100) * R * Math.sin((i / 6) * Math.PI * 2), c[1] - (v / 100) * R * Math.cos((i / 6) * Math.PI * 2)]
+      body = <>{[25, 50, 75, 100].map((g) => <polygon key={g} points={ax.map((_, i) => pt(g, i).join(',')).join(' ')} fill="none" stroke="#e3e4e6" />)}
+        {ax.map((a, i) => { const [x, y] = pt(118, i); return <text key={a} x={x} y={y + 4} textAnchor="middle" className="cc__lbl">{a}</text> })}
+        <polygon points={Bv.map((v, i) => pt(v, i).join(',')).join(' ')} fill={grey} opacity={0.35} stroke={grey} /><polygon points={A.map((v, i) => pt(v, i).join(',')).join(' ')} fill={blue} opacity={0.2} stroke={blue} strokeWidth={2} /></>
+    } else body = ax.map((a, i) => <g key={a}><text x={100} y={30 + i * 34} textAnchor="end" className="cc__lbl">{a}</text><rect x={110} y={18 + i * 34} width={A[i] * 3.6} height={11} fill={blue} /><rect x={110} y={29 + i * 34} width={Bv[i] * 3.6} height={11} fill={grey} /><text x={116 + Math.max(A[i], Bv[i]) * 3.6} y={34 + i * 34} className="cc__val">{A[i] - Bv[i] > 0 ? '+' : ''}{A[i] - Bv[i]}</text></g>)
+    ctl = <><button type="button" className="chip" aria-pressed={sorted} onClick={() => setSorted(true)}>Radar</button><button type="button" className="chip" aria-pressed={!sorted} onClick={() => setSorted(false)}>En barres</button><span className="mono cc__hint">Site A (bleu) face au site B</span></>
+  }
   return (
     <div className="cc__ex">
       <svg viewBox={`0 0 ${VW} ${VH}`} className="cc__svg" role="img" aria-label="Exemple interactif">{body}</svg>
@@ -253,45 +463,194 @@ function Example({ ex, seed }: { ex: Ex; seed: number }) {
   )
 }
 
-export default function ChartChooser() {
-  const [goal, setGoal] = useState<Goal | null>(null)
-  const [ans, setAns] = useState<Record<string, string>>({})
-  const qs = goal ? FOLLOW[goal] : []
-  const done = goal && qs.every((q) => ans[q.id])
-  const recs = done ? recommend(goal!, ans) : []
 
+/* ─────────── Fiche détaillée ─────────── */
+function TierMeter({ t }: { t: Tier }) {
   return (
-    <div className="cc">
-      <ol className="cc__steps">
-        <li>
-          <p className="cc__q">Que voulez-vous montrer ?</p>
-          <div className="cc__opts">
-            {GOALS.map((g) => <button key={g.id} type="button" className="cc__opt" aria-pressed={goal === g.id} onClick={() => { setGoal(g.id); setAns({}) }}><b>{g.label}</b><small>{g.hint}</small></button>)}
-          </div>
-        </li>
-        {qs.map((q, i) => (i === 0 || ans[qs[i - 1].id]) && (
-          <li key={q.id}>
-            <p className="cc__q">{q.q}</p>
-            <div className="cc__opts cc__opts--sm">
-              {q.opts.map((o) => <button key={o.id} type="button" className="chip" aria-pressed={ans[q.id] === o.id} onClick={() => setAns((a) => ({ ...a, [q.id]: o.id }))}>{o.label}</button>)}
-            </div>
+    <span className={`cc-tier cc-tier--${t}`} title={TIERS[t].hint}>
+      {[1, 2, 3, 4].map((k) => <i key={k} className={k <= 5 - t ? 'is-on' : ''} />)}
+      <span>{TIERS[t].label}</span>
+    </span>
+  )
+}
+
+function Fiche({ id, msg, onPick, label }: { id: Ex; msg: string; onPick: (id: Ex) => void; label?: string }) {
+  const c = byId(id)
+  return (
+    <article className="cc-fiche" key={id}>
+      <header className="cc-fiche__head">
+        <div>
+          <p className="mono cc-fiche__k">{label ?? FAMS.find((f) => f.id === c.fam)?.label}</p>
+          <h4 className="cc-fiche__name">{c.name}</h4>
+        </div>
+        <TierMeter t={c.tier} />
+      </header>
+      <div className="cc-fiche__body">
+        <div className="cc-fiche__ex">
+          {msg.trim() && <p className="cc-fiche__msg">{msg.trim()}</p>}
+          <Example ex={c.id} seed={7} />
+        </div>
+        <div className="cc-fiche__cols">
+          <section><h5 className="mono">Quand l’utiliser</h5><p>{c.use}</p></section>
+          <section><h5 className="mono is-bad">Quand l’éviter</h5><p>{c.avoid}</p></section>
+          <section className="cc-fiche__tips"><h5 className="mono">Pour bien le faire</h5><ul>{c.tips.map((t) => <li key={t}>{t}</li>)}</ul></section>
+          <section><h5 className="mono">Alternatives</h5>
+            <div className="cc-fiche__alt">{c.alt.map((a) => <button key={a} type="button" className="cc-alt" onClick={() => onPick(a)}><Thumb id={a} /><span>{byId(a).name}</span></button>)}</div>
+          </section>
+        </div>
+      </div>
+    </article>
+  )
+}
+
+/* ─────────── Atelier : désencombrer pas à pas ─────────── */
+const AT = [
+  { n: 'Magasin Nord', v: 12.4 }, { n: 'Magasin Est', v: 8.1 }, { n: 'Magasin Ouest', v: 19.6 },
+  { n: 'Magasin Sud', v: 9.3 }, { n: 'Magasin Centre', v: 10.8 }, { n: 'Magasin Littoral', v: 7.2 },
+]
+const STEPS = [
+  { id: 'clean', label: 'Retirer cadre, grille et ombres', why: 'Chaque élément qui n’apporte pas d’information coûte de l’attention.' },
+  { id: 'sort', label: 'Trier les barres', why: 'L’ordre fait le travail de comparaison à la place du lecteur.' },
+  { id: 'color', label: 'Une seule couleur, pour le message', why: 'Le gris met en contexte, la couleur désigne.' },
+  { id: 'labels', label: 'Étiqueter directement', why: 'Plus d’allers-retours vers un axe ou une légende.' },
+  { id: 'title', label: 'Un titre qui dit la conclusion', why: 'Le lecteur sait quoi chercher avant de regarder.' },
+] as const
+type StepId = typeof STEPS[number]['id']
+const RAINBOW = ['#4472c4', '#ed7d31', '#a5a5a5', '#ffc000', '#5b9bd5', '#70ad47']
+
+function Atelier() {
+  const [on, setOn] = useState<Record<StepId, boolean>>({ clean: false, sort: false, color: false, labels: false, title: false })
+  const n = Object.values(on).filter(Boolean).length
+  const data = on.sort ? [...AT].sort((a, b) => b.v - a.v) : AT
+  const W = 520, H = 250, left = on.labels ? 120 : 110, x = (v: number) => left + (v / 22) * (W - left - 50)
+  const worst = AT.reduce((a, b) => (b.v > a.v ? b : a))
+  return (
+    <div className="cc-at">
+      <ol className="cc-at__steps">
+        {STEPS.map((s, i) => (
+          <li key={s.id}>
+            <button type="button" className="cc-at__step" aria-pressed={on[s.id]} onClick={() => setOn((o) => ({ ...o, [s.id]: !o[s.id] }))}>
+              <span className="mono">{String(i + 1).padStart(2, '0')}</span>
+              <b>{s.label}</b>
+              <small>{s.why}</small>
+            </button>
           </li>
         ))}
+        <li className="cc-at__ctl">
+          <button type="button" className="chip" onClick={() => setOn({ clean: true, sort: true, color: true, labels: true, title: true })}>Tout appliquer</button>
+          <button type="button" className="chip" onClick={() => setOn({ clean: false, sort: false, color: false, labels: false, title: false })}>Revenir au départ</button>
+        </li>
       </ol>
-      {recs.map((rc, i) => (
-        <div key={rc.ex} className={`cc__rec${i ? ' is-alt' : ''}`}>
-          <div className="cc__txt">
-            <p className="mono">{i ? 'Alternative' : 'Recommandation'}</p>
-            <h4>{rc.name}</h4>
-            <p>{rc.why}</p>
-            {rc.avoid && <p className="cc__avoid"><span className="mono">À éviter</span> {rc.avoid}</p>}
-          </div>
-          <Example ex={rc.ex} seed={7 + i} />
-        </div>
-      ))}
-      {!goal && <p className="cc__hint mono">Trois questions au plus, une recommandation argumentée et un exemple à manipuler.</p>}
-      <p className="cc__src">D’après les aide-mémoire de choix de graphiques (Andrew Abela, <a href="https://extremepresentation.com" target="_blank" rel="noreferrer">Extreme Presentation</a>), complétés des usages BI et des principes de <a href="https://www.storytellingwithdata.com" target="_blank" rel="noreferrer">Storytelling with Data</a>.</p>
+      <figure className={`cc-at__fig${on.clean ? '' : ' is-raw'}`}>
+        <p className="mono cc-at__count">{n} / 5 réflexes appliqués</p>
+        {on.title
+          ? <p className="cc-at__title">Le magasin Ouest met <b>deux fois plus de temps</b> que les autres à réapprovisionner</p>
+          : <p className="cc-at__title is-raw">Délai moyen de réapprovisionnement par magasin (jours)</p>}
+        <svg viewBox={`0 0 ${W} ${H}`} className="cc__svg" role="img" aria-label="Graphique en cours de désencombrement">
+          {!on.clean && <rect x={0} y={0} width={W} height={H} fill="#f2f2f2" stroke="#bfbfbf" />}
+          {!on.clean && [0, 5, 10, 15, 20].map((t) => <line key={t} x1={x(t)} x2={x(t)} y1={10} y2={H - 26} stroke="#d0d0d0" />)}
+          {!on.labels && [0, 5, 10, 15, 20].map((t) => <text key={t} x={x(t)} y={H - 10} textAnchor="middle" className="cc__val">{t}</text>)}
+          {data.map((d, i) => {
+            const y = 16 + i * 36, hot = d.n === worst.n
+            const fill = on.color ? (hot ? 'var(--blue)' : '#c3c5c8') : RAINBOW[AT.indexOf(d)]
+            return (
+              <g key={d.n} className="cc-at__row" style={{ transform: `translateY(${y}px)` }}>
+                <text x={left - 8} y={17} textAnchor="end" className={on.color && hot ? 'cc__lbl cc-at__hot' : 'cc__lbl'}>{d.n}</text>
+                <rect x={left} y={0} width={x(d.v) - left} height={24} fill={fill} className="cc-at__bar" style={on.clean ? undefined : { filter: 'drop-shadow(2px 2px 1px rgba(0,0,0,.25))' }} />
+                {on.labels && <text x={x(d.v) + 6} y={17} className={on.color && hot ? 'cc__val cc-at__hot' : 'cc__val'}>{d.v.toLocaleString('fr-FR')} j</text>}
+              </g>
+            )
+          })}
+          {!on.labels && !on.color && (
+            <g transform={`translate(${W - 120} 18)`}>
+              <rect x={-6} y={-10} width={118} height={AT.length * 13 + 8} fill="#fff" stroke="#bfbfbf" />
+              {AT.map((d, i) => <g key={d.n} transform={`translate(0 ${i * 13})`}><rect width={8} height={8} y={-7} fill={RAINBOW[i]} /><text x={12} className="cc__val">{d.n}</text></g>)}
+            </g>
+          )}
+        </svg>
+        <figcaption className="mono">Données fictives</figcaption>
+      </figure>
     </div>
   )
 }
 
+/* ─────────── Composant principal ─────────── */
+export default function ChartChooser() {
+  const [mode, setMode] = useState<'guide' | 'cat' | 'atelier'>('guide')
+  const [goal, setGoal] = useState<Goal | null>(null)
+  const [ans, setAns] = useState<Record<string, string>>({})
+  const [fam, setFam] = useState<Fam | 'all'>('all')
+  const [sel, setSel] = useState<Ex>('hbar')
+  const [msg, setMsg] = useState('')
+  const qs = goal ? FOLLOW[goal] : []
+  const done = goal && qs.every((q) => ans[q.id])
+  const recs = done ? recommend(goal!, ans) : []
+  const list = fam === 'all' ? CHARTS : CHARTS.filter((c) => c.fam === fam)
+  const open = (id: Ex) => { setSel(id); setMode('cat'); setFam('all') }
+
+  return (
+    <div className="cc">
+      <div className="cc-msg">
+        <label className="cc-msg__l">
+          <span className="mono">Avant le graphique, la phrase</span>
+          <input value={msg} onChange={(e) => setMsg(e.target.value)} maxLength={140}
+            placeholder="Ex. : Le magasin Ouest met deux fois plus de temps à réapprovisionner" />
+        </label>
+        <p className="cc-msg__h">Qui va lire ? Que doit-il savoir ou décider ? Si le message ne tient pas en une phrase, aucun graphique ne le sauvera. Il s’affichera en titre des exemples.</p>
+      </div>
+
+      <div className="cc-tabs" role="tablist" aria-label="Mode">
+        {([['guide', 'Guidez-moi'], ['cat', `Catalogue · ${CHARTS.length}`], ['atelier', 'Atelier : désencombrer']] as const).map(([k, l]) => (
+          <button key={k} type="button" role="tab" aria-selected={mode === k} onClick={() => setMode(k)}>{l}</button>
+        ))}
+      </div>
+
+      {mode === 'guide' && (
+        <>
+          <ol className="cc__steps">
+            <li>
+              <p className="cc__q">Que voulez-vous montrer ?</p>
+              <div className="cc__opts">
+                {GOALS.map((g) => <button key={g.id} type="button" className="cc__opt" aria-pressed={goal === g.id} onClick={() => { setGoal(g.id); setAns({}) }}><b>{g.label}</b><small>{g.hint}</small></button>)}
+              </div>
+            </li>
+            {qs.map((q, i) => (i === 0 || ans[qs[i - 1].id]) && (
+              <li key={q.id}>
+                <p className="cc__q">{q.q}</p>
+                <div className="cc__opts cc__opts--sm">
+                  {q.opts.map((o) => <button key={o.id} type="button" className="chip" aria-pressed={ans[q.id] === o.id} onClick={() => setAns((a) => ({ ...a, [q.id]: o.id }))}>{o.label}</button>)}
+                </div>
+              </li>
+            ))}
+          </ol>
+          {recs[0] && <Fiche id={recs[0]} msg={msg} onPick={open} label="Recommandation" />}
+          {recs[1] && <p className="cc-also mono">Autre option solide : <button type="button" onClick={() => open(recs[1])}>{byId(recs[1]).name} →</button></p>}
+          {!goal && <p className="cc__hint mono">Trois questions au plus, une fiche complète et un exemple à manipuler.</p>}
+        </>
+      )}
+
+      {mode === 'cat' && (
+        <>
+          <Fiche id={sel} msg={msg} onPick={setSel} />
+          <div className="cc-cat__bar">
+            <div className="cc-cat__fams">{FAMS.map((f) => <button key={f.id} type="button" className="chip" aria-pressed={fam === f.id} onClick={() => setFam(f.id)}>{f.label}</button>)}</div>
+            <ul className="cc-cat__legend">{([1, 2, 3, 4] as Tier[]).map((t) => <li key={t}><TierMeter t={t} /></li>)}</ul>
+          </div>
+          <div className="cc-cat">
+            {list.map((c) => (
+              <button key={c.id} type="button" className={`cc-card cc-card--t${c.tier}`} aria-pressed={sel === c.id} onClick={() => setSel(c.id)}>
+                <Thumb id={c.id} />
+                <b>{c.name}</b>
+                <small className="mono">{TIERS[c.tier].label}</small>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+
+      {mode === 'atelier' && <Atelier />}
+
+      <p className="cc__src">Fiches rédigées avec mes mots, d’après ma pratique et le <a href="https://www.storytellingwithdata.com/chart-guide" target="_blank" rel="noreferrer">guide des graphiques de Storytelling with Data</a> (Cole Nussbaumer Knaflic et son équipe), qui reste la référence à lire. Exemples : données publiques RTE et ODRÉ, ou fictives.</p>
+    </div>
+  )
+}

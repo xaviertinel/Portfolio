@@ -17,7 +17,7 @@ const OpenData = lazy(() => import('../resources/OpenData'))
 
 export const RESOURCE_LIST: { id: string; title: string; tag: string; note: string; node: () => ReactNode }[] = [
   { id: 'palettes', title: 'Palettes et design system BI', tag: 'Couleur', note: 'Un générateur façon Coolors, 381 palettes réfléchies, la simulation du daltonisme et un design system complet pour vos tableaux de bord.', node: () => <Palettes /> },
-  { id: 'visuel', title: 'Quel visuel choisir ?', tag: 'Dataviz', note: 'Trois questions, le bon graphique, et un exemple à manipuler.', node: () => <ChartChooser /> },
+  { id: 'visuel', title: 'Quel visuel choisir ?', tag: 'Dataviz', note: 'Un parcours en trois questions, 28 fiches de graphiques et un atelier pour désencombrer pas à pas.', node: () => <ChartChooser /> },
   { id: 'diagnostic', title: 'Diagnostic express de votre projet data', tag: 'Méthode', note: 'Décrivez votre situation : le plan détaillé et le nombre de jours se calculent en direct.', node: () => <Diagnostic /> },
   { id: 'prompt', title: 'Améliorateur de prompt', tag: 'IA', note: 'Votre demande à une IA, notée sur huit bonnes pratiques et restructurée.', node: () => <PromptImprover /> },
   { id: 'reseau', title: 'Le réseau électrique, en direct', tag: 'Énergie · temps réel', note: 'Mix de production, CO₂ par kWh et meilleur moment pour lancer vos machines, d’après RTE.', node: () => <GridNow /> },

@@ -2,7 +2,6 @@ import { useMemo, useState, type ReactNode } from 'react'
 import type { Project } from '../data/projects'
 import { fmt, gauss, path, rng } from '../lib/util'
 import { Link } from 'react-router-dom'
-import { CNPE } from './Cnpe'
 
 // ────────────────────────────────────────────────────────────────
 //  AVANT / APRÈS : le même jeu de données, deux façons de le montrer.
@@ -15,61 +14,6 @@ const VW = 640, VH = 300
 /** Valeurs fictives, stables d'une visite à l'autre. */
 function useSeries(seed: number, names: string[], lo: number, hi: number) {
   return useMemo(() => { const r = rng(seed); return names.map((n) => ({ n, v: Math.round(lo + r() * (hi - lo)) })) }, [seed, names, lo, hi])
-}
-
-/* ─────────── CNPE : couverture du stock ─────────── */
-function CnpeBefore() {
-  const data = useSeries(11, CNPE.map((s) => s.name), 62, 99)
-  const x = (i: number) => 40 + (i * (VW - 60)) / (data.length - 1)
-  const y = (v: number) => VH - 60 - ((v - 50) / 50) * (VH - 90)
-  const COLORS = ['#e74c3c', '#3498db', '#2ecc71', '#9b59b6', '#f39c12', '#1abc9c']
-  return (
-    <svg viewBox={`0 0 ${VW} ${VH}`} className="ba__svg ba__svg--old" role="img" aria-label="Version avant : courbe reliant les sites">
-      <text x={VW / 2} y={18} textAnchor="middle" className="ba__oldtitle">Taux de couverture stock PdR par CNPE (%)</text>
-      {[60, 70, 80, 90, 100].map((v) => <g key={v}><line x1={36} x2={VW - 16} y1={y(v)} y2={y(v)} className="ba__oldgrid" /><text x={30} y={y(v) + 4} textAnchor="end" className="ba__oldax">{v}</text></g>)}
-      <path d={path(data.map((d, i) => [x(i), y(d.v)]))} className="ba__oldline" />
-      {data.map((d, i) => <circle key={d.n} cx={x(i)} cy={y(d.v)} r={5} fill={COLORS[i % COLORS.length]} />)}
-      {data.map((d, i) => <text key={d.n + 't'} x={x(i)} y={VH - 44} className="ba__oldax" transform={`rotate(-50 ${x(i)} ${VH - 44})`} textAnchor="end">{d.n}</text>)}
-    </svg>
-  )
-}
-
-function CnpeAfter() {
-  const raw = useSeries(11, CNPE.map((s) => s.name), 62, 99)
-  const [sort, setSort] = useState<'desc' | 'asc' | 'az'>('desc')
-  const target = 85
-  const data = [...raw].sort((a, b) => sort === 'az' ? a.n.localeCompare(b.n) : sort === 'desc' ? b.v - a.v : a.v - b.v)
-  const below = raw.filter((d) => d.v < target).length
-  const bh = 13, gap = 3, left = 96, W = VW - left - 40
-  const xv = (v: number) => left + ((v - 50) / 50) * W
-  const H = data.length * (bh + gap) + 34
-  return (
-    <div>
-      <p className="ba__title"><span className="is-bad">{below} sites sur 18</span> sont sous la cible de {target} % : à réapprovisionner en priorité.</p>
-      <div className="ba__tools mono">
-        Tri :
-        {(['desc', 'asc', 'az'] as const).map((k) => (
-          <button key={k} type="button" className="ba__chip" aria-pressed={sort === k} onClick={() => setSort(k)}>
-            {k === 'desc' ? 'meilleurs d’abord' : k === 'asc' ? 'pires d’abord' : 'A → Z'}
-          </button>
-        ))}
-      </div>
-      <svg viewBox={`0 0 ${VW} ${H}`} className="ba__svg" role="img" aria-label="Version après : barres triées avec seuil cible">
-        {data.map((d, i) => {
-          const yy = 8 + i * (bh + gap)
-          return (
-            <g key={d.n} className="ba__row" style={{ transform: `translateY(${yy}px)` }}>
-              <text x={left - 8} y={bh - 2} textAnchor="end" className="ba__lbl">{d.n}</text>
-              <rect x={left} y={0} width={xv(d.v) - left} height={bh} className={d.v >= target ? 'ba__bar is-good' : 'ba__bar is-bad'} />
-              <text x={xv(d.v) + 4} y={bh - 2} className="ba__val">{d.v}</text>
-            </g>
-          )
-        })}
-        <line x1={xv(target)} x2={xv(target)} y1={2} y2={H - 26} className="ba__target" />
-        <text x={xv(target)} y={H - 12} textAnchor="middle" className="ba__tlabel">cible {target} %</text>
-      </svg>
-    </div>
-  )
 }
 
 /* ─────────── Enedis : électrification par territoire ─────────── */
@@ -240,7 +184,6 @@ function McAfter() {
 }
 
 const PAIRS: Record<string, [() => ReactNode, () => ReactNode]> = {
-  'edf-maintenance-cnpe': [CnpeBefore, CnpeAfter],
   'enedis-veille-mobilite': [FleetBefore, FleetAfter],
   'onee-rapprochement-inventaire': [OneeBefore, OneeAfter],
   'edf-ps-prediction-eolien': [WindBefore, WindAfter],

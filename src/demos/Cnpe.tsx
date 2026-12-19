@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
+import { CASES } from './cnpeCases'
 import { FR_H, FR_W, REGIONS, project } from '../data/franceRegions'
 import { fmt } from '../lib/util'
 import { Seg, Tile } from './ui'
@@ -44,6 +45,8 @@ export default function Cnpe() {
   const [palier, setPalier] = useState<'all' | Palier>('all')
   const [cold, setCold] = useState<'all' | Cold>('all')
   const [hover, setHover] = useState<string>('Gravelines')
+  const [view, setView] = useState<'before' | 'after'>('before')
+  const caseRef = useRef<HTMLDivElement>(null)
 
   const visible = useMemo(() => CNPE.filter((s) =>
     (palier === 'all' || s.units.some((u) => u.p === palier)) && (cold === 'all' || s.cold === cold)), [palier, cold])
@@ -51,7 +54,16 @@ export default function Cnpe() {
   const reactors = visible.reduce((a, s) => a + nOf(s), 0)
   const age = visible.length ? visible.reduce((a, s) => a + (NOW - s.start) * nOf(s), 0) / Math.max(1, reactors) : 0
   const cur = CNPE.find((s) => s.name === hover) ?? CNPE[0]
+  const ci = Math.max(0, CASES.findIndex((c) => c.site === cur.name))
+  const cs = CASES[ci]
   const maxP = 420
+
+  const pick = (name: string, scroll = false) => {
+    setHover(name)
+    setView('before')
+    if (scroll) caseRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+  const step = (d: number) => pick(CASES[(ci + d + CASES.length) % CASES.length].site)
 
   return (
     <div className="demo">
@@ -78,12 +90,15 @@ export default function Cnpe() {
             const [x, y] = project(s.lon, s.lat)
             const on = visible.includes(s)
             const r = 4 + Math.sqrt(mwOf(s)) / 9
+            const n = CASES.findIndex((c) => c.site === s.name) + 1
             return (
               <g key={s.name} className={`frmap__site${on ? '' : ' is-off'}${hover === s.name ? ' is-cur' : ''}`}
-                onPointerEnter={() => setHover(s.name)} onFocus={() => setHover(s.name)} tabIndex={on ? 0 : -1}
-                role="button" aria-label={`${s.name}, ${nOf(s)} réacteurs, ${fmt(mwOf(s))} MW`}>
+                onPointerEnter={() => setHover(s.name)} onFocus={() => setHover(s.name)} onClick={() => pick(s.name, true)}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(s.name, true) } }}
+                tabIndex={on ? 0 : -1} role="button" aria-label={`${s.name}, leçon ${n} : ${CASES[n - 1]?.lesson}`}>
                 <circle cx={x} cy={y} r={r + 6} className="frmap__halo" />
                 <circle cx={x} cy={y} r={r} className={`frmap__dot frmap__dot--${s.cold}`} />
+                <text x={x} y={y + 3.5} textAnchor="middle" className="frmap__num">{n}</text>
                 <text x={x + r + 5} y={y + 4} className="frmap__lbl">{s.name}</text>
               </g>
             )
@@ -96,16 +111,71 @@ export default function Cnpe() {
           <dl className="sitecard__dl">
             <div><dt>Réacteurs</dt><dd>{cur.units.map((u) => `${u.n} × ${fmt(u.mw)} MW`).join(' + ')}</dd></div>
             <div><dt>Palier</dt><dd>{cur.units.map((u) => PALIER_LABEL[u.p]).join(', ')}</dd></div>
-            <div><dt>Puissance</dt><dd>{fmt(mwOf(cur))} MW</dd></div>
             <div><dt>Mise en service</dt><dd>{cur.start}, il y a {NOW - cur.start} ans</dd></div>
-            <div><dt>Refroidissement</dt><dd>{cur.cold === 'mer' ? 'Eau de mer, circuit ouvert' : cur.cold === 'estuaire' ? 'Estuaire, circuit ouvert' : `${cur.river}`}</dd></div>
           </dl>
           <p className="sitecard__fact"><span className="mono">Le saviez-vous ?</span> {cur.fact}</p>
+          <button type="button" className="sitecard__lesson" onClick={() => pick(cur.name, true)}>
+            <span className="mono">Leçon {String(ci + 1).padStart(2, '0')} / 18</span>
+            <strong>{cs.lesson}</strong>
+            <span className="sitecard__go">Voir l’avant / après ↓</span>
+          </button>
         </aside>
       </div>
 
+      <section className="lc" ref={caseRef} aria-labelledby="lc-title">
+        <nav className="lc__rail" aria-label="Les 18 leçons">
+          {CASES.map((c, i) => (
+            <button key={c.site} type="button" className="lc__pip" aria-current={i === ci ? 'true' : undefined} onClick={() => pick(c.site)} title={`${c.site} · ${c.lesson}`}>
+              <span className="mono">{String(i + 1).padStart(2, '0')}</span><span>{c.site}</span>
+            </button>
+          ))}
+        </nav>
+
+        <header className="lc__head">
+          <p className="mono lc__k">Leçon {String(ci + 1).padStart(2, '0')} · {cs.site}</p>
+          <h3 id="lc-title" className="lc__lesson">{cs.lesson}</h3>
+          <p className="lc__idea">{cs.idea}</p>
+          <dl className="lc__brief">
+            <div><dt>Question</dt><dd>{cs.question}</dd></div>
+            <div><dt>Public</dt><dd>{cs.audience}</dd></div>
+            <div><dt>Forme</dt><dd><s>{cs.chart.before}</s> → <b>{cs.chart.after}</b></dd></div>
+          </dl>
+        </header>
+
+        <div className="lc__stage">
+          <div className="lc__bar">
+            <div className="ba__switch" role="group" aria-label="Choisir la version">
+              <button type="button" aria-pressed={view === 'before'} onClick={() => setView('before')}>Avant</button>
+              <button type="button" aria-pressed={view === 'after'} onClick={() => setView('after')}>Après</button>
+            </div>
+            <div className="lc__nav">
+              <button type="button" onClick={() => step(-1)} aria-label="Leçon précédente">←</button>
+              <button type="button" onClick={() => step(1)} aria-label="Leçon suivante">→</button>
+            </div>
+          </div>
+          <div key={cs.site + view} className={`lc__panel is-${view}`}>
+            {view === 'before' ? (
+              <figure className="lc__fig">{cs.before.node()}<figcaption className="mono">Version de départ · graphique par défaut du logiciel</figcaption></figure>
+            ) : (
+              <figure className="lc__fig">
+                <p className="lc__takeaway">{cs.after.takeaway}</p>
+                <p className="lc__sub">{cs.after.sub}</p>
+                {cs.after.node()}
+                <figcaption className="mono">Données fictives · {cs.site}</figcaption>
+              </figure>
+            )}
+          </div>
+        </div>
+
+        <ol className="lc__changes">
+          <li className="lc__changes-h mono">Ce qui change</li>
+          {cs.changes.map((c, i) => <li key={i}><span className="mono">{String(i + 1).padStart(2, '0')}</span><p>{c}</p></li>)}
+        </ol>
+      </section>
+
       <div className="prodbars">
-        <p className="mono prodbars__t">Production nucléaire française, TWh par an (RTE)</p>
+        <p className="prodbars__t"><b>En 2022, la production nucléaire tombe à 279 TWh</b>, son plus bas niveau depuis 1988</p>
+        <p className="mono prodbars__s">Production nucléaire française, TWh par an (RTE)</p>
         <div className="prodbars__row">
           {PROD.map((p) => (
             <div key={p.y} className={`prodbars__col${p.y === 2022 ? ' is-low' : ''}`}>
@@ -116,7 +186,7 @@ export default function Cnpe() {
           ))}
         </div>
         <p className="prodbars__note">
-          <strong>2022 :</strong> 279 TWh, plus bas niveau depuis 1988. La découverte de fissures de corrosion sous contrainte a imposé des contrôles sur de nombreux réacteurs, en plus d’un programme de maintenance décalé par la crise sanitaire. C’est exactement là que le pilotage de la maintenance devient stratégique.
+          La découverte de fissures de corrosion sous contrainte a imposé des contrôles sur de nombreux réacteurs, en plus d’un programme de maintenance décalé par la crise sanitaire. C’est exactement là que le pilotage de la maintenance devient stratégique.
         </p>
       </div>
 
