@@ -1,13 +1,14 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { projects } from '../data/projects'
-import { isNight, setNight } from '../lib/night'
+import { setNight } from '../lib/night'
 
 // ────────────────────────────────────────────────────────────────
 //  BLACK-OUT. La fréquence du réseau chute : à 49,00 Hz, c'est le
 //  délestage. La nuit tombe sur le site, votre souris devient une lampe
 //  torche. Des postes électriques sont cachés dans les meilleurs coins
-//  du site : chacun remis en service remonte la fréquence.
+//  du site : chacun remis en service remonte la fréquence, puis vous
+//  emmène vers un autre endroit à voir. Une jauge froid / chaud guide.
 // ────────────────────────────────────────────────────────────────
 
 /** Où sont cachés les postes, et l'indice pour les trouver. */
@@ -78,13 +79,25 @@ export const useGame = () => useContext(Ctx)
 
 const BEST = 'xt:blackout:best'
 
+const here = () => window.location.pathname.replace(/^\/Portfolio/, '').replace(/\/$/, '') || '/'
+/** Les pages qui valent le détour pèsent plus lourd : démos de projets d'abord, puis outils et récits. */
+const weight = (to: string) => (to.startsWith('/projets/') ? 4 : ['/ressources', '/articles', '/bibliotheque', '/cv', '/livre-d-or'].includes(to) ? 2 : 1)
+function nextStop(found: string[]) {
+  const left = POSTES.filter((p) => !found.includes(p.id) && p.to !== here())
+  if (!left.length) return null
+  let r = Math.random() * left.reduce((a, p) => a + weight(p.to), 0)
+  for (const p of left) { r -= weight(p.to); if (r <= 0) return p }
+  return left[0]
+}
+
 export function GameProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<Status>('off')
   const [freq, setFreq] = useState(START)
   const [found, setFound] = useState<string[]>([])
   const [elapsed, setElapsed] = useState(0)
   const [toasts, setToasts] = useState<Toast[]>([])
-  const nightBefore = useRef(false)
+  const navigate = useNavigate()
+  const jump = useRef(0)
   const factIdx = useRef(0)
   const nextEvent = useRef(40)
 
@@ -95,9 +108,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const start = useCallback(() => {
-    nightBefore.current = isNight()
     setNight(true)
-    setFreq(START); setFound([]); setElapsed(0); setToasts([])
+    setFreq(START); setFound([]); foundRef.current = []; setElapsed(0); setToasts([])
     factIdx.current = Math.floor(Math.random() * FACTS.length)
     nextEvent.current = 40
     setStatus('play')
@@ -106,7 +118,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const stop = useCallback(() => {
     setStatus('off')
     document.documentElement.classList.remove('is-game')
-    setNight(nightBefore.current)
+    window.clearTimeout(jump.current)
+    setNight(false)
   }, [])
   const toggle = useCallback(() => (status === 'off' ? start() : stop()), [status, start, stop])
 
@@ -138,32 +151,38 @@ export function GameProvider({ children }: { children: ReactNode }) {
     if (status === 'play' && freq <= FLOOR) { setStatus('lost'); setFreq(FLOOR) }
   }, [freq, status])
 
+  const foundRef = useRef<string[]>([])
+  useEffect(() => { foundRef.current = found }, [found])
   const collect = useCallback((id: string) => {
-    if (status !== 'play') return
-    setFound((f) => {
-      if (f.includes(id)) return f
-      const nf = [...f, id]
-      setFreq((x) => Math.min(TOP, x + GAIN))
-      const fact = FACTS[factIdx.current++ % FACTS.length]
-      pushToast({ kind: 'find', text: `Poste ${nf.length} / ${GOAL} remis en service`, sub: fact })
-      if (nf.length >= GOAL) {
-        setStatus('won')
-        try {
-          const best = Number(localStorage.getItem(BEST) || 0)
-          const score = Math.round(1000 + Math.max(0, 600 - elapsed) * 2)
-          if (score > best) localStorage.setItem(BEST, String(score))
-        } catch { /* stockage indisponible */ }
-      }
-      return nf
-    })
-  }, [status, pushToast, elapsed])
+    if (status !== 'play' || foundRef.current.includes(id)) return
+    // Effets hors du « setState » : React peut rejouer une fonction de mise à jour.
+    const nf = [...foundRef.current, id]
+    foundRef.current = nf
+    setFound(nf)
+    setFreq((x) => Math.min(TOP, x + GAIN))
+    const fact = FACTS[factIdx.current++ % FACTS.length]
+    const stop = nf.length < GOAL ? nextStop(nf) : null
+    pushToast({ kind: 'find', text: `Poste ${nf.length} / ${GOAL} remis en service`, sub: stop ? `Cap sur : ${stop.where}. ${fact}` : fact })
+    if (stop) {
+      window.clearTimeout(jump.current)
+      jump.current = window.setTimeout(() => navigate(stop.to), 1700)
+    }
+    if (nf.length >= GOAL) {
+      setStatus('won')
+      try {
+        const best = Number(localStorage.getItem(BEST) || 0)
+        const score = Math.round(1000 + Math.max(0, 600 - elapsed) * 2)
+        if (score > best) localStorage.setItem(BEST, String(score))
+      } catch { /* stockage indisponible */ }
+    }
+  }, [status, pushToast, elapsed, navigate])
 
   const hint = useCallback(() => {
     const left = POSTES.filter((p) => !found.includes(p.id))
     if (!left.length) return null
-    const path = window.location.pathname.replace(/^\/Portfolio/, '').replace(/\/$/, '') || '/'
-    const here = left.find((p) => p.to === path)
-    const pick = here ?? left[Math.floor(Math.random() * left.length)]
+    const path = here()
+    const onPage = left.find((p) => p.to === path)
+    const pick = onPage ?? left[Math.floor(Math.random() * left.length)]
     setFreq((f) => f - HINT_COST)
     return pick.to
   }, [found])
@@ -205,11 +224,62 @@ export function PlayButton({ className = '' }: { className?: string }) {
 const fmtHz = (f: number) => f.toFixed(2).replace('.', ',')
 const fmtT = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
-/** Tableau de bord : fréquence, postes, indices, écrans de fin. */
+const HEAT = [
+  { min: 0.9, t: 'Brûlant !' }, { min: 0.72, t: 'Chaud' }, { min: 0.5, t: 'Tiède' },
+  { min: 0.25, t: 'Frais' }, { min: 0, t: 'Froid' },
+]
+/** Couleur de la lampe : bleu glacier quand c'est froid, or puis rouge quand on brûle. */
+const heatColor = (h: number) => {
+  const mix = (a: number[], b: number[], t: number) => a.map((v, i) => Math.round(v + (b[i] - v) * t))
+  const c = h < 0.6 ? mix([91, 140, 255], [243, 200, 70], h / 0.6) : mix([243, 200, 70], [255, 84, 48], (h - 0.6) / 0.4)
+  return `${c[0]}, ${c[1]}, ${c[2]}`
+}
+
+/**
+ * Froid / chaud : distance entre le pointeur et le poste le plus proche de la page,
+ * défilement compris (un poste hors écran compte avec sa vraie distance).
+ */
+function useHeat(active: boolean, foundCount: number) {
+  const [heat, setHeat] = useState<number | null>(null)
+  useEffect(() => {
+    if (!active) return
+    const root = document.documentElement
+    let x = window.innerWidth / 2, y = window.innerHeight / 2, raf = 0
+    const measure = () => {
+      raf = 0
+      const postes = [...document.querySelectorAll<HTMLElement>('.poste')]
+      if (!postes.length) { setHeat(null); root.style.setProperty('--heat', heatColor(0)); return }
+      let d = Infinity
+      for (const el of postes) {
+        const r = el.getBoundingClientRect()
+        d = Math.min(d, Math.hypot(r.left + r.width / 2 - x, r.top + r.height / 2 - y))
+      }
+      const h = Math.max(0, Math.min(1, 1 - (d - 40) / 1300))
+      setHeat(Math.round(h * 50) / 50)
+      root.style.setProperty('--heat', heatColor(h))
+    }
+    const ask = () => { if (!raf) raf = requestAnimationFrame(measure) }
+    const move = (e: PointerEvent) => { x = e.clientX; y = e.clientY; ask() }
+    window.addEventListener('pointermove', move, { passive: true })
+    window.addEventListener('scroll', ask, { passive: true })
+    // Les postes apparaissent après le changement de page : on remesure un peu plus tard aussi.
+    const late = window.setInterval(ask, 700)
+    ask()
+    return () => {
+      window.removeEventListener('pointermove', move); window.removeEventListener('scroll', ask)
+      window.clearInterval(late); cancelAnimationFrame(raf); root.style.removeProperty('--heat')
+    }
+  }, [active, foundCount])
+  return heat
+}
+
+/** Tableau de bord : fréquence, postes, froid / chaud, indices, écrans de fin. */
 export function GameHud() {
   const g = useGame()
   const [hintTo, setHintTo] = useState<string | null>(null)
+  const heat = useHeat(g.status === 'play', g.found.length)
   if (g.status === 'off') return null
+  const heatLabel = heat === null ? 'Glacial : aucun poste sur cette page' : HEAT.find((h) => heat >= h.min)!.t
   const pct = Math.max(0, Math.min(1, (g.freq - FLOOR) / (TOP - FLOOR)))
   const danger = g.freq < 49.3
   const score = Math.round((g.found.length / GOAL) * 100)
@@ -232,6 +302,10 @@ export function GameHud() {
           {Array.from({ length: GOAL }, (_, i) => <span key={i} className={i < g.found.length ? 'is-on' : ''} />)}
         </div>
         <p className="hud__line mono">{g.found.length} / {GOAL} postes · {fmtT(g.elapsed)}</p>
+        <div className={`hud__heat${heat !== null && heat >= 0.9 ? ' is-hot' : ''}`} role="status" aria-label={`Détecteur : ${heatLabel}`}>
+          <div className="hud__heat-bar"><span style={{ width: `${(heat ?? 0) * 100}%` }} /></div>
+          <p><span className="mono">Détecteur</span> <b>{heatLabel}</b></p>
+        </div>
         <div className="hud__actions">
           <button type="button" className="hud__hint" onClick={() => setHintTo(g.hint())}>Indice (−0,04 Hz)</button>
         </div>

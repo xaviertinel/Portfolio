@@ -6,7 +6,6 @@ import { openPalette } from './CommandPalette'
 import { Scramble } from './Motion'
 import { PlayButton } from '../game/Game'
 import { LangSwitch, useT } from '../lib/i18n'
-import { NightToggle } from '../lib/night'
 
 export const NAV = [
   { to: '/projets', label: 'Projets', hint: '7 démos interactives, données publiques' },
@@ -73,7 +72,6 @@ function Menu({ open, close }: { open: boolean; close: () => void }) {
         <a href={`mailto:${site.email}`} tabIndex={open ? 0 : -1}>{site.email}</a>
         {site.links.map((l) => <a key={l.url} href={l.url} target="_blank" rel="noreferrer" tabIndex={open ? 0 : -1}>{l.label} ↗</a>)}
         <LangSwitch className="menu__lang" />
-        <NightToggle />
       </div>
     </div>
   )
@@ -117,7 +115,6 @@ export function Header() {
           <span className="header__time mono" title="Heure de Paris">PAR {time}</span>
           <PlayButton className="header__play" />
           <LangSwitch className="header__lang" />
-          <NightToggle className="header__night" />
           <button type="button" className="header__k mono" onClick={openPalette} aria-label="Ouvrir la recherche (Cmd K)">⌘K</button>
           <Link to="/contact" className="btn btn--ink btn--sm header__cta">{t('Contact')}</Link>
           <button type="button" className="header__burger" aria-expanded={open} aria-controls="menu" onClick={() => setOpen((o) => !o)}>

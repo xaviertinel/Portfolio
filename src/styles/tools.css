@@ -397,7 +397,7 @@ html.is-night .grid-now__chart .plot__line { stroke: var(--blue-2); }
 @media print {
   @page { size: A4; margin: 11mm; }
   html, body { background: #fff !important; }
-  body::after, .header, .footer, .menu, .no-print, .chat-fab, .chat, .hud, .toasts, .torch, .cursor, .poste, .preloader, .curtain, .skip { display: none !important; }
+  body::after, .header, .footer, .menu, .no-print, .chat-bot, .chat, .hud, .toasts, .torch, .cursor, .poste, .preloader, .curtain, .skip { display: none !important; }
   .page { padding: 0 !important; }
   .cv { width: 100%; padding: 0; box-shadow: none; font-size: 9.5pt; }
   .cv__name { font-size: 26pt; }
