@@ -163,5 +163,12 @@ export function Scramble({ text, className = '' }: { text: string; className?: s
       if (f / 1.5 >= text.length) { window.clearInterval(timer.current); setOut(text) }
     }, 28)
   }
-  return <span className={className} onPointerEnter={run} aria-label={text}><span aria-hidden="true">{out}</span></span>
+  // Le texte d'origine, invisible, fixe la largeur ; le texte brouillé se pose
+  // par-dessus en absolu et ne pousse jamais les éléments voisins.
+  return (
+    <span className={`scr ${className}`} onPointerEnter={run} aria-label={text}>
+      <span className="scr__keep" aria-hidden="true">{text}</span>
+      <span className="scr__out" aria-hidden="true">{out}</span>
+    </span>
+  )
 }

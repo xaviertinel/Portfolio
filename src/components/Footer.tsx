@@ -5,6 +5,7 @@ import { useGame } from '../game/Game'
 import { smoothTop } from '../lib/motion'
 import { NAV, useParisTime } from './Header'
 import { Magnetic, SplitTitle } from './Motion'
+import { Waves } from './Waves'
 
 export function CopyEmail({ className = '' }: { className?: string }) {
   const [done, setDone] = useState(false)
@@ -68,7 +69,10 @@ export function Footer() {
           <button type="button" onClick={smoothTop} data-cursor="Haut">Retour en haut ↑</button>
         </div>
       </div>
-      <p className="footer__giant" aria-hidden="true">{site.first}<br />{site.last}</p>
+      <div className="footer__sea">
+        <Waves />
+        <p className="footer__giant" aria-hidden="true">{site.first}<br />{site.last}</p>
+      </div>
     </footer>
   )
 }

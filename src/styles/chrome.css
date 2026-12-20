@@ -376,3 +376,16 @@ html.has-cursor, html.has-cursor a, html.has-cursor button, html.has-cursor [rol
 .xt-icon--sm { width: 1em; height: 1em; }
 .xt-icon--lg { width: 2em; height: 2em; }
 .cursor.is-fig { width: 8px; height: 8px; margin: -4px 0 0 -4px; background: var(--blue); box-shadow: none; }
+/* Brouillage au survol : largeur figée sur le texte d'origine */
+.scr { position: relative; display: inline-block; white-space: nowrap; }
+.scr__keep { visibility: hidden; }
+.scr__out { position: absolute; inset: 0; overflow: hidden; white-space: nowrap; }
+/* Vagues en caractères sous le grand nom */
+.footer__sea { position: relative; padding-top: clamp(40px, 6vw, 90px); }
+.footer__sea .waves {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 32%);
+  mask-image: linear-gradient(to bottom, transparent, #000 32%);
+}
+.footer__sea .footer__giant { position: relative; }
+@media (max-width: 600px) { .footer__sea { padding-top: 110px; } }
