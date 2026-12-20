@@ -63,7 +63,7 @@
 
 /* Sélecteur de parcours */
 .aswitch { position: relative; display: inline-flex; padding: 4px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line-2); }
-.aswitch__pill { position: absolute; top: 4px; bottom: 4px; left: 0; border-radius: 999px; background: var(--ink); transition: transform 0.3s var(--ease), width 0.3s var(--ease); }
+.aswitch__pill { position: absolute; top: 4px; bottom: 4px; left: 0; border-radius: 999px; background: var(--deep); transition: transform 0.3s var(--ease), width 0.3s var(--ease); }
 .aswitch__btn { position: relative; z-index: 1; height: 36px; padding: 0 16px; border-radius: 999px; font-size: 0.88rem; color: var(--ink); transition: color 0.4s; white-space: nowrap; }
 .aswitch__btn[aria-pressed='true'] { color: var(--paper); }
 @media (max-width: 420px) { .aswitch__btn { padding: 0 11px; font-size: 0.8rem; } }
@@ -112,14 +112,14 @@
   box-shadow: 0 0 0 1px var(--line-2);
   transition: background 0.28s var(--ease), color 0.5s;
 }
-.panel:hover { background: var(--ink); color: var(--paper); }
-.panel:hover .panel__kind, .panel:hover .panel__n { color: #9a978f; }
+.panel:hover { background: var(--deep); color: var(--paper); }
+.panel:hover .panel__kind, .panel:hover .panel__n { color: rgba(241, 239, 233, 0.62); }
 .panel:hover .org-logo { filter: grayscale(1) invert(1) brightness(1.5); opacity: 1; }
 .panel__top { display: flex; justify-content: space-between; align-items: center; padding: 18px 20px; border-bottom: 1px solid var(--line); min-height: 64px; }
 .panel__n { color: var(--muted); }
 .panel__thumbwrap { overflow: hidden; aspect-ratio: 16 / 10; }
 .panel__thumb { width: 124%; max-width: none; margin-left: -12%; transition: transform 0.8s var(--ease); }
-.panel:hover .thumb { background: #1b1b19; }
+.panel:hover .thumb { background: #15288a; }
 .panel:hover .thumb__line { stroke: var(--paper); }
 .panel:hover .thumb__line--hot { stroke: var(--signal); }
 .panel:hover .thumb__bar, .panel:hover .thumb__pt { fill: var(--paper); }
@@ -132,9 +132,9 @@
 .panel__foot { margin-top: auto; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; font-size: var(--fs-small); }
 .panel__metric strong { font-size: 1.6rem; letter-spacing: -0.04em; display: block; font-weight: 500; }
 .panel__go { font-weight: 500; color: var(--signal-ink); }
-.panel:hover .panel__go { color: var(--hot); }
+.panel:hover .panel__go { color: var(--gold); }
 .hscroll__progress { position: absolute; left: var(--pad); right: var(--pad); bottom: 28px; height: 1px; background: var(--line); }
-.hscroll__progress span { display: block; height: 100%; background: var(--ink); transform: scaleX(0); transform-origin: left; }
+.hscroll__progress span { display: block; height: 100%; background: var(--deep); transform: scaleX(0); transform-origin: left; }
 @media (max-width: 899px), (prefers-reduced-motion: reduce) {
   .hscroll__track { flex-direction: column; width: 100%; min-height: 0; padding-top: 0; }
   .hscroll__intro, .panel { width: 100%; }
@@ -164,7 +164,7 @@
 }
 
 /* ════════ Bandeau de mots ════════ */
-.tagline-marquee { padding: 28px 0; background: var(--ink); color: var(--paper); }
+.tagline-marquee { padding: 28px 0; background: var(--deep); color: var(--paper); }
 .tagline-marquee__item { display: inline-flex; align-items: center; font-size: clamp(2rem, 4.6vw, 4.6rem); letter-spacing: -0.05em; font-weight: 500; white-space: nowrap; }
 .star { color: var(--hot); margin: 0 0.45em; font-size: 0.55em; }
 
@@ -183,7 +183,7 @@
   transition: color 0.35s var(--ease);
 }
 .paths__half + .paths__half { border-left: 1px solid var(--line); }
-.paths__half::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--ink); transform: translateY(101%); transition: transform 0.75s var(--ease); }
+.paths__half::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--deep); transform: translateY(101%); transition: transform 0.75s var(--ease); }
 .paths__half--alt::before { background: var(--signal); }
 .paths__half:hover::before { transform: translateY(0); }
 .paths__half:hover { color: var(--paper); }

@@ -172,7 +172,7 @@ function Method() {
       <div className="method__aside">
         <p className="mono label">(03) Méthode</p>
         <SplitTitle as="h2" id="method-title" className="display" onScroll>Terrain, modèle, synthèse.</SplitTitle>
-        <p className="method__lede">Trois temps, toujours dans cet ordre. C'est ce qui fait qu'un tableau de bord est ouvert le lundi matin, et pas seulement livré.</p>
+        <p className="method__lede">Trois temps, toujours dans cet ordre. C'est ce qui fait qu'un tableau de bord sert encore le lundi matin.</p>
         <Kwh id="home-methode" style={{ position: 'relative', marginTop: 24 }} />
       </div>
       <div className="method__steps">
@@ -222,7 +222,7 @@ function FreeStuff() {
           <ul className="rows">
             {RESOURCE_LIST.slice(0, 6).map((r, i) => (
               <li key={r.id}>
-                <Link to={`/ressources#${r.id}`} className="row" data-cursor="Utiliser">
+                <Link to={`/ressources/${r.id}`} className="row" data-cursor="Utiliser">
                   <span className="row__n mono">{String(i + 1).padStart(2, '0')}</span>
                   <span className="row__t">{r.title}</span>
                   <span className="row__h mono">{r.tag}</span>

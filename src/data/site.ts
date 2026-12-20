@@ -64,7 +64,7 @@ export const site = {
     },
     {
       n: '02', title: 'Le modèle',
-      text: "Python, SQL, machine learning, économétrie ou simulation Monte Carlo : je choisis l'outil le plus simple qui répond à la question, et j'affiche son incertitude plutôt que de la cacher.",
+      text: "Python, SQL, machine learning, économétrie ou simulation Monte Carlo : je choisis l'outil le plus simple qui répond à la question et j'affiche toujours son incertitude.",
       out: 'Livrable : un modèle documenté, testé, réutilisable',
     },
     {
@@ -90,7 +90,7 @@ export const site = {
   /** Arguments pour un recruteur (à valider) */
   pitch: [
     { title: 'Double compétence', text: "Ingénieur Centrale et diplômé de l'ESCP : je construis le modèle et je le défends en comité de direction." },
-    { title: 'Ancré dans le terrain', text: "Mes indicateurs sont construits en atelier avec les opérateurs. Ils sont utilisés, pas seulement livrés : 50+ indicateurs adoptés à EDF." },
+    { title: 'Ancré dans le terrain', text: "Mes indicateurs sont construits en atelier avec les opérateurs. Plus de 50 indicateurs adoptés par les équipes d’EDF." },
     { title: 'Énergie et transport', text: 'Nucléaire, réseau, éolien, régulation, ferroviaire, aérien, flottes électriques : je connais les métiers, leurs données et leurs contraintes.' },
     { title: 'Recherche appliquée', text: "Trois ans de recherche (CIR) sur l'électrification des flottes, 60+ expérimentations analysées : je sais ce qui marche vraiment sur le terrain." },
     { title: 'Transmission', text: "J'encadre des équipes de 5 à 10 personnes, je documente, je passe la main. Les équipes restent autonomes après mon départ." },
@@ -137,7 +137,7 @@ export const site = {
     {
       title: 'Data Scientist, direction stratégique · programme de recherche (CIR)', org: 'Enedis', logo: 'enedis' as OrgKey,
       date: '2025 · aujourd’hui', place: 'Paris, La Défense', current: true, project: 'enedis-veille-mobilite', tags: ['energie', 'transport', 'data'],
-      points: ["Recherche sur trois ans sur l'électrification des flottes", '60+ expérimentations analysées et retours d’expérience', 'Répartition territoriale de 75\u00a0M€ par an, trajectoire 100\u00a0% VE en 2030', 'Analyses prédictives des usages réels, échanges avec les plus grandes flottes de VUL'],
+      points: ["Recherche sur trois ans sur l'électrification des flottes", '60+ expérimentations analysées et retours d’expérience', 'Modèle de coût complet et clés de répartition du budget entre territoires', 'Analyses prédictives des usages réels, échanges avec les plus grandes flottes de VUL'],
     },
     {
       title: 'Conseiller de la direction financière', org: 'SNCF Réseau', logo: 'sncf' as OrgKey,
@@ -174,23 +174,24 @@ export const site = {
   education: [
     { title: 'Ingénieur Centrale Paris', org: 'CentraleSupélec', logo: 'centralesupelec' as OrgKey, date: '2017 · 2020', note: 'Production durable, avec AgroParisTech' },
     { title: 'Master in Management', org: 'ESCP Business School', logo: 'escp' as OrgKey, date: '2018 · 2020', note: 'Transitions énergétiques, Turin et Londres' },
+    { title: 'Licence de mathématiques et licence de physique', org: 'Sorbonne Université', logo: 'sorbonne' as OrgKey, date: '', note: '' },
   ],
 
   certifications: [
-    { name: "Politique et économie de l'énergie internationale", org: 'Sciences Po' },
-    { name: 'Données et gouvernance urbaine', org: 'Sciences Po' },
-    { name: "L'énergie au 21ᵉ siècle", org: 'Mines Paris' },
-    { name: 'Modèles graphiques probabilistes', org: 'Stanford University' },
-    { name: 'Aléatoire et probabilités (1 et 2)', org: 'École polytechnique' },
-    { name: 'Python avancé, pandas pour la data science', org: 'Python Software Foundation, LinkedIn' },
-    { name: "Excel TCD, cas réels de l'industrie", org: 'Microsoft' },
-    { name: 'Altruisme efficace', org: 'Princeton University' },
+    { name: "Politique et économie de l'énergie internationale", org: 'Sciences Po', logo: 'sciencespo' as OrgKey },
+    { name: 'Données et gouvernance urbaine', org: 'Sciences Po', logo: 'sciencespo' as OrgKey },
+    { name: "L'énergie au 21ᵉ siècle", org: 'Mines Paris', logo: 'mines' as OrgKey },
+    { name: 'Modèles graphiques probabilistes', org: 'Stanford University', logo: 'stanford' as OrgKey },
+    { name: 'Aléatoire et probabilités (1 et 2)', org: 'École polytechnique', logo: 'polytechnique' as OrgKey },
+    { name: 'Python avancé, pandas pour la data science', org: 'Python Software Foundation, LinkedIn', logo: 'python' as OrgKey },
+    { name: "Excel TCD, cas réels de l'industrie", org: 'Microsoft', logo: 'microsoft' as OrgKey },
+    { name: 'Altruisme efficace', org: 'Princeton University', logo: 'princeton' as OrgKey },
   ],
 
   languages: [
-    { name: 'Français', level: 'Langue maternelle' },
-    { name: 'Espagnol', level: 'Langue maternelle, double nationalité' },
-    { name: 'Anglais', level: 'Courant, deux ans à Londres' },
+    { name: 'Français', level: 'Langue maternelle', flag: 'fr' as const },
+    { name: 'Espagnol', level: 'Langue maternelle, double nationalité', flag: 'es' as const },
+    { name: 'Anglais', level: 'Courant, deux ans à Londres', flag: 'gb' as const },
   ],
 
   engagement: [

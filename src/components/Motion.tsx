@@ -32,8 +32,8 @@ export function SplitTitle({ as: As = 'h1', children, className = '', delay = 0,
 }
 
 /** Révélation au scroll : glisse depuis le bas, enfants en cascade si `stagger`. */
-export function Reveal({ as: As = 'div', children, className = '', delay = 0, y = 36, stagger, style }: {
-  as?: Tag; children: ReactNode; className?: string; delay?: number; y?: number; stagger?: number; style?: CSSProperties
+export function Reveal({ as: As = 'div', children, className = '', delay = 0, y = 36, stagger, style, id }: {
+  as?: Tag; children: ReactNode; className?: string; delay?: number; y?: number; stagger?: number; style?: CSSProperties; id?: string
 }) {
   const ref = useRef<HTMLElement>(null)
   useGSAP(() => {
@@ -45,7 +45,7 @@ export function Reveal({ as: As = 'div', children, className = '', delay = 0, y 
       scrollTrigger: { trigger: el, start: 'top 90%', once: true },
     })
   }, { scope: ref })
-  return <As ref={ref} className={className} style={style}>{children}</As>
+  return <As ref={ref} className={className} style={style} id={id}>{children}</As>
 }
 
 /** Paragraphe dont les mots s'allument au fil du scroll. */

@@ -20,6 +20,8 @@
   --blue-2: #6f86e8;
   --blue-ink: #1c35a5;
   --blue-tint: #e4e8f7;
+  /* Aplats sombres : bleu profond plutôt que noir. */
+  --deep: #1b33a8;
   --good: #1f8a4c;
   --bad: #c8322b;
   --signal: var(--gold);
@@ -59,7 +61,7 @@
   --bg: var(--ink);
   --fg: var(--paper);
   --fg-2: #c9c6bd;
-  --fg-m: #8d8a82;
+  --fg-m: rgba(241, 239, 233, 0.62);
   --rule: rgba(241, 239, 233, 0.14);
   --rule-2: rgba(241, 239, 233, 0.3);
   background: var(--bg);
@@ -120,7 +122,7 @@ strong { font-weight: 600; }
 .label { color: var(--fg-m); display: block; margin-bottom: 14px; }
 .display { font-size: var(--fs-display); line-height: 0.95; letter-spacing: -0.045em; font-weight: 500; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.skip { position: fixed; left: 12px; top: -60px; z-index: 300; background: var(--ink); color: var(--paper); padding: 10px 16px; }
+.skip { position: fixed; left: 12px; top: -60px; z-index: 300; background: var(--deep); color: var(--paper); padding: 10px 16px; }
 .skip:focus { top: 12px; }
 .split-line { padding-bottom: 0.06em; margin-bottom: -0.06em; }
 .swap { animation: swap 0.35s var(--ease) both; }
@@ -154,7 +156,7 @@ strong { font-weight: 600; }
   transition: transform 0.3s var(--ease);
 }
 .btn:hover::before { transform: translateY(0); }
-.btn--ink { background: var(--fg); color: var(--bg); }
+.btn--ink { background: var(--blue); color: #fff; }
 .btn--ink::before { background: var(--signal); }
 .btn--ink:hover { color: var(--ink); }
 .btn--line { box-shadow: inset 0 0 0 1px var(--rule-2); color: var(--fg); }
@@ -193,7 +195,7 @@ strong { font-weight: 600; }
 }
 .chip sup { font-size: 0.65rem; top: -0.5em; color: var(--fg-m); }
 button.chip:hover { box-shadow: inset 0 0 0 1px var(--fg); }
-.chip[aria-pressed='true'] { background: var(--fg); color: var(--bg); box-shadow: none; }
+.chip[aria-pressed='true'] { background: var(--blue); color: #fff; box-shadow: none; }
 .chip[aria-pressed='true'] sup { color: var(--hot); }
 .chips--static .chip { background: var(--paper-2); box-shadow: none; }
 

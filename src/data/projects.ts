@@ -3,8 +3,7 @@ import type { OrgKey, ToolKey } from './tools'
 // ────────────────────────────────────────────────────────────────
 //  AJOUTER UN PROJET
 //  Dupliquez un bloc et changez les valeurs. `demo` désigne la démo
-//  interactive (voir src/demos/index.tsx), `viz` l'avant / après de
-//  datavisualisation (voir src/demos/BeforeAfter.tsx).
+//  interactive (voir src/demos/index.tsx).
 //  Règle : aucune donnée client n'est publiée. Les démos utilisent des
 //  données publiques (sources citées) ou fictives (signalées comme telles).
 // ────────────────────────────────────────────────────────────────
@@ -42,8 +41,6 @@ export type Project = {
   demoNote: string
   /** Nature des données utilisées dans la démo, et sources publiques */
   data: { nature: DataNature; note: string; sources: Source[] }
-  /** Avant / après de datavisualisation : le raisonnement */
-  viz?: { title: string; before: string; after: string; steps: string[] }
   featured?: boolean
 }
 
@@ -107,44 +104,35 @@ export const projects: Project[] = [
     skill: 'Recherche appliquée et modélisation économique',
     jobs: 'Gestionnaires de flottes, directions RSE et achats, transporteurs',
     context:
-      "Enedis s'est fixé une flotte légère 100\u00a0% électrique en 2030. Derrière l'objectif, des milliers de véhicules utilitaires qui interviennent chaque jour sur le réseau, parfois en zone rurale, parfois en astreinte la nuit. La question n'est pas « faut-il électrifier ? » mais « comment le faire sans dégrader une seule intervention ».",
+      "Enedis électrifie sa flotte d'intervention : des véhicules utilitaires qui roulent chaque jour sur le réseau, en ville, en zone rurale, en astreinte la nuit. L'objectif est connu. La difficulté, c'est d'y arriver sans qu'une seule intervention soit retardée.",
     approach: [
       'Programme de recherche sur trois ans, éligible au crédit d’impôt recherche (CIR)',
       'Analyse de 60+ expérimentations menées sur des sites pilotes : nouveaux véhicules, recharge pilotée, bornes partagées, gestion de l’astreinte. Retour d’expérience formalisé pour chacune : industrialiser, adapter ou abandonner',
       'Études statistiques sur les usages réels des véhicules par les techniciens : kilométrage journalier, temps d’immobilisation, profils de tournée',
       'Échanges avec les plus grandes flottes de véhicules utilitaires de France pour comparer les pratiques',
-      'Modèle de coût total de possession (TCO) et répartition territoriale du budget annuel de 75\u00a0M€',
+      'Modèle de coût total de possession (TCO) et clés de répartition du budget entre territoires',
       'Travaux en cours : les poids lourds, où l’autonomie, la puissance de recharge et la masse des batteries changent tout',
     ],
     result:
       "Une trajectoire d'électrification chiffrée année par année, un budget réparti par territoire selon des critères explicites, et un catalogue des solutions éprouvées sur le terrain. La transition avance sans perte d’activité, parce que chaque choix technique a été testé avant d’être généralisé.",
     metrics: [
       { value: '60+', label: 'expérimentations analysées' },
-      { value: '75\u00a0M€', label: 'de budget annuel réparti' },
+      { value: '48\u00a0%', label: 'de véhicules à faibles émissions exigés par la loi en 2030' },
       { value: '3 ans', label: 'de recherche (CIR)' },
     ],
     tools: ['python', 'pandas', 'sklearn', 'excel', 'powerbi'],
     demo: 'fleet',
-    demoNote: "Entrez la taille de votre flotte : le simulateur calcule la taxe annuelle incitative si vous n'électrifiez pas assez vite, puis explorez les solutions testées sur le terrain.",
+    demoNote: "Entrez la taille de votre flotte : le simulateur calcule la taxe annuelle incitative si vous n'électrifiez pas assez vite. Ensuite, parcourez les retours d'expérience publiés par d'autres flottes, chiffres et sources à l'appui.",
     data: {
       nature: 'mixtes',
-      note: "Le barème de la taxe et les objectifs sont officiels. Les profils d'usage et les retours d'expérience sont présentés sous forme d'exemples types, sans aucune donnée interne d'Enedis.",
+      note: "Le barème de la taxe et les objectifs sont officiels. Les retours d'expérience viennent tous d'articles et d'enquêtes publiés, cités sous chaque carte. La distribution des kilométrages est simulée. Aucune donnée interne d'Enedis.",
       sources: [
         { label: 'Ministère de la Transition écologique, verdissement du parc', url: 'https://www.ecologie.gouv.fr/politiques-publiques/verdissement-du-parc-automobile' },
         { label: 'CMS, loi de finances 2026 et flottes', url: 'https://cms.law/fr/fra/publication/verdissement-des-flottes-de-vehicules-legers-ce-que-prevoit-la-loi-de-finances-pour-2026' },
+        { label: 'Enedis, enquête sur les flottes pionnières (Ayvens)', url: 'https://www.ayvens.com/fr-fr/nous-decouvrir/blog/transition-energetique/flotte-vehicule-electrique-ce-qu-en-pensent-les-entreprises-pionnieres/' },
+        { label: 'Avere-France et Mobileo, enquête 2025', url: 'https://www.avere-france.org/wp-content/uploads/2025/06/Enquete-electrification-des-flottes-Mobileo-Avere-France.pdf' },
         { label: 'Programme Advenir (aides à la recharge)', url: 'https://advenir.mobi' },
         { label: 'data.gouv.fr, bornes de recharge (IRVE)', url: 'https://www.data.gouv.fr/fr/datasets/fichier-consolide-des-bornes-de-recharge-pour-vehicules-electriques/' },
-      ],
-    },
-    viz: {
-      title: 'Avancement de l’électrification, par territoire',
-      before: 'Un camembert par région : des camemberts côte à côte, impossibles à comparer, sans repère de l’objectif.',
-      after: 'Une barre par territoire, triée, avec la cible de l’année en trait et l’écart en couleur. On voit qui est en avance, qui décroche, et de combien.',
-      steps: [
-        "L'œil compare mal des angles, très bien des longueurs : on remplace les camemberts par des barres.",
-        'Une seule échelle commune à tous les territoires.',
-        'La cible de l’année est tracée : la question devient « suis-je au-dessus ? ».',
-        'Les territoires en retard passent en rouge, le reste en vert : l’attention va à l’action.',
       ],
     },
     featured: true,
@@ -180,24 +168,15 @@ export const projects: Project[] = [
     ],
     tools: ['python', 'pandas', 'sklearn', 'sql', 'excel'],
     demo: 'matching',
-    demoNote: "Choisissez une pièce de l'inventaire : suivez la normalisation, la détection des acronymes, puis le score critère par critère. Bougez le seuil pour voir les cas basculer.",
+    demoNote: "Choisissez une photo prise sur le terrain. La démo lit la plaque, cherche l'objet dans un référentiel en ligne, le rapproche des immobilisations SAP critère par critère, puis propose où commander la pièce de remplacement.",
     data: {
       nature: 'fictives',
-      note: "Les actifs, libellés et montants sont inventés pour reproduire la forme du problème. Aucune donnée de l'ONEE n'est publiée.",
+      note: "Les actifs, libellés, lieux et montants sont inventés pour reproduire la forme du problème. Les photos sont des images libres de Wikimedia Commons, sans lien avec l'ONEE. La fiche de référence est lue en direct sur Wikidata. Aucune donnée de l'ONEE n'est publiée.",
       sources: [
+        { label: 'Wikidata, base de connaissances ouverte', url: 'https://www.wikidata.org' },
+        { label: 'Wikimedia Commons, photos libres', url: 'https://commons.wikimedia.org' },
         { label: 'ONEE, présentation de l’office', url: 'https://www.one.org.ma' },
         { label: 'RapidFuzz, bibliothèque de rapprochement flou', url: 'https://github.com/rapidfuzz/RapidFuzz' },
-      ],
-    },
-    viz: {
-      title: 'Où en est l’assainissement des encours ?',
-      before: 'Un tableau Excel de 40 000 lignes d’écarts, trié par numéro d’immobilisation. Personne ne sait ce qui reste à faire.',
-      after: 'Une cascade : encours de départ, puis ce qui a été rapproché automatiquement, validé à la main, sorti du bilan, et ce qui reste. Le chemin parcouru et le reste à faire en une image.',
-      steps: [
-        "Question de la direction financière : « combien reste-t-il, et d'où vient le progrès ? »",
-        'Une cascade montre une décomposition additive : exactement le besoin.',
-        'Les étapes suivent le processus réel, de gauche à droite.',
-        'Le reste à traiter est la seule barre en couleur vive.',
       ],
     },
     featured: true,
@@ -252,7 +231,7 @@ export const projects: Project[] = [
     org: 'cre',
     title: 'Chiffrer une borne de recharge avant de creuser',
     short: 'Coût des bornes par Monte Carlo',
-    tagline: "Combien coûte vraiment l'équipement d'un parking ? Une maquette, des lois calibrées sur 3 000 affaires réelles, et des milliers de simulations.",
+    tagline: "Combien coûte l'équipement d'un parking en bornes ? Chaque poste du chantier a sa loi de probabilité, et des milliers de chantiers simulés donnent la fourchette.",
     year: '2022 · 2023',
     role: 'Analyste, domaine opérations',
     sector: 'Régulation, infrastructures de recharge',
@@ -260,7 +239,7 @@ export const projects: Project[] = [
     skill: 'Simulation et quantification de l’incertitude',
     jobs: 'Gestionnaires de réseau, bailleurs, gestionnaires de parkings, collectivités',
     context:
-      "Le coût d'une infrastructure de recharge dépend de mille détails : nombre de places, distance au tableau électrique, longueur de câble, parking intérieur ou extérieur, puissance appelée, besoin de renforcer le raccordement. Un chiffrage unique « au doigt mouillé » est presque toujours faux. La régulation avait besoin d'une fourchette crédible, pas d'un chiffre rond.",
+      "Le coût d'une infrastructure de recharge dépend de mille détails : nombre de places, distance au tableau électrique, longueur de câble, parking intérieur ou extérieur, puissance appelée, besoin de renforcer le raccordement. Un chiffrage unique « au doigt mouillé » est presque toujours faux. La régulation avait besoin d'une fourchette crédible, avec ses bornes basse et haute.",
     approach: [
       "Échanges avec les équipes métier, maquettes de parkings à l'appui : comment se construit vraiment une affaire, poste par poste",
       'Calibration d’une loi de probabilité par poste de coût (borne, génie civil, câble, tableau, raccordement, études) sur un historique d’environ 3 000 affaires réelles',
@@ -269,15 +248,15 @@ export const projects: Project[] = [
       'En parallèle : prévision de consommation à 2030 par machine learning et économétrie des activités régionales (200\u00a0M€, 800 agents)',
     ],
     result:
-      "Une méthode de chiffrage qui donne une fourchette défendable plutôt qu'un chiffre unique, et qui montre où se loge l'incertitude. Les décideurs savent ce qui coûte cher, et ce qui coûte imprévisible.",
+      "Une méthode de chiffrage qui donne une fourchette défendable et montre où se loge l'incertitude. Les décideurs voient quels postes coûtent cher et lesquels sont imprévisibles.",
     metrics: [
       { value: '3 000', label: 'affaires réelles pour calibrer les lois' },
       { value: '4 000', label: 'simulations par chiffrage' },
-      { value: 'P10 · P90', label: 'une fourchette, pas un chiffre' },
+      { value: 'P10 · P90', label: 'bornes basse et haute de chaque chiffrage' },
     ],
     tools: ['python', 'numpy', 'scipy', 'sklearn', 'excel'],
     demo: 'parking',
-    demoNote: 'Dessinez votre parking : cliquez sur les places à équiper, déplacez le tableau électrique, choisissez intérieur ou extérieur. La fourchette de coût se recalcule en direct.',
+    demoNote: "Cliquez un élément du plan (borne, câble, tranchée, massif béton, tableau…) pour voir la loi de probabilité qui le décrit et pourquoi elle a été choisie. Changez la loi ou ses paramètres, puis lancez la simulation : la distribution du coût total se construit tirage après tirage.",
     data: {
       nature: 'fictives',
       note: "Les fourchettes de prix sont des ordres de grandeur publics du marché français, pas les lois calibrées sur l'historique réel (confidentiel).",
@@ -285,54 +264,53 @@ export const projects: Project[] = [
         { label: 'Programme Advenir, barèmes d’aide', url: 'https://advenir.mobi' },
         { label: 'Enedis, recharge en immeuble collectif', url: 'https://www.enedis.fr' },
         { label: 'Avere-France, baromètre de la recharge', url: 'https://www.avere-france.org' },
-      ],
-    },
-    viz: {
-      title: 'Coût estimé d’un projet',
-      before: 'Un seul chiffre en gros dans une case : « 48 000 € ». Aucune idée de la confiance qu’on peut lui accorder.',
-      after: "L'histogramme des simulations, la médiane, la fourchette P10 à P90 surlignée, et une tornade des postes qui font varier le total.",
-      steps: [
-        'Un chiffre unique laisse croire à une certitude qui n’existe pas.',
-        'On montre la distribution : sa forme dit si le risque est symétrique ou s’il y a une longue queue de surcoûts.',
-        'P10, P50 et P90 sont nommés en langage clair : optimiste, probable, prudent.',
-        'La tornade répond à « que dois-je préciser en premier ? ».',
+        { label: 'Consuel, attestation de conformité IRVE', url: 'https://www.consuel.com' },
       ],
     },
     featured: true,
   },
   {
     slug: 'trajectoire-carbone',
-    client: 'Projet personnel',
-    title: 'Construire une trajectoire bas-carbone',
-    short: 'Trajectoire bas-carbone',
-    tagline: 'Du bilan aux leviers, classés par coût de la tonne évitée.',
-    year: '2025',
-    role: 'Conception et développement',
-    sector: 'Outil personnel',
+    client: 'France Travail',
+    org: 'francetravail',
+    title: 'Mesurer, puis réduire son empreinte carbone',
+    short: 'Bilan carbone et trajectoire',
+    tagline: 'Bilan carbone, analyse de cycle de vie et trajectoire de réduction, réunis dans un outil de pilotage qui tourne sans serveur.',
+    year: '2026',
+    role: 'Conception de l’outil et spécification technique',
+    sector: 'Service public de l’emploi',
     kind: 'Produit',
     skill: 'Synthèse stratégique',
-    jobs: 'Directions RSE, consultants climat',
+    jobs: 'Directions RSE, achats, immobilier, services généraux',
     context:
-      "Les bilans carbone s'arrêtent souvent au constat. Je voulais un outil qui passe du « combien » au « quoi faire », en classant les leviers par coût de la tonne évitée.",
+      "Un bilan carbone dit combien une organisation émet. Il ne dit pas quoi faire ensuite, ni à quel rythme. France Travail voulait un outil pour piloter sa trajectoire bas carbone, avec une contrainte forte : un déploiement statique, sans serveur ni hébergement de données.",
     approach: [
-      'Bilan GES sur les scopes 1, 2 et 3',
-      "Facteurs d'émission de la Base Empreinte de l'ADEME",
-      'Courbe de coût d’abattement : leviers triés du plus rentable au plus cher',
-      'Fonctionne entièrement en local : aucune donnée ne quitte le navigateur',
+      'Bilan des émissions sur les scopes 1, 2 et 3 à partir des facteurs de la Base Empreinte de l’ADEME',
+      'Analyse de cycle de vie des équipements, en commençant par le numérique où la fabrication domine',
+      'Leviers de réduction tirés des pratiques observées en notant la démarche RSE de plus de 100 entreprises',
+      'Trajectoire comparée au rythme de réduction compatible 1,5 °C de la SBTi',
+      'Spécification technique complète pour un déploiement statique : aucune donnée ne quitte le poste',
     ],
-    result: "Un outil de travail qui sert de support d'atelier : on active des leviers et on voit en direct si la cible est atteinte, et à quel prix.",
+    result:
+      "Un outil de pilotage qui relie le bilan aux actions : chaque levier affiche les tonnes évitées et la trajectoire se recalcule. La démo reprend la méthode sur une entreprise que vous décrivez vous-même.",
     metrics: [
       { value: '3', label: 'scopes couverts' },
-      { value: '−45\u00a0%', label: 'de cible à 2030' },
-      { value: '0', label: 'donnée envoyée' },
+      { value: '100+', label: 'entreprises dont les pratiques ont été comparées' },
+      { value: '0', label: 'serveur ni donnée hébergée' },
     ],
-    tools: ['react', 'typescript', 'd3', 'vite'],
+    tools: ['react', 'typescript', 'vite', 'excel'],
     demo: 'trajectory',
-    demoNote: "Activez des leviers : la trajectoire se rapproche de la cible et le coût net s'additionne.",
+    demoNote: "Décrivez votre entreprise : le bilan se calcule par poste et par scope. Regardez l'ACV d'un ordinateur portable, puis activez des leviers pour voir si la trajectoire tient le rythme 1,5 °C.",
     data: {
       nature: 'fictives',
-      note: "Entreprise fictive. Les ordres de grandeur des facteurs d'émission suivent la Base Empreinte.",
-      sources: [{ label: 'ADEME, Base Empreinte', url: 'https://base-empreinte.ademe.fr' }],
+      note: "Aucune donnée de France Travail. Les facteurs d'émission sont des ordres de grandeur de l'ADEME. Les hypothèses simplificatrices (surfaces, kilométrages, ratio monétaire des achats) sont affichées sous chaque calcul.",
+      sources: [
+        { label: 'ADEME, Base Empreinte', url: 'https://base-empreinte.ademe.fr' },
+        { label: 'ADEME, Impact CO2', url: 'https://impactco2.fr' },
+        { label: 'ADEME, La face cachée du numérique', url: 'https://librairie.ademe.fr' },
+        { label: 'Science Based Targets initiative', url: 'https://sciencebasedtargets.org' },
+        { label: 'Décret tertiaire et plateforme OPERAT', url: 'https://operat.ademe.fr' },
+      ],
     },
   },
   {

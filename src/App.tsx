@@ -19,7 +19,7 @@ import Work from './pages/Work'
 import ProjectDetail from './pages/ProjectDetail'
 import Recruiters from './pages/Recruiters'
 import Services from './pages/Services'
-import Resources from './pages/Resources'
+import Resources, { RESOURCE_LIST, ResourceDetail } from './pages/Resources'
 import Articles, { ArticleDetail } from './pages/Articles'
 import About from './pages/About'
 import Contact from './pages/Contact'
@@ -36,6 +36,7 @@ const LABELS: Record<string, string> = {
 function labelFor(pathname: string) {
   const [, a = '', b] = pathname.split('/')
   if (a === 'projets' && b) return getProject(b)?.short ?? 'Projet'
+  if (a === 'ressources' && b) return RESOURCE_LIST.find((x) => x.id === b)?.title ?? 'Ressource'
   if (a === 'articles' && b) return articles.find((x) => x.slug === b)?.title ?? 'Article'
   return LABELS[a] ?? '404'
 }
@@ -70,6 +71,7 @@ export default function App() {
             <Route path="/recruteurs" element={<Recruiters />} />
             <Route path="/missions" element={<Services />} />
             <Route path="/ressources" element={<Resources />} />
+            <Route path="/ressources/:id" element={<ResourceDetail />} />
             <Route path="/articles" element={<Articles />} />
             <Route path="/articles/:slug" element={<ArticleDetail />} />
             <Route path="/a-propos" element={<About />} />

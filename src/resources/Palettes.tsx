@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { fmt, rng } from '../lib/util'
+import { PixelIcon } from '../components/PixelIcon'
+import { scrollToEl } from '../lib/motion'
 import { LIBRARY, VISIONS, colorName, contrast, deltaE, fakeAI, hex2oklch, inkOn, oklch, simulate, type Palette, type Vision } from './color'
 
 const SEED0 = Date.now() // une graine différente à chaque chargement de page
@@ -34,12 +36,49 @@ function system(primary: string, accent: string, safe: boolean) {
   }
 }
 
+
+/** Titre façon Coolors : chaque lettre survolée prend une couleur de la palette, puis revient. */
+function Hero({ cols, onStart }: { cols: string[]; onStart: () => void }) {
+  const text = 'Le générateur de palettes ultra-rapide !'
+  const paint = (e: React.MouseEvent<HTMLSpanElement>) => {
+    const el = e.currentTarget
+    el.style.transition = 'color 0s'
+    el.style.color = cols[Math.floor(Math.random() * cols.length)]
+    window.clearTimeout(Number(el.dataset.t))
+    el.dataset.t = String(window.setTimeout(() => { el.style.transition = 'color 1.2s ease'; el.style.color = '' }, 700))
+  }
+  return (
+    <div className="cl-hero">
+      <h3 className="cl-hero__t" aria-label={text}>
+        {text.split(' ').map((w, i) => (
+          <span key={i} className="cl-hero__w" aria-hidden="true">
+            {[...w].map((ch, j) => <span key={j} className="cl-hero__l" onMouseEnter={paint}>{ch}</span>)}
+          </span>
+        ))}
+      </h3>
+      <p className="cl-hero__s">Créez une palette en un clin d’œil, vérifiez qu’elle reste lisible pour tous, puis déclinez-la en design system pour vos tableaux de bord.</p>
+      <div className="cl-hero__cta">
+        <button type="button" className="btn btn--ink" onClick={onStart}>Lancer le générateur</button>
+        <button type="button" className="btn btn--line" onClick={() => scrollToEl('#pal-refs')}>Explorer les références</button>
+      </div>
+      <div className="cl-hero__mini" aria-hidden="true">{cols.map((c, i) => <i key={i} style={{ background: c }} />)}</div>
+    </div>
+  )
+}
+
+/** Teintes d'une couleur, du plus clair au plus foncé (OKLCH). */
+const shadesOf = (h: string) => { const [, C, H] = hex2oklch(h); return Array.from({ length: 13 }, (_, i) => oklch(0.97 - i * 0.068, Math.min(C, 0.03 + Math.sin(((i + 1) / 14) * Math.PI) * C * 1.1), H)) }
+const mid = (a: string, b: string) => { const [l1, c1, h1] = hex2oklch(a), [l2, c2, h2] = hex2oklch(b); let dh = h2 - h1; if (dh > 180) dh -= 360; if (dh < -180) dh += 360; return oklch((l1 + l2) / 2, (c1 + c2) / 2, h1 + dh / 2) }
+type Snap = { cols: string[]; locks: boolean[] }
+
 export default function Palettes() {
   const lib = LIBRARY
   const [seed, setSeed] = useState(SEED0)
   const start = useMemo(() => lib[Math.floor(rng(SEED0)() * lib.length)], [lib])
-  const [cols, setCols] = useState<string[]>(start.colors.slice(0, 5))
-  const [locks, setLocks] = useState<boolean[]>([false, false, false, false, false])
+  // Une palette partagée par lien (#hex-hex-…) est rechargée telle quelle.
+  const shared = typeof location !== 'undefined' && /^#([0-9a-f]{6}-){1,9}[0-9a-f]{6}$/i.test(location.hash) ? location.hash.slice(1).split('-').map((h) => `#${h.toLowerCase()}`) : null
+  const [cols, setCols] = useState<string[]>(shared ?? start.colors.slice(0, 5))
+  const [locks, setLocks] = useState<boolean[]>(() => (shared ?? start.colors.slice(0, 5)).map(() => false))
   const [title, setTitle] = useState(start.name)
   const [vision, setVision] = useState<Vision>('normal')
   const [prompt, setPrompt] = useState('')
@@ -48,13 +87,46 @@ export default function Palettes() {
   const { copied, copy } = useCopy()
   const box = useRef<HTMLDivElement>(null)
   const S = (h: string) => simulate(h, vision)
+  const [past, setPast] = useState<Snap[]>([])
+  const [future, setFuture] = useState<Snap[]>([])
+  const [shades, setShades] = useState(-1)
+  const [panel, setPanel] = useState<'' | 'adjust' | 'export' | 'vision'>('')
+  const [adj, setAdj] = useState({ h: 0, c: 1, l: 0 })
+  const [adjBase, setAdjBase] = useState<string[] | null>(null)
+  const [dragI, setDragI] = useState(-1)
+
+  /** Toute modification passe par commit : elle alimente l'historique (annuler, rétablir). */
+  const commit = (nc: string[], nl: boolean[] = locks) => {
+    setPast((p) => [...p.slice(-40), { cols, locks }]); setFuture([])
+    setCols(nc); setLocks(nl); setShades(-1)
+  }
+  const undo = () => { const last = past[past.length - 1]; if (!last) return; setFuture((f) => [{ cols, locks }, ...f]); setPast((p) => p.slice(0, -1)); setCols(last.cols); setLocks(last.locks) }
+  const redo = () => { const nx = future[0]; if (!nx) return; setPast((p) => [...p, { cols, locks }]); setFuture((f) => f.slice(1)); setCols(nx.cols); setLocks(nx.locks) }
 
   const apply = (p: Palette) => {
-    const c = p.colors.slice(0, 5)
-    while (c.length < 5) c.push(p.colors[c.length % p.colors.length])
-    setCols((old) => old.map((o, i) => (locks[i] ? o : c[i])))
+    const c = p.colors.slice()
+    const r = rng(seed + 3)
+    while (c.length < cols.length) { const [L, C, H] = hex2oklch(c[c.length % p.colors.length]); c.push(oklch(Math.min(0.95, Math.max(0.25, L + (r() - 0.5) * 0.35)), C, H + (r() - 0.5) * 30)) }
+    commit(cols.map((o, i) => (locks[i] ? o : c[i])))
     setTitle(p.name)
   }
+  const setAt = (i: number, c: string) => commit(cols.map((x, j) => (j === i ? c : x)))
+  const remove = (i: number) => cols.length > 2 && commit(cols.filter((_, j) => j !== i), locks.filter((_, j) => j !== i))
+  const addAt = (i: number) => cols.length < 10 && commit([...cols.slice(0, i), mid(cols[i - 1], cols[i]), ...cols.slice(i)], [...locks.slice(0, i), false, ...locks.slice(i)])
+  const move = (from: number, to: number) => {
+    if (from === to || from < 0) return
+    const c = cols.slice(), l = locks.slice()
+    const [x] = c.splice(from, 1), [y] = l.splice(from, 1)
+    c.splice(to, 0, x); l.splice(to, 0, y); commit(c, l)
+  }
+  const adjust = (k: 'h' | 'c' | 'l', v: number) => {
+    const base = adjBase ?? cols
+    if (!adjBase) { setAdjBase(cols); setPast((p) => [...p.slice(-40), { cols, locks }]); setFuture([]) }
+    const a = { ...adj, [k]: v }; setAdj(a)
+    setCols(base.map((c, i) => { if (locks[i]) return c; const [L, C, H] = hex2oklch(c); return oklch(Math.min(0.98, Math.max(0.05, L + a.l)), C * a.c, H + a.h) }))
+  }
+  const closeAdjust = () => { setAdjBase(null); setAdj({ h: 0, c: 1, l: 0 }); setPanel('') }
+  const url = `${location.origin}${location.pathname}#${cols.map((c) => c.slice(1)).join('-')}`
   const shuffle = () => {
     const ns = seed + 1; setSeed(ns)
     apply(lib[Math.floor(rng(ns)() * lib.length)])
@@ -78,7 +150,7 @@ export default function Palettes() {
   // Barre d'espace : nouvelle palette (comme Coolors), sauf dans un champ de saisie
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
-      if (e.code !== 'Space' || (e.target as HTMLElement).closest('input, textarea, button, select')) return
+      if (e.code !== 'Space' || (e.target as HTMLElement).closest?.('input, textarea, button, select')) return
       const r = box.current?.getBoundingClientRect()
       if (!r || r.bottom < 0 || r.top > window.innerHeight) return
       e.preventDefault(); shuffle()
@@ -94,40 +166,99 @@ export default function Palettes() {
 
   return (
     <div className="pals" ref={box}>
-      <div className="pals__bar">
-        <div className="seg" role="group" aria-label="Simulation de la vision">
-          {VISIONS.map((v) => <button key={v.id} type="button" className="seg__btn" aria-pressed={vision === v.id} onClick={() => setVision(v.id)} title={v.note}>{v.label}</button>)}
-        </div>
-        <button type="button" className="btn btn--line btn--sm" onClick={shuffle}>Nouvelle palette <kbd>espace</kbd></button>
-      </div>
+      <Hero cols={cols} onStart={() => scrollToEl('#pal-gen')} />
 
-      <div className="gen" role="group" aria-label={`Palette : ${title}`}>
-        {cols.map((c, i) => {
-          const v = S(c)
-          return (
-            <div key={i} className="gen__col" style={{ background: v, color: inkOn(v) }}>
-              <button type="button" className="gen__hex mono" onClick={() => copy(c)} data-cursor="Copier">{copied === c ? 'Copié' : c.toUpperCase().slice(1)}</button>
-              <span className="gen__name">{colorName(c)}</span>
-              <div className="gen__tools">
-                <button type="button" aria-pressed={locks[i]} onClick={() => setLocks((l) => l.map((x, j) => (j === i ? !x : x)))} aria-label={locks[i] ? 'Déverrouiller' : 'Verrouiller'}>{locks[i] ? '🔒' : '🔓'}</button>
-                <input type="color" value={c} onChange={(e) => setCols((cs) => cs.map((x, j) => (j === i ? e.target.value : x)))} aria-label="Ajuster la couleur" />
-              </div>
+      <div className="cl" id="pal-gen">
+        <div className="cl-bar">
+          <p className="cl-bar__hint mono">Appuyez sur <kbd>espace</kbd> pour générer une palette</p>
+          <div className="cl-bar__tools">
+            <button type="button" className="cl-ib pxi-host" onClick={undo} disabled={!past.length} title="Annuler"><PixelIcon name="undo" size={18} /></button>
+            <button type="button" className="cl-ib pxi-host" onClick={redo} disabled={!future.length} title="Rétablir"><PixelIcon name="redo" size={18} /></button>
+            <span className="cl-bar__sep" />
+            <button type="button" className="cl-ib pxi-host" aria-pressed={panel === 'vision'} onClick={() => setPanel(panel === 'vision' ? '' : 'vision')} title="Daltonisme"><PixelIcon name="eye" size={18} /></button>
+            <button type="button" className="cl-ib pxi-host" aria-pressed={panel === 'adjust'} onClick={() => (panel === 'adjust' ? closeAdjust() : setPanel('adjust'))} title="Ajuster la palette"><PixelIcon name="layers" size={18} /></button>
+            <span className="cl-bar__sep" />
+            <button type="button" className="cl-tb pxi-host" aria-pressed={panel === 'export'} onClick={() => setPanel(panel === 'export' ? '' : 'export')}><PixelIcon name="share" size={16} /> Exporter</button>
+            <button type="button" className="cl-tb cl-tb--go pxi-host" onClick={shuffle}><PixelIcon name="spark" size={16} /> Générer</button>
+          </div>
+        </div>
+        {panel === 'vision' && (
+          <div className="cl-panel">
+            <p className="mono">Simuler la vision</p>
+            <div className="seg" role="group" aria-label="Simulation de la vision">
+              {VISIONS.map((v) => <button key={v.id} type="button" className="seg__btn" aria-pressed={vision === v.id} onClick={() => setVision(v.id)} title={v.note}>{v.label}</button>)}
             </div>
-          )
-        })}
+          </div>
+        )}
+        {panel === 'adjust' && (
+          <div className="cl-panel cl-panel--adj">
+            <label className="ctl"><span className="ctl__row"><span>Teinte</span><output className="ctl__val">{adj.h > 0 ? '+' : ''}{adj.h}°</output></span><input type="range" min={-180} max={180} value={adj.h} onChange={(e) => adjust('h', +e.target.value)} /></label>
+            <label className="ctl"><span className="ctl__row"><span>Saturation</span><output className="ctl__val">×{fmt(adj.c, 2)}</output></span><input type="range" min={0} max={2} step={0.05} value={adj.c} onChange={(e) => adjust('c', +e.target.value)} /></label>
+            <label className="ctl"><span className="ctl__row"><span>Luminosité</span><output className="ctl__val">{adj.l > 0 ? '+' : ''}{fmt(adj.l * 100)}</output></span><input type="range" min={-0.3} max={0.3} step={0.01} value={adj.l} onChange={(e) => adjust('l', +e.target.value)} /></label>
+            <button type="button" className="btn btn--ink btn--sm" onClick={closeAdjust}>Appliquer</button>
+          </div>
+        )}
+        {panel === 'export' && (
+          <div className="cl-panel cl-panel--exp">
+            <button type="button" className="cl-tb pxi-host" onClick={() => copy(url)}><PixelIcon name="link" size={16} /> {copied === url ? 'Lien copié' : 'Copier le lien'}</button>
+            <button type="button" className="cl-tb pxi-host" onClick={() => copy(css)}><PixelIcon name="copy" size={16} /> {copied === css ? 'CSS copié' : 'Variables CSS'}</button>
+            <button type="button" className="cl-tb pxi-host" onClick={() => { const j = JSON.stringify(cols); copy(j) }}><PixelIcon name="db" size={16} /> JSON</button>
+            <button type="button" className="cl-tb pxi-host" onClick={() => { const t = cols.map((c) => c.slice(1).toUpperCase()).join(', '); copy(t) }}><PixelIcon name="doc" size={16} /> Liste hexa</button>
+          </div>
+        )}
+
+        <div className="cl-gen" role="group" aria-label={`Palette : ${title}`}>
+          {cols.map((c, i) => {
+            const v = S(c), ink = inkOn(v)
+            return (
+              <div key={i} className={`cl-col${dragI === i ? ' is-drag' : ''}${shades === i ? ' is-shades' : ''}`} style={{ background: v, color: ink } as CSSProperties}
+                onDragOver={(e) => { e.preventDefault() }} onDrop={() => { move(dragI, i); setDragI(-1) }}>
+                {i > 0 && cols.length < 10 && <button type="button" className="cl-add" onClick={() => addAt(i)} title="Ajouter une couleur ici"><PixelIcon name="plus" size={14} /></button>}
+                {shades === i ? (
+                  <div className="cl-shades">
+                    {shadesOf(c).map((sh) => (
+                      <button key={sh} type="button" style={{ background: S(sh), color: inkOn(S(sh)) }} onClick={() => setAt(i, sh)} className={sh === c ? 'is-cur' : ''}>
+                        <span className="mono">{sh.slice(1).toUpperCase()}</span>
+                      </button>
+                    ))}
+                    <button type="button" className="cl-shades__x mono" onClick={() => setShades(-1)}>Fermer</button>
+                  </div>
+                ) : (
+                  <>
+                    <div className="cl-tools">
+                      {cols.length > 2 && <button type="button" className="pxi-host" onClick={() => remove(i)} title="Retirer"><PixelIcon name="close" size={18} /></button>}
+                      <button type="button" className="pxi-host" onClick={() => setShades(i)} title="Voir les teintes"><PixelIcon name="shades" size={18} /></button>
+                      <span className="pxi-host cl-drag" draggable onDragStart={() => setDragI(i)} onDragEnd={() => setDragI(-1)} title="Glisser pour déplacer"><PixelIcon name="drag" size={18} /></span>
+                      <button type="button" className="pxi-host" onClick={() => copy(c.toUpperCase())} title="Copier le code"><PixelIcon name={copied === c.toUpperCase() ? 'check' : 'copy'} size={18} /></button>
+                      <span className="pxi-host cl-info" title={`Contraste : ${fmt(contrast(c, '#ffffff'), 1)} sur blanc, ${fmt(contrast(c, '#111111'), 1)} sur noir`}><PixelIcon name="info" size={18} /></span>
+                      <button type="button" className={`pxi-host${locks[i] ? ' is-on' : ''}`} aria-pressed={locks[i]} onClick={() => setLocks((l) => l.map((x, j) => (j === i ? !x : x)))} title={locks[i] ? 'Déverrouiller' : 'Verrouiller'}>
+                        <PixelIcon name={locks[i] ? 'lock' : 'unlock'} size={18} />
+                      </button>
+                    </div>
+                    <label className="cl-hex" title="Modifier la couleur">
+                      <span>{c.toUpperCase().slice(1)}</span>
+                      <input type="color" value={c} onChange={(e) => setAt(i, e.target.value)} aria-label="Modifier la couleur" />
+                    </label>
+                    <span className="cl-name">{colorName(c)}</span>
+                  </>
+                )}
+              </div>
+            )
+          })}
+        </div>
+        <p className="pals__meta mono">
+          <span>{title} · {cols.length} couleurs</span>
+          <span>{minPair < 8 ? `Attention : deux couleurs se confondent (écart ${fmt(minPair, 0)})` : `Couleurs bien distinctes (écart min. ${fmt(minPair, 0)})`}</span>
+          <span>Survolez une colonne pour ses outils, glissez la poignée pour réordonner.</span>
+        </p>
       </div>
-      <p className="pals__meta mono">
-        <span>{title}</span>
-        <span>{minPair < 8 ? `⚠ deux couleurs se confondent (écart ${fmt(minPair, 0)})` : `✓ couleurs bien distinctes (écart min. ${fmt(minPair, 0)})`}</span>
-        <button type="button" className="link-arrow" onClick={() => copy(css)}>{copied === css ? 'Variables copiées' : 'Copier en variables CSS'}</button>
-      </p>
 
       <div className="ai-box">
         <label className="ai-box__in">
           <span className="mono">Générateur · décrivez une ambiance</span>
           <input value={prompt} onChange={(e) => setPrompt(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && ask()} placeholder="ex. : énergie élégante, mer calme, tableau de bord accessible…" />
         </label>
-        <button type="button" className="btn btn--ink" onClick={ask}>Générer ✦</button>
+        <button type="button" className="btn btn--ink pxi-host" onClick={ask}><PixelIcon name="spark" size={16} /> Générer</button>
         {thinking.length > 0 && <ol className="ai-box__log mono">{thinking.map((t, i) => <li key={i}>{t}</li>)}</ol>}
         <p className="ai-box__note">Pas de vraie IA ici : un tirage, différent à chaque visite, parmi {fmt(lib.length)} palettes réfléchies (harmonies OKLCH et références nommées).</p>
       </div>
@@ -182,7 +313,7 @@ export default function Palettes() {
         </ul>
       </div>
 
-      <h4 className="pals__h">Références nommées</h4>
+      <h4 className="pals__h" id="pal-refs">Références nommées</h4>
       <div className="refs">
         {NAMED.map((p) => (
           <button key={p.name} type="button" className="ref" onClick={() => apply(p)} data-cursor="Charger">

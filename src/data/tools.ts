@@ -37,6 +37,7 @@ export const tools: Record<ToolKey, Tool> = {
 export type OrgKey =
   | 'edf' | 'enedis' | 'cre' | 'onee' | 'bearingpoint' | 'edfps' | 'centralesupelec' | 'escp' | 'sciencespo'
   | 'sncf' | 'aeroport' | 'idfm'
+  | 'francetravail' | 'mines' | 'stanford' | 'polytechnique' | 'princeton' | 'sorbonne' | 'microsoft' | 'python'
 
 export type Org = { name: string; logo?: string; h?: number; url: string }
 
@@ -53,7 +54,16 @@ export const orgs: Record<OrgKey, Org> = {
   sncf: { name: 'SNCF Réseau', logo: 'logos/sncf-reseau.svg', h: 1.1, url: 'https://www.sncf-reseau.com' },
   aeroport: { name: 'Aéroport de La Réunion Roland Garros', logo: 'logos/aeroport-reunion.svg', h: 1.3, url: 'https://www.reunion.aeroport.fr' },
   idfm: { name: 'Île-de-France Mobilités', logo: 'logos/idfm.png', h: 1.1, url: 'https://www.iledefrance-mobilites.fr' },
+  // Logos servis par Wikimedia (domaine public ou fichiers de Wikipédia), pas redistribués ici.
+  francetravail: { name: 'France Travail', logo: 'https://upload.wikimedia.org/wikipedia/fr/8/8d/France-travail-2023.svg', h: 1.2, url: 'https://www.francetravail.fr' },
+  mines: { name: 'Mines Paris - PSL', logo: 'https://upload.wikimedia.org/wikipedia/commons/c/c7/Logo_Mines_Paris_-_PSL.png', h: 1.1, url: 'https://www.minesparis.psl.eu' },
+  stanford: { name: 'Stanford University', logo: 'https://upload.wikimedia.org/wikipedia/commons/b/b5/Seal_of_Leland_Stanford_Junior_University.svg', h: 1.4, url: 'https://www.stanford.edu' },
+  polytechnique: { name: 'École polytechnique', logo: 'https://upload.wikimedia.org/wikipedia/fr/2/2a/Polytechnique_logo_2013.svg', h: 1.5, url: 'https://www.polytechnique.edu' },
+  princeton: { name: 'Princeton University', logo: 'https://upload.wikimedia.org/wikipedia/commons/d/d0/Princeton_seal.svg', h: 1.4, url: 'https://www.princeton.edu' },
+  sorbonne: { name: 'Sorbonne Université', logo: 'https://upload.wikimedia.org/wikipedia/commons/0/0e/Logo_of_Sorbonne_University.svg', h: 1.1, url: 'https://www.sorbonne-universite.fr' },
+  microsoft: { name: 'Microsoft', logo: 'https://upload.wikimedia.org/wikipedia/commons/9/96/Microsoft_logo_%282012%29.svg', h: 0.8, url: 'https://learn.microsoft.com' },
+  python: { name: 'Python Software Foundation', logo: 'https://upload.wikimedia.org/wikipedia/commons/c/c3/Python-logo-notext.svg', h: 1.3, url: 'https://www.python.org' },
 }
 
 /** Chemin public, compatible avec la base de déploiement (/Portfolio/ sur GitHub Pages). */
-export const pub = (p: string) => `${import.meta.env.BASE_URL}${p}`
+export const pub = (p: string) => (/^https?:/.test(p) ? p : `${import.meta.env.BASE_URL}${p}`)

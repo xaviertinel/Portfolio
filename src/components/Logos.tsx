@@ -1,15 +1,25 @@
+import { Link } from 'react-router-dom'
 import { orgs, pub, tools, type OrgKey, type ToolKey } from '../data/tools'
+import { projects } from '../data/projects'
+
+/** Projet mené avec cette organisation, s'il y en a un sur le site. */
+export const projectOf = (id: OrgKey) => projects.find((p) => p.org === id)
 
 /**
  * Logo d'organisation, en niveaux de gris par défaut, en couleur au survol.
- * Cliquable vers le site officiel, sauf quand il est déjà dans un lien (link={false}).
+ * Cliquable : vers le projet mené avec elle quand il existe, sinon vers son site.
+ * `target="site"` force le site officiel ; `link={false}` quand il est déjà dans un lien.
  */
-export function OrgLogo({ id, className = '', size = 28, link = true }: { id: OrgKey; className?: string; size?: number; link?: boolean }) {
+export function OrgLogo({ id, className = '', size = 28, link = true, target = 'project' }: { id: OrgKey; className?: string; size?: number; link?: boolean; target?: 'project' | 'site' }) {
   const o = orgs[id]
   const img = o.logo
     ? <img className={`org-logo ${className}`} src={pub(o.logo)} alt={o.name} loading="lazy" decoding="async" style={{ height: size * (o.h ?? 1) }} />
     : <span className={`org-logo org-logo--txt ${className}`} style={{ fontSize: size * 0.55 }}>{o.name}</span>
   if (!link) return img
+  const p = target === 'project' ? projectOf(id) : undefined
+  if (p) {
+    return <Link className="org-link" to={`/projets/${p.slug}`} data-cursor="Projet →" title={`Le projet mené avec ${o.name} : ${p.short}`}>{img}</Link>
+  }
   return (
     <a className="org-link" href={o.url} target="_blank" rel="noreferrer" data-cursor="Site ↗" title={`${o.name} (site officiel)`}>
       {img}

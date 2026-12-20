@@ -7,7 +7,7 @@ import { H, M, Plot, Range, Seg, Tile, W, ticks } from './ui'
 //  Taxe annuelle incitative (TAI) : barème officiel, loi de finances
 //  2025, applicable depuis le 1er mars 2025 aux entreprises de 100
 //  véhicules légers et plus. Montant = tarif × écart × taux de renouvellement.
-//  Le reste (expérimentations, usages) : exemples types, aucune donnée interne.
+//  Retours d'expérience : sources publiques citées. Usages : distribution simulée.
 // ────────────────────────────────────────────────────────────────
 
 const YEARS = [2025, 2026, 2027, 2028, 2029, 2030]
@@ -25,22 +25,73 @@ function project(fleet: number, share0: number, renew: number, evPart: number) {
   })
 }
 
-type Verdict = 'Industrialisé' | 'Adapté' | 'En test' | 'Abandonné'
-const EXPS: { t: string; cat: string; v: Verdict; rex: string }[] = [
-  { t: 'Utilitaire compact électrique en zone urbaine', cat: 'Véhicules', v: 'Industrialisé', rex: 'Autonomie largement suffisante pour les tournées urbaines, coût d’usage inférieur dès la troisième année.' },
-  { t: 'Recharge pilotée de nuit sur les sites', cat: 'Recharge', v: 'Industrialisé', rex: 'Décaler la charge en heures creuses évite de renforcer le raccordement de nombreux sites.' },
-  { t: 'Planification des tournées selon l’autonomie', cat: 'Organisation', v: 'Industrialisé', rex: 'Le bon véhicule sur la bonne tournée : la plupart des refus venaient d’une mauvaise affectation.' },
-  { t: 'Préconditionnement thermique en hiver', cat: 'Usages', v: 'Industrialisé', rex: 'Chauffer la batterie branchée récupère une part importante de l’autonomie perdue par grand froid.' },
-  { t: 'Recharge au domicile des techniciens d’astreinte', cat: 'Recharge', v: 'Adapté', rex: 'Efficace, à condition de cadrer le remboursement de l’électricité et l’éligibilité du logement.' },
-  { t: 'Bornes partagées avec d’autres flottes', cat: 'Recharge', v: 'Adapté', rex: 'Pertinent en zone peu dense, nécessite une réservation et une supervision communes.' },
-  { t: 'Pick-up et 4×4 électriques en zone rurale et en montagne', cat: 'Véhicules', v: 'En test', rex: 'Offre encore limitée, autonomie sensible à la charge utile et au dénivelé.' },
-  { t: 'Outillage et nacelle alimentés par la batterie', cat: 'Véhicules', v: 'En test', rex: 'Supprime le groupe thermique sur chantier, mais consomme l’autonomie de roulage.' },
-  { t: 'Recharge bidirectionnelle (V2G) sur site', cat: 'Recharge', v: 'En test', rex: 'Intéressant pour le réseau, modèle économique et garanties batterie encore à stabiliser.' },
-  { t: 'Utilitaire à hydrogène', cat: 'Véhicules', v: 'Abandonné', rex: 'Coût du véhicule et rareté des stations rédhibitoires pour un usage diffus sur le territoire.' },
-  { t: 'Rétrofit électrique d’utilitaires thermiques', cat: 'Véhicules', v: 'Abandonné', rex: 'Coût unitaire proche d’un véhicule neuf, homologation longue, peu de modèles couverts.' },
-  { t: 'Batterie mobile de dépannage', cat: 'Recharge', v: 'Abandonné', rex: 'Rarement utilisée une fois les tournées bien planifiées : la prévention a suffi.' },
-  { t: 'Camions-nacelles et poids lourds électriques', cat: 'Poids lourds', v: 'En test', rex: 'Sujet en cours : puissance de recharge, masse des batteries et charge utile sont les verrous.' },
-  { t: 'Formation à l’écoconduite électrique', cat: 'Organisation', v: 'Industrialisé', rex: 'Freinage régénératif, anticipation : des gains d’autonomie immédiats et une adhésion plus forte.' },
+// Retours d'expérience PUBLICS uniquement : chaque carte cite sa source.
+// Aucun retour interne d'Enedis n'est repris ici.
+type Rex = { org: string; date: string; theme: string; t: string; nums: [string, string][]; lesson: string; src: string; url: string }
+const EXPS: Rex[] = [
+  {
+    org: 'Enedis, enquête auprès de 300+ entreprises', date: '2024', theme: 'Recharge',
+    t: 'Recharger au dépôt plutôt que sur la route',
+    nums: [['95 %', 'des cas où la recharge sur site suffit'], ['84 %', 'des entreprises avec parking l’ont équipé']],
+    lesson: 'La borne au dépôt couvre presque tous les besoins. Le réseau public sert d’appoint.',
+    src: 'Ayvens, 31 octobre 2024', url: 'https://www.ayvens.com/fr-fr/nous-decouvrir/blog/transition-energetique/flotte-vehicule-electrique-ce-qu-en-pensent-les-entreprises-pionnieres/',
+  },
+  {
+    org: 'Enedis et BVA, flottes d’entreprises', date: '2024', theme: 'Usages',
+    t: 'Mettre l’électrique sur les tournées courtes',
+    nums: [['69 km', 'par jour en moyenne pour un véhicule électrique'], ['94 km', 'pour un thermique ou un hybride']],
+    lesson: 'Les entreprises affectent d’abord l’électrique aux trajets courts. L’autonomie reste le premier point négatif cité (27 %).',
+    src: 'Bevolt, 16 septembre 2024', url: 'https://www.bevolt.com/fr-fr/entreprises/temoignages/239762-electrification-des-flottes-denterprises-un-retour-dexperience-positif-pour-84-des-gestionnaires/',
+  },
+  {
+    org: 'Enedis et BVA, flottes d’entreprises', date: '2024', theme: 'Recharge',
+    t: 'Piloter la recharge : encore rare',
+    nums: [['20 %', 'des entreprises pilotent la recharge'], ['84 %', 'voient plus de positif que de négatif']],
+    lesson: 'Le pilotage (heures creuses, puissance limitée) reste l’exception. C’est le gisement d’économies le moins exploité.',
+    src: 'Bevolt, 16 septembre 2024', url: 'https://www.bevolt.com/fr-fr/entreprises/temoignages/239762-electrification-des-flottes-denterprises-un-retour-dexperience-positif-pour-84-des-gestionnaires/',
+  },
+  {
+    org: 'Energie Service, 160 utilitaires', date: '2026', theme: 'Coûts',
+    t: 'Petit utilitaire électrique en dépannage',
+    nums: [['4,80 €', 'aux 100 km (20 kWh à 0,24 €)'], ['16 €', 'aux 100 km pour la version thermique']],
+    lesson: 'Chiffres calculés par l’entreprise elle-même. Moins de 15 000 km par an et par véhicule suffisent à rendre l’écart visible.',
+    src: 'Bevolt, 15 décembre 2026', url: 'https://www.bevolt.com/fr-fr/entreprises/temoignages/355723-temoignage-taxe-sur-les-flottes-primes-cee-recharge-la-nuit-comment-energie-service-electrifie-160-utilitaires-peugeot/',
+  },
+  {
+    org: 'Energie Service, 160 utilitaires', date: '2026', theme: 'Coûts',
+    t: 'Entretien inclus dans la location',
+    nums: [['22 €', 'par mois pour l’électrique'], ['40 €', 'par mois pour le thermique']],
+    lesson: 'Sur un contrat de 48 mois, l’écart d’entretien atteint 864 € par véhicule. Une prime CEE de plus de 6 000 € s’ajoute à l’achat.',
+    src: 'Bevolt, 15 décembre 2026', url: 'https://www.bevolt.com/fr-fr/entreprises/temoignages/355723-temoignage-taxe-sur-les-flottes-primes-cee-recharge-la-nuit-comment-energie-service-electrifie-160-utilitaires-peugeot/',
+  },
+  {
+    org: 'Energie Service, 160 utilitaires', date: '2026', theme: 'Recharge',
+    t: 'Recharger chez le salarié, la nuit',
+    nums: [['13 à 14 h', 'pour une charge complète sur prise renforcée'], ['14 €', 'par mois et par véhicule pour le logiciel de remboursement']],
+    lesson: 'La nuit suffit, à condition d’outiller le remboursement de l’électricité. Aucun conducteur n’est revenu au thermique.',
+    src: 'Bevolt, 15 décembre 2026', url: 'https://www.bevolt.com/fr-fr/entreprises/temoignages/355723-temoignage-taxe-sur-les-flottes-primes-cee-recharge-la-nuit-comment-energie-service-electrifie-160-utilitaires-peugeot/',
+  },
+  {
+    org: 'La Poste', date: '2017', theme: 'Usages',
+    t: 'La plus grande flotte électrique de France',
+    nums: [['36 000', 'véhicules électriques sur 50 000'], ['≈ 50 km', 'par jour : seuil de rentabilité cité']],
+    lesson: 'En dessous d’une cinquantaine de kilomètres par jour, l’électrique ne se rembourse pas. Mutualiser les véhicules augmente la rentabilité.',
+    src: 'Actu-Environnement, 6 novembre 2017', url: 'https://www.actu-environnement.com/ae/dossiers/flotte-entreprise/Charles-Poutiers-La-Poste-vehicule-electrique-flotte-usages-rentabilite.php',
+  },
+  {
+    org: 'La Poste', date: '2017', theme: 'Véhicules',
+    t: 'Les limites de l’offre utilitaire',
+    nums: [['8 à 9 m³', 'au-delà, pas d’offre électrique à l’époque'], ['=', 'accidentologie et assurance identiques au thermique']],
+    lesson: 'Le frein principal était le volume utile des utilitaires, devant l’autonomie. À revérifier aujourd’hui : la gamme s’est élargie depuis.',
+    src: 'Actu-Environnement, 6 novembre 2017', url: 'https://www.actu-environnement.com/ae/dossiers/flotte-entreprise/Charles-Poutiers-La-Poste-vehicule-electrique-flotte-usages-rentabilite.php',
+  },
+  {
+    org: 'Mobileo et Avere-France, 51 entreprises', date: '2025', theme: 'Organisation',
+    t: 'Gérer une flotte électrique prend plus de temps',
+    nums: [['90 %', 'envisagent d’acheter du 100 % électrique'], ['90 %', 'jugent la gestion plus chronophage']],
+    lesson: 'Les utilitaires sont plus difficiles à intégrer que les voitures. Le frein principal est l’organisation : recharge, affectation, remboursements.',
+    src: 'Avere-France, juin 2025', url: 'https://www.avere-france.org/wp-content/uploads/2025/06/Enquete-electrification-des-flottes-Mobileo-Avere-France.pdf',
+  },
 ]
 
 function Tai() {
@@ -96,14 +147,14 @@ function Tai() {
 
 function Usage() {
   const [range, setRange] = useState(140)
-  const kms = useMemo(() => { const r = rng(31); return Array.from({ length: 5000 }, () => Math.max(3, 48 * Math.exp(0.62 * gauss(r)))) }, [])
+  const kms = useMemo(() => { const r = rng(31); return Array.from({ length: 5000 }, () => Math.max(3, 56 * Math.exp(0.6 * gauss(r)))) }, [])
   const covered = kms.filter((k) => k <= range).length / kms.length
   const nb = 30, max = 300, bins = Array.from({ length: nb }, () => 0)
   kms.forEach((k) => { const b = Math.floor((k / max) * nb); if (b < nb) bins[b]++ })
   const top = Math.max(...bins)
   return (
     <div className="usage">
-      <p className="mono">Kilométrage journalier d’un utilitaire d’intervention · exemple type</p>
+      <p className="mono">Kilométrage journalier · distribution simulée, calée sur la moyenne publique de 69 km par jour des véhicules électriques d’entreprise (Enedis et BVA, 2024)</p>
       <div className="usage__hist" role="img" aria-label="Histogramme du kilométrage journalier">
         {bins.map((b, i) => <span key={i} className={(i + 1) * (max / nb) <= range ? 'is-in' : ''} style={{ height: `${(b / top) * 100}%` }} />)}
         <i className="usage__cut" style={{ left: `${(range / max) * 100}%` }}><b>{range} km</b></i>
@@ -111,7 +162,7 @@ function Usage() {
       <div className="demo__controls demo__controls--grid">
         <Range label="Autonomie réelle en hiver, chargé" value={range} min={60} max={280} step={10} unit=" km" onChange={setRange} />
       </div>
-      <p className="usage__res"><b>{fmt(covered * 100, 1)} %</b> des journées sont couvertes sans recharger en route. Le reste se traite par l’affectation des véhicules et une recharge d’appoint, pas par des batteries plus grosses.</p>
+      <p className="usage__res"><b>{fmt(covered * 100, 1)} %</b> des journées sont couvertes sans recharger en route. Le reste se traite par l’affectation des véhicules et une recharge d’appoint. Des batteries plus grosses n’y changeraient presque rien.</p>
     </div>
   )
 }
@@ -119,13 +170,13 @@ function Usage() {
 export default function Fleet() {
   const [tab, setTab] = useState<'tai' | 'rex' | 'usage'>('tai')
   const [cat, setCat] = useState('Tout')
-  const cats = ['Tout', ...Array.from(new Set(EXPS.map((e) => e.cat)))]
-  const list = EXPS.filter((e) => cat === 'Tout' || e.cat === cat)
+  const cats = ['Tout', ...Array.from(new Set(EXPS.map((e) => e.theme)))]
+  const list = EXPS.filter((e) => cat === 'Tout' || e.theme === cat)
   return (
     <div className="demo fleet">
       <div className="demo__controls">
         <Seg label="Vue" value={tab} onChange={setTab} options={[
-          { id: 'tai', label: 'Coût de ne pas électrifier' }, { id: 'rex', label: 'Ce qui marche (60+ expérimentations)' }, { id: 'usage', label: 'Usages réels' },
+          { id: 'tai', label: 'Coût de ne pas électrifier' }, { id: 'rex', label: 'Retours d’expérience publics' }, { id: 'usage', label: 'Usages réels' },
         ]} />
       </div>
 
@@ -138,15 +189,18 @@ export default function Fleet() {
           </div>
           <div className="rex__grid">
             {list.map((e) => (
-              <article key={e.t} className={`rex__card is-${e.v.normalize('NFD').replace(/[^a-zA-Z]/g, '').toLowerCase()}`}>
-                <p className="mono rex__cat">{e.cat}</p>
+              <article key={e.t} className="rex__card">
+                <p className="mono rex__cat">{e.theme} · {e.org} · {e.date}</p>
                 <h4>{e.t}</h4>
-                <p className="rex__txt">{e.rex}</p>
-                <span className="rex__v mono">{e.v}</span>
+                <dl className="rex__nums">
+                  {e.nums.map(([v, l]) => <div key={l}><dt>{v}</dt><dd>{l}</dd></div>)}
+                </dl>
+                <p className="rex__txt">{e.lesson}</p>
+                <a className="rex__src mono" href={e.url} target="_blank" rel="noreferrer">Source : {e.src} ↗</a>
               </article>
             ))}
           </div>
-          <p className="demo__legend">Une sélection représentative des familles testées, reformulée sans donnée interne. Chaque expérimentation finit par un retour d’expérience écrit et une décision : industrialiser, adapter ou abandonner.</p>
+          <p className="demo__legend">Uniquement des retours d’expérience publiés, avec leur source. Les chiffres sont ceux des articles, y compris quand ce sont des estimations d’entreprise.</p>
         </div>
       )}
 
@@ -156,7 +210,7 @@ export default function Fleet() {
         <div>
           <p className="mono">Accompagnement</p>
           <h4>Électrifier sans arrêter l’activité</h4>
-          <p>Diagnostic de vos usages réels, choix des véhicules et de la recharge à partir de ce qui a fait ses preuves sur le terrain, trajectoire chiffrée face à la taxe, et conduite du changement avec les équipes.</p>
+          <p>J’analyse vos usages réels, je choisis avec vous les véhicules et la recharge en partant de ce qui a déjà marché ailleurs, je chiffre la trajectoire face à la taxe et j’accompagne les équipes.</p>
         </div>
         <Link className="btn" to="/contact?sujet=flotte">Parler de ma flotte</Link>
       </div>

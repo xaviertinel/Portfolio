@@ -6,6 +6,43 @@ import { Faq } from '../components/Faq'
 import { Magnetic, Reveal, SplitTitle } from '../components/Motion'
 import { Kwh } from '../game/Game'
 import { scrollToEl } from '../lib/motion'
+import { PixelIcon, type IconName } from '../components/PixelIcon'
+
+/** Portes d'entrée par besoin : chaque besoin mène à un format et à une démo. */
+const NEEDS: { icon: IconName; need: string; offer: string; project: string }[] = [
+  { icon: 'db', need: 'd’une étude de mes données', offer: 'diagnostic', project: 'onee-rapprochement-inventaire' },
+  { icon: 'trend', need: 'de prédire une production ou une demande', offer: 'forecast', project: 'edf-ps-prediction-eolien' },
+  { icon: 'scatter', need: 'd’une étude économétrique', offer: 'strategy', project: 'cre-dgec-monte-carlo-irve' },
+  { icon: 'bars', need: 'd’une dataviz ou d’un tableau de bord', offer: 'dashboard', project: 'edf-maintenance-cnpe' },
+  { icon: 'dice', need: 'de chiffrer un projet sans historique', offer: 'forecast', project: 'cre-dgec-monte-carlo-irve' },
+  { icon: 'leaf', need: 'de réduire mon empreinte carbone', offer: 'strategy', project: 'trajectoire-carbone' },
+  { icon: 'car', need: 'd’électrifier une flotte', offer: 'strategy', project: 'enedis-veille-mobilite' },
+  { icon: 'link', need: 'de rapprocher deux bases qui ne se parlent pas', offer: 'diagnostic', project: 'onee-rapprochement-inventaire' },
+]
+const OFFER_ICON: Record<string, IconName> = { diagnostic: 'search', dashboard: 'bars', forecast: 'trend', strategy: 'euro' }
+const STEP_ICON: IconName[] = ['phone', 'doc', 'cal', 'check']
+const PROMISE_ICON: IconName[] = ['lock', 'user', 'box', 'globe']
+
+function Needs() {
+  return (
+    <div className="needs">
+      {NEEDS.map((n) => {
+        const o = site.offers.find((x) => x.id === n.offer)!
+        const ex = getProject(n.project)
+        return (
+          <div key={n.need} className="need pxi-host">
+            <PixelIcon name={n.icon} size={30} className="need__ico" />
+            <p className="need__t"><span>J’ai besoin</span>{n.need}</p>
+            <div className="need__go">
+              <button type="button" className="need__offer" onClick={() => scrollToEl(`#offre-${o.id}`)}>{o.title} <span className="pill">{o.duration}</span></button>
+              {ex && <Link to={`/projets/${ex.slug}`} className="need__demo mono">Voir la démo →</Link>}
+            </div>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
 
 type Goal = 'voir' | 'piloter' | 'prevoir' | 'decider'
 type Data = 'eparpillees' | 'base' | 'propres'
@@ -116,7 +153,7 @@ export default function Services() {
           <p className="mono label">Pour les entreprises · missions courtes, au forfait</p>
           <SplitTitle className="page__title page__title--md" delay={0.5}>Vos données énergie, transformées en décisions.</SplitTitle>
           <Reveal delay={0.8}>
-            <p className="page__lede">Producteurs, réseaux, collectivités, flottes, industriels : je vous aide à mesurer, prévoir et arbitrer, avec la rigueur d'un cabinet et la vitesse d'un indépendant.</p>
+            <p className="page__lede">Producteurs, réseaux, collectivités, flottes, industriels : je mesure, je prévois et je chiffre les options, en quelques semaines et au forfait.</p>
           </Reveal>
           <Reveal className="btn-row" delay={0.9}>
             <Magnetic><button type="button" onClick={() => scrollToEl('#estimateur')} className="btn btn--ink" data-cursor="Estimer">Estimer mon projet ↓</button></Magnetic>
@@ -125,20 +162,38 @@ export default function Services() {
         </div>
       </section>
 
+      <section className="shell" aria-labelledby="needs-title">
+        <div className="section-head">
+          <p className="mono label">(01) Votre besoin</p>
+          <SplitTitle as="h2" id="needs-title" className="display" onScroll>Dites-moi ce qu’il vous faut.</SplitTitle>
+        </div>
+        <Needs />
+      </section>
+
+      <section className="dark-band" data-theme="dark" id="estimateur">
+        <div className="shell">
+          <div className="section-head">
+            <p className="mono label">(02) Estimateur</p>
+            <SplitTitle as="h2" className="display" onScroll>Quatre questions, une recommandation.</SplitTitle>
+          </div>
+          <Estimator />
+        </div>
+      </section>
+
       <section className="shell offers" aria-labelledby="offers-title">
         <div className="section-head">
-          <p className="mono label">(01) Offres</p>
+          <p className="mono label">(03) Offres</p>
           <SplitTitle as="h2" id="offers-title" className="display" onScroll>Quatre formats, un livrable clair.</SplitTitle>
         </div>
         <div className="offers__list">
           {site.offers.map((o) => {
             const ex = getProject(o.example)
             return (
-              <Reveal key={o.id} className="offer">
+              <Reveal key={o.id} className="offer" id={`offre-${o.id}`}>
                 <div className="offer__head">
-                  <span className="mono offer__n">{o.n}</span>
+                  <span className="offer__ico pxi-host"><PixelIcon name={OFFER_ICON[o.id]} size={26} /></span>
                   <h3 className="offer__t">{o.title}</h3>
-                  <span className="mono offer__d">{o.duration}</span>
+                  <span className="pill pill--big">{o.duration}</span>
                 </div>
                 <p className="offer__pitch">{o.pitch}</p>
                 <div className="offer__cols">
@@ -163,27 +218,17 @@ export default function Services() {
         </div>
       </section>
 
-      <section className="dark-band" data-theme="dark" id="estimateur">
-        <div className="shell">
-          <div className="section-head">
-            <p className="mono label">(02) Estimateur</p>
-            <SplitTitle as="h2" className="display" onScroll>Quatre questions, une recommandation.</SplitTitle>
-          </div>
-          <Estimator />
-        </div>
-      </section>
-
       <section className="shell process" aria-labelledby="process-title">
         <div className="section-head">
-          <p className="mono label">(03) Déroulé</p>
+          <p className="mono label">(04) Déroulé</p>
           <SplitTitle as="h2" id="process-title" className="display" onScroll>Comment ça se passe.</SplitTitle>
         </div>
-        <Reveal as="ol" className="process__list" stagger={0.1}>
-          {site.process.map((s) => (
-            <li key={s.n} className="process__step">
-              <span className="mono process__n">{s.n}</span>
+        <Reveal as="ol" className="frise" stagger={0.12}>
+          {site.process.map((s, i) => (
+            <li key={s.n} className="frise__step pxi-host">
+              <span className="frise__dot"><PixelIcon name={STEP_ICON[i]} size={22} /></span>
+              <span className="pill">{s.time}</span>
               <h3>{s.title}</h3>
-              <p className="mono process__time">{s.time}</p>
               <p>{s.text}</p>
             </li>
           ))}
@@ -192,8 +237,9 @@ export default function Services() {
 
       <section className="shell promises">
         <Reveal className="promises__grid" stagger={0.08}>
-          {site.promises.map((p) => (
-            <div key={p.title} className="promise">
+          {site.promises.map((p, i) => (
+            <div key={p.title} className="promise pxi-host">
+              <PixelIcon name={PROMISE_ICON[i]} size={28} className="promise__ico" fx="wave" />
               <h3>{p.title}</h3>
               <p>{p.text}</p>
             </div>
@@ -203,7 +249,7 @@ export default function Services() {
 
       <section className="shell recruit__faq">
         <div className="section-head">
-          <p className="mono label">(04) Questions fréquentes</p>
+          <p className="mono label">(05) Questions fréquentes</p>
           <SplitTitle as="h2" className="display" onScroll>Avant de m'écrire.</SplitTitle>
         </div>
         <Faq items={site.clientFaq} />

@@ -98,7 +98,7 @@ export default function Cv() {
             <ul className="cv__skills">{P.skills.map((s) => <li key={s}>{s}</li>)}</ul>
             <h3 className="cv__h">Formation</h3>
             {site.education.map((e) => (
-              <div key={e.org} className="cv__edu"><b>{e.title}</b><span>{e.org} · {e.date}</span><span>{e.note}</span></div>
+              <div key={e.org} className="cv__edu"><b>{e.title}</b><span>{e.org}{e.date && ` · ${e.date}`}</span>{e.note && <span>{e.note}</span>}</div>
             ))}
             <h3 className="cv__h">Certifications</h3>
             <ul className="cv__certs">{site.certifications.map((c) => <li key={c.name}>{c.name} <span>· {c.org}</span></li>)}</ul>

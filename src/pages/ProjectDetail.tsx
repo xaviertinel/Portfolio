@@ -2,7 +2,6 @@ import { useRef } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { getProject, projects } from '../data/projects'
 import { demos } from '../demos'
-import BeforeAfter from '../demos/BeforeAfter'
 import { gsap, reduced, useGSAP } from '../lib/motion'
 import { OrgLogo, ToolRow } from '../components/Logos'
 import { Counter, Magnetic, Reveal, SplitTitle } from '../components/Motion'
@@ -48,7 +47,7 @@ export default function ProjectDetail() {
 
         <div className="case__head">
           <div className="case__client">
-            {p.org ? <OrgLogo id={p.org} size={40} className="is-color" /> : <span className="mono">{p.client}</span>}
+            {p.org ? <OrgLogo id={p.org} size={40} className="is-color" target="site" /> : <span className="mono">{p.client}</span>}
           </div>
           <SplitTitle className="case__title" delay={0.5}>{p.title}</SplitTitle>
           <Reveal delay={0.8}><p className="case__tagline">{p.tagline}</p></Reveal>
@@ -119,8 +118,6 @@ export default function ProjectDetail() {
           <ToolRow ids={p.tools} />
         </Reveal>
       </section>
-
-      <BeforeAfter p={p} />
 
       <section className="shell case__cta">
         <p>Un problème qui ressemble à celui-ci ?</p>

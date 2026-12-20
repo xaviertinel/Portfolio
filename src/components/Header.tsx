@@ -6,18 +6,19 @@ import { openPalette } from './CommandPalette'
 import { Scramble } from './Motion'
 import { PlayButton } from '../game/Game'
 import { LangSwitch, useT } from '../lib/i18n'
+import { PixelIcon, type IconName } from './PixelIcon'
 
-export const NAV = [
-  { to: '/projets', label: 'Projets', hint: '7 démos interactives, données publiques' },
-  { to: '/recruteurs', label: 'Recruteurs', hint: 'Parcours, CV, compétences' },
-  { to: '/missions', label: 'Missions', hint: 'Offres pour les entreprises' },
-  { to: '/ressources', label: 'Ressources', hint: 'Outils gratuits' },
-  { to: '/articles', label: 'Articles', hint: 'Énergie et vivant' },
-  { to: '/a-propos', label: 'À propos', hint: 'Parcours, engagements, passions' },
-  { to: '/bibliotheque', label: 'Bibliothèque', hint: '31 livres commentés' },
-  { to: '/livre-d-or', label: 'Livre d’or', hint: 'Dessinez, écrivez, laissez une trace' },
-  { to: '/cv', label: 'CV', hint: 'Énergie, transport ou data : à la carte' },
-  { to: '/contact', label: 'Contact', hint: 'Réponse sous 48 h' },
+export const NAV: { to: string; label: string; hint: string; icon: IconName }[] = [
+  { to: '/projets', label: 'Projets', hint: '7 démos interactives, données publiques', icon: 'grid' },
+  { to: '/recruteurs', label: 'Recruteurs', hint: 'Parcours, CV, compétences', icon: 'case' },
+  { to: '/missions', label: 'Missions', hint: 'Offres pour les entreprises', icon: 'target' },
+  { to: '/ressources', label: 'Ressources', hint: 'Outils gratuits', icon: 'tools' },
+  { to: '/articles', label: 'Articles', hint: 'Énergie et vivant', icon: 'doc' },
+  { to: '/a-propos', label: 'À propos', hint: 'Parcours, engagements, passions', icon: 'user' },
+  { to: '/bibliotheque', label: 'Bibliothèque', hint: '31 livres commentés', icon: 'books' },
+  { to: '/livre-d-or', label: 'Livre d’or', hint: 'Dessinez, écrivez, laissez une trace', icon: 'pen' },
+  { to: '/cv', label: 'CV', hint: 'Énergie, transport ou data : à la carte', icon: 'share' },
+  { to: '/contact', label: 'Contact', hint: 'Réponse sous 48 h', icon: 'mail' },
 ]
 
 /** Heure de Paris, mise à jour chaque minute. */
@@ -39,8 +40,9 @@ function Menu({ open, close }: { open: boolean; close: () => void }) {
     tl.current = gsap.timeline({ paused: true })
       .set(ref.current, { visibility: 'visible' })
       .fromTo(ref.current, { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: 0.7, ease: 'expo.inOut' })
-      .from('.menu__link', { yPercent: 110, duration: 0.8, ease: 'expo.out', stagger: 0.05 }, '-=0.25')
-      .from('.menu__foot', { autoAlpha: 0, y: 12, duration: 0.5 }, '-=0.5')
+      // fromTo explicite : un .from() rejoué (StrictMode, retour arrière) pouvait figer les liens hors champ.
+      .fromTo('.menu__link', { yPercent: 110 }, { yPercent: 0, duration: 0.8, ease: 'expo.out', stagger: 0.04 }, '-=0.25')
+      .fromTo('.menu__foot', { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.5 }, '-=0.5')
   }, { scope: ref })
   useEffect(() => {
     if (!tl.current) return
@@ -56,13 +58,15 @@ function Menu({ open, close }: { open: boolean; close: () => void }) {
   return (
     <div ref={ref} className="menu" id="menu" aria-hidden={!open} data-lenis-prevent>
       <nav aria-label="Menu" className="menu__nav">
-        <NavLink to="/" end className="menu__row" onClick={close} tabIndex={open ? 0 : -1}>
+        <NavLink to="/" end className="menu__row pxi-host" onClick={close} tabIndex={open ? 0 : -1}>
           <span className="menu__n mono">00</span>
+          <PixelIcon name="home" className="menu__ico" />
           <span className="menu__mask"><span className="menu__link">{t('Accueil')}</span></span>
         </NavLink>
         {NAV.map((n, i) => (
-          <NavLink key={n.to} to={n.to} className="menu__row" onClick={close} tabIndex={open ? 0 : -1}>
+          <NavLink key={n.to} to={n.to} className="menu__row pxi-host" onClick={close} tabIndex={open ? 0 : -1}>
             <span className="menu__n mono">{String(i + 1).padStart(2, '0')}</span>
+            <PixelIcon name={n.icon} className="menu__ico" fx={i % 2 ? 'wave' : 'pop'} />
             <span className="menu__mask"><span className="menu__link">{t(n.label)}</span></span>
             <span className="menu__hint mono">{t(n.hint)}</span>
           </NavLink>

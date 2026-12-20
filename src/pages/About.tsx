@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { site } from '../data/site'
+import { Flag } from '../components/Flag'
 import { starterPack } from '../data/starterpack'
 import { Reveal, SplitTitle } from '../components/Motion'
 import { Kwh } from '../game/Game'
@@ -60,8 +61,8 @@ export default function About() {
           </Reveal>
           <Reveal as="aside" className="about__facts" stagger={0.06} delay={0.8}>
             <div><p className="mono label">Basé à</p><p>{site.city}</p></div>
-            <div><p className="mono label">Langues</p><p>{site.languages.map((l) => l.name).join(', ')}</p></div>
-            <div><p className="mono label">Formation</p><p>CentraleSupélec, ESCP</p></div>
+            <div><p className="mono label">Langues</p><p className="flags">{site.languages.map((l) => <span key={l.name}><Flag id={l.flag} size={14} /> {l.name}</span>)}</p></div>
+            <div><p className="mono label">Formation</p><p>CentraleSupélec, ESCP, Sorbonne Université</p></div>
             <div><p className="mono label">Aujourd'hui</p><p>Consultant chez BearingPoint</p></div>
           </Reveal>
         </div>

@@ -133,7 +133,7 @@ export default function Kwh() {
             <blockquote className="kwa__quote">Le crayon de Read n’avait besoin de personne pour se coordonner dans le temps. Moi, si. Ma production doit égaler votre consommation à chaque instant, partout, sans stock.</blockquote>
             <p>Le réseau électrique contient les deux : des millions de savoir-faire dispersés, non coordonnés, et au milieu une salle de dispatching où quelques personnes équilibrent le tout en temps réel, sous des règles écrites par des États. Ni pure main invisible, ni pure planification.</p>
             <p>La vraie question n’est donc pas « faut-il un chef d’orchestre ? », mais : jusqu’où la coordination spontanée peut-elle aller quand le produit ne se stocke pas, et où doit commencer la règle ? Chaque branche dépliée est un endroit où quelqu’un a dû trancher : un marché, un tarif, une norme, un contrat de long terme.</p>
-            <p>Envie de voir ce kWh naître en ce moment même ? <Link to="/ressources#reseau">Le réseau électrique, en direct →</Link></p>
+            <p>Envie de voir ce kWh naître en ce moment même ? <Link to="/ressources/reseau">Le réseau électrique, en direct →</Link></p>
             <p className="xt-small">Librement inspiré de <i>I, Pencil: My Family Tree as Told to Leonard E. Read</i>, Leonard E. Read, 1958. La structure narrative, la voix à la première personne et la généalogie qui se ramifie lui sont empruntées ; les chiffres sont des ordres de grandeur.</p>
           </section>
         </>

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { site } from '../data/site'
 import { OrgLogo, ToolRow } from '../components/Logos'
+import { Flag } from '../components/Flag'
 import { Magnetic, Reveal, SplitTitle } from '../components/Motion'
 import { Kwh } from '../game/Game'
 import { Faq } from '../components/Faq'
@@ -29,12 +30,13 @@ export default function Recruiters() {
             <dl className="idcard__grid">
               <div><dt className="mono">Expérience</dt><dd>5 ans, dont 4 en conseil</dd></div>
               <div><dt className="mono">Base</dt><dd>{site.city}, mobile</dd></div>
-              <div><dt className="mono">Langues</dt><dd>FR · ES · EN</dd></div>
-              <div><dt className="mono">Formation</dt><dd>CentraleSupélec · ESCP</dd></div>
+              <div><dt className="mono">Langues</dt><dd className="flags"><Flag id="fr" size={14} /><Flag id="es" size={14} /><Flag id="gb" size={14} /></dd></div>
+              <div><dt className="mono">Formation</dt><dd>CentraleSupélec · ESCP · Sorbonne</dd></div>
             </dl>
             <div className="idcard__logos">
               <OrgLogo id="centralesupelec" size={26} />
               <OrgLogo id="escp" size={22} />
+              <OrgLogo id="sorbonne" size={22} />
               <OrgLogo id="bearingpoint" size={18} />
             </div>
             <div className="btn-row">
@@ -129,8 +131,8 @@ export default function Recruiters() {
               <OrgLogo id={e.logo} size={30} className="is-color" />
               <div>
                 <p className="edu__t">{e.title}</p>
-                <p className="mono edu__m">{e.org} · {e.date}</p>
-                <p className="edu__n">{e.note}</p>
+                <p className="mono edu__m">{e.org}{e.date && ` · ${e.date}`}</p>
+                {e.note && <p className="edu__n">{e.note}</p>}
               </div>
             </Reveal>
           ))}
@@ -138,11 +140,16 @@ export default function Recruiters() {
         <div>
           <p className="mono label">Certifications</p>
           <Reveal as="ul" className="certs" stagger={0.05}>
-            {site.certifications.map((c) => <li key={c.name}><span>{c.name}</span><span className="mono">{c.org}</span></li>)}
+            {site.certifications.map((c) => (
+              <li key={c.name} className="cert">
+                <span className="cert__logo"><OrgLogo id={c.logo} size={26} className="is-color" target="site" /></span>
+                <span>{c.name}</span><span className="mono">{c.org}</span>
+              </li>
+            ))}
           </Reveal>
           <p className="mono label" style={{ marginTop: 40 }}>Langues</p>
           <ul className="certs">
-            {site.languages.map((l) => <li key={l.name}><span>{l.name}</span><span className="mono">{l.level}</span></li>)}
+            {site.languages.map((l) => <li key={l.name} className="cert"><span className="cert__logo"><Flag id={l.flag} size={18} /></span><span>{l.name}</span><span className="mono">{l.level}</span></li>)}
           </ul>
         </div>
       </section>
