@@ -23,7 +23,7 @@ function textNodeOf(el: Element): Text | null {
 }
 
 export function decode(el: Element, speed = 1) {
-  if (reduced() || busy.has(el)) return
+  if (reduced() || busy.has(el) || el.closest('.pitch, [data-still]')) return
   const node = textNodeOf(el)
   if (!node) return
   if (!/mono|courier|menlo|consolas/i.test(getComputedStyle(el).fontFamily)) return

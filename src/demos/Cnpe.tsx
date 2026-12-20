@@ -1,8 +1,8 @@
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { CASES } from './cnpeCases'
 import { FR_H, FR_W, REGIONS, project } from '../data/franceRegions'
 import { fmt } from '../lib/util'
-import { Seg, Tile } from './ui'
+import { Seg, Tile, Views } from './ui'
 
 // Données publiques : sites, réacteurs, paliers, mises en service (EDF, ASNR).
 type Palier = '900' | '1300' | '1450' | 'EPR'
@@ -46,7 +46,7 @@ export default function Cnpe() {
   const [cold, setCold] = useState<'all' | Cold>('all')
   const [hover, setHover] = useState<string>('Gravelines')
   const [view, setView] = useState<'before' | 'after'>('before')
-  const caseRef = useRef<HTMLDivElement>(null)
+  const [tab, setTab] = useState<'map' | 'lesson' | 'context'>('map')
 
   const visible = useMemo(() => CNPE.filter((s) =>
     (palier === 'all' || s.units.some((u) => u.p === palier)) && (cold === 'all' || s.cold === cold)), [palier, cold])
@@ -58,15 +58,19 @@ export default function Cnpe() {
   const cs = CASES[ci]
   const maxP = 420
 
-  const pick = (name: string, scroll = false) => {
+  const pick = (name: string, open = false) => {
     setHover(name)
     setView('before')
-    if (scroll) caseRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    if (open) setTab('lesson')
   }
   const step = (d: number) => pick(CASES[(ci + d + CASES.length) % CASES.length].site)
 
   return (
     <div className="demo">
+      <Views value={tab} onChange={setTab} options={[
+        { id: 'map', label: 'Le parc' }, { id: 'lesson', label: 'Les 18 leçons, avant / après' }, { id: 'context', label: 'Pourquoi la maintenance' },
+      ]} />
+      {tab === 'map' && <>
       <div className="demo__controls">
         <Seg label="Palier" value={palier} onChange={setPalier} options={[
           { id: 'all', label: 'Tous paliers' }, { id: '900', label: '900 MW' }, { id: '1300', label: '1 300 MW' }, { id: '1450', label: '1 450 MW' }, { id: 'EPR', label: 'EPR' },
@@ -74,13 +78,6 @@ export default function Cnpe() {
         <Seg label="Source froide" value={cold} onChange={setCold} options={[
           { id: 'all', label: 'Toutes sources' }, { id: 'fleuve', label: 'Fleuve' }, { id: 'mer', label: 'Mer' }, { id: 'estuaire', label: 'Estuaire' },
         ]} />
-      </div>
-
-      <div className="demo__kpis">
-        <Tile tone="blue" label="sites" value={visible.length} />
-        <Tile label="réacteurs" value={reactors} />
-        <Tile tone="gold" label="puissance installée" value={`${fmt(mw / 1000, 1)} GW`} />
-        <Tile label="âge moyen pondéré" value={`${fmt(age, 0)} ans`} />
       </div>
 
       <div className="demo__split demo__split--map">
@@ -105,6 +102,13 @@ export default function Cnpe() {
           })}
         </svg>
 
+        <div className="cnpe__side">
+        <div className="demo__kpis cnpe__kpis">
+          <Tile tone="blue" label="sites" value={visible.length} />
+          <Tile label="réacteurs" value={reactors} />
+          <Tile tone="gold" label="puissance installée" value={`${fmt(mw / 1000, 1)} GW`} />
+          <Tile label="âge moyen pondéré" value={`${fmt(age, 0)} ans`} />
+        </div>
         <aside className="sitecard" aria-live="polite">
           <p className="mono sitecard__k">CNPE · {cur.river}</p>
           <h4 className="sitecard__name">{cur.name}</h4>
@@ -117,12 +121,14 @@ export default function Cnpe() {
           <button type="button" className="sitecard__lesson" onClick={() => pick(cur.name, true)}>
             <span className="mono">Leçon {String(ci + 1).padStart(2, '0')} / 18</span>
             <strong>{cs.lesson}</strong>
-            <span className="sitecard__go">Voir l’avant / après ↓</span>
+            <span className="sitecard__go">Voir l’avant / après →</span>
           </button>
         </aside>
+        </div>
       </div>
+      </>}
 
-      <section className="lc" ref={caseRef} aria-labelledby="lc-title">
+      {tab === 'lesson' && <section className="lc" aria-labelledby="lc-title">
         <nav className="lc__rail" aria-label="Les 18 leçons">
           {CASES.map((c, i) => (
             <button key={c.site} type="button" className="lc__pip" aria-current={i === ci ? 'true' : undefined} onClick={() => pick(c.site)} title={`${c.site} · ${c.lesson}`}>
@@ -135,11 +141,18 @@ export default function Cnpe() {
           <p className="mono lc__k">Leçon {String(ci + 1).padStart(2, '0')} · {cs.site}</p>
           <h3 id="lc-title" className="lc__lesson">{cs.lesson}</h3>
           <p className="lc__idea">{cs.idea}</p>
+          {view === 'before' ? (
           <dl className="lc__brief">
-            <div><dt>Question</dt><dd>{cs.question}</dd></div>
-            <div><dt>Public</dt><dd>{cs.audience}</dd></div>
-            <div><dt>Forme</dt><dd><s>{cs.chart.before}</s> → <b>{cs.chart.after}</b></dd></div>
-          </dl>
+              <div><dt>Question</dt><dd>{cs.question}</dd></div>
+              <div><dt>Public</dt><dd>{cs.audience}</dd></div>
+              <div><dt>Forme</dt><dd><s>{cs.chart.before}</s> → <b>{cs.chart.after}</b></dd></div>
+            </dl>
+          ) : (
+          <ol className="lc__changes">
+            <li className="lc__changes-h mono">Ce qui change</li>
+            {cs.changes.map((c, i) => <li key={i}><span className="mono">{String(i + 1).padStart(2, '0')}</span><p>{c}</p></li>)}
+          </ol>
+          )}
         </header>
 
         <div className="lc__stage">
@@ -167,12 +180,10 @@ export default function Cnpe() {
           </div>
         </div>
 
-        <ol className="lc__changes">
-          <li className="lc__changes-h mono">Ce qui change</li>
-          {cs.changes.map((c, i) => <li key={i}><span className="mono">{String(i + 1).padStart(2, '0')}</span><p>{c}</p></li>)}
-        </ol>
-      </section>
 
+      </section>}
+
+      {tab === 'context' && <div className="cnpe__context">
       <div className="prodbars">
         <p className="prodbars__t"><b>En 2022, la production nucléaire tombe à 279 TWh</b>, son plus bas niveau depuis 1988</p>
         <p className="mono prodbars__s">Production nucléaire française, TWh par an (RTE)</p>
@@ -196,6 +207,7 @@ export default function Cnpe() {
         <li><b>Grand carénage :</b> un programme de plus de 60 Md€ pour prolonger et moderniser le parc.</li>
         <li><b>Une pièce critique manquante</b> peut allonger un arrêt de plusieurs jours : chaque jour d’arrêt d’un réacteur de 1 300 MW, c’est environ 30 GWh non produits.</li>
       </ul>
+      </div>}
     </div>
   )
 }

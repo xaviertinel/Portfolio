@@ -5,6 +5,8 @@ import {
   MapPin, Package, Palette, PenNib, PencilSimple, Phone, Play, Plug, Plugs, Plus, Rainbow, Recycle, Scan, ShareNetwork, ShieldCheck,
   ShoppingCart, Shovel, Shower, SolarPanel, Sparkle, SquaresFour, Stack, Star, Sticker, Sun, Swatches, Target, Television, TextT, Toolbox,
   Train, TrendUp, User, Warning, WashingMachine, Wind, Wrench, X, EnvelopeSimple,
+  UsersThree, ChartLine, Calculator, AirplaneTilt, ListChecks, GameController, Code, Broom, Flask, Scales, PresentationChart,
+  Function, TreeStructure, Timer, Gauge, Handshake, Microphone, Stop,
   type Icon as PhosphorIcon, type IconWeight,
 } from '@phosphor-icons/react'
 
@@ -29,6 +31,10 @@ const MAP = {
   // objets du comparateur d'énergie et outils du livre d'or
   mobile: DeviceMobile, bike: Bicycle, tv: Television, bread: Bread, washer: WashingMachine, shower: Shower, solar: SolarPanel,
   wind: Wind, atom: Atom, pencil: PencilSimple, marker: Highlighter, rainbow: Rainbow, eraser: Eraser, text: TextT, sticker: Sticker,
+  // compétences des projets, dictée
+  team: UsersThree, line: ChartLine, calc: Calculator, plane: AirplaneTilt, checks: ListChecks, game: GameController, code: Code,
+  broom: Broom, flask: Flask, scales: Scales, slides: PresentationChart, fx: Function, tree: TreeStructure, timer: Timer, gauge: Gauge,
+  deal: Handshake, mic: Microphone, stop: Stop,
 } satisfies Record<string, PhosphorIcon>
 
 export type IconName = keyof typeof MAP

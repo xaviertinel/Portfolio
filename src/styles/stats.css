@@ -230,3 +230,22 @@
   .qd__kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .qd__kpis .tile-kpi:last-child { grid-column: 1 / -1; }
 }
+
+/* Page projet : étape, action et aperçu côte à côte, sans défilement */
+.case__demo .qd__main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: 'head bar' 'kpis kpis' 'body prev'; gap: 12px 20px; align-items: start; }
+.case__demo .qd__head { grid-area: head; }
+.case__demo .qd__bar { grid-area: bar; justify-self: end; align-self: center; margin: 0; flex-wrap: wrap; justify-content: flex-end; }
+.case__demo .qd__kpis { grid-area: kpis; grid-template-columns: repeat(5, 1fr); }
+.case__demo .qd__body { grid-area: body; min-width: 0; }
+.case__demo .qd__main > :is(figure, .qd__prev) { grid-area: prev; min-width: 0; margin: 0; overflow-x: auto; }
+@media (max-width: 1000px) { .case__demo .qd__main { grid-template-columns: 1fr; grid-template-areas: 'head' 'bar' 'kpis' 'body' 'prev'; } .case__demo .qd__bar { justify-self: start; } }
+.case__demo .qd__main.is-wide { grid-template-areas: 'head bar' 'kpis kpis' 'body body'; }
+.case__demo .qd__main.is-wide > :is(figure, .qd__prev) { display: none; }
+.case__demo .qd__log { position: static; max-height: calc(100svh - 620px); min-height: 110px; overflow-y: auto; scrollbar-width: thin; }
+.case__demo .qd__steps { gap: 2px; }
+.case__demo .qd__steps button { padding-block: 5px; }
+.case__demo .qd__body svg { max-height: calc(100svh - 480px); width: 100%; }
+.case__demo .qd__rn li { padding: 5px 10px; }
+.case__demo .qd__head .qd__why { font-size: 0.9rem; }
+.case__demo .qd__miss { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); }
+@media (max-width: 1000px) { .case__demo .qd__miss { grid-template-columns: 1fr; } }

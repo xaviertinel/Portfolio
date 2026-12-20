@@ -33,7 +33,7 @@ export default function Recruiters() {
         <div className="recruit__intro">
           <Reveal className="idcard" delay={0.6}>
             <div className="idcard__top mono">
-              <span>Fiche profil</span><span className="pulse-wrap"><span className="pulse" aria-hidden="true" />{site.status}</span>
+              <span>Fiche profil</span>
             </div>
             <p className="idcard__name">{site.name}</p>
             <p className="idcard__role">{site.role}</p>
@@ -41,30 +41,28 @@ export default function Recruiters() {
               <div><dt className="mono">Expérience</dt><dd>5 ans, dont 4 en conseil</dd></div>
               <div><dt className="mono">Base</dt><dd>{site.city}, mobile</dd></div>
               <div><dt className="mono">Langues</dt><dd className="flags"><Flag id="fr" size={14} /><Flag id="es" size={14} /><Flag id="gb" size={14} /></dd></div>
-              <div><dt className="mono">Formation</dt><dd>CentraleSupélec · ESCP · Sorbonne</dd></div>
+              <div><dt className="mono">Formation</dt><dd>CentraleSupélec · Sorbonne</dd></div>
             </dl>
             <div className="idcard__logos">
               <OrgLogo id="centralesupelec" size={26} />
-              <OrgLogo id="escp" size={22} />
               <OrgLogo id="sorbonne" size={22} />
-              <OrgLogo id="bearingpoint" size={18} />
             </div>
             <div className="btn-row">
-              <Magnetic><Link className="btn btn--ink" to="/cv" data-cursor="CV">Mon CV, à la carte ↓</Link></Magnetic>
+              <Magnetic><Link className="btn btn--ink" to="/cv" data-cursor="CV">Mon CV ↓</Link></Magnetic>
               <a className="btn btn--line" href={`mailto:${site.email}?subject=${subject}`}>Proposer un échange</a>
             </div>
           </Reveal>
 
           <div className="recruit__pitch">
             <p className="mono label">En 30 secondes</p>
-            <Reveal as="ul" className="pitch" stagger={0.08} delay={0.7}>
+            <ul className="pitch">
               {site.pitch.map((p, i) => (
                 <li key={p.title}>
                   <span className="mono pitch__n">{String(i + 1).padStart(2, '0')}</span>
                   <div><h2 className="pitch__t">{p.title}</h2><p>{p.text}</p></div>
                 </li>
               ))}
-            </Reveal>
+            </ul>
             <Reveal className="looking">
               <p className="mono label">Postes visés</p>
               <ul className="chips chips--static">{site.looking.map((l) => <li key={l} className="chip">{l}</li>)}</ul>
@@ -163,7 +161,7 @@ export default function Recruiters() {
           </Reveal>
           <p className="mono label" style={{ marginTop: 40 }}>Langues</p>
           <ul className="certs">
-            {site.languages.map((l) => <li key={l.name} className="cert"><span className="cert__logo"><Flag id={l.flag} size={18} /></span><span>{l.name}</span><span className="mono">{l.level}</span></li>)}
+            {site.languages.map((l) => <li key={l.name} className="cert"><span className="cert__logo"><Flag id={l.flag} size={24} /></span><span>{l.name}</span><span className="mono">{l.level}</span></li>)}
           </ul>
         </div>
       </section>

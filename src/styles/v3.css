@@ -320,8 +320,8 @@ html.is-night .menu { z-index: 154; }
 
 /* Certifications avec logos, langues avec drapeaux */
 .certs li.cert { display: grid; grid-template-columns: 56px 1fr auto; align-items: center; gap: 14px; }
-.cert__logo { display: grid; place-items: center; height: 40px; border-radius: 8px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
-.cert__logo .org-logo { max-width: 46px; object-fit: contain; filter: none; opacity: 1; }
+.cert__logo { display: grid; place-items: center start; height: 34px; }
+.cert__logo .org-logo { max-width: 56px; object-fit: contain; filter: none; opacity: 1; }
 .flag { display: inline-block; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12); vertical-align: -2px; }
 .flags { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
 @media (max-width: 560px) { .certs li.cert { grid-template-columns: 48px 1fr; } .certs li.cert .mono { grid-column: 2; } }

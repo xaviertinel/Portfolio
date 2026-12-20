@@ -24,7 +24,7 @@ type Msg = { from: 'bot' | 'me'; text: ReactNode; raw: string; card?: Card }
 
 const CONTEXT = () => [
   `Tu es l'assistant du portfolio de ${site.name}. Réponds en 2 à 5 phrases, dans la langue de la question, avec un ton chaleureux et précis. Vouvoie. N'invente rien : si l'information n'est pas ci-dessous, propose d'écrire à ${site.email}. Ne donne jamais de numéro de téléphone.`,
-  `Statut : ${site.status}. Basé à ${site.city}.`,
+  `Basé à ${site.city}.`,
   `Parcours : ${site.experience.map((e) => `${e.title} chez ${e.org} (${e.date}) : ${e.points.join(' ; ')}`).join(' | ')}`,
   `Formation : ${site.education.map((e) => `${e.title}, ${e.org} ${e.date}`).join(' ; ')}. Certifications : ${site.certifications.map((c) => `${c.name} (${c.org})`).join(', ')}.`,
   `Langues : ${site.languages.map((l) => `${l.name} ${l.level}`).join(', ')}.`,
@@ -47,7 +47,7 @@ const L = (to: string, label: string) => <Link to={to}>{label}</Link>
 
 const INTENTS: Intent[] = [
   { k: ['bonjour', 'salut', 'hello', 'hola', 'coucou'], raw: 'salut', a: () => <>Bonjour ! Je connais le parcours, les projets et les offres de Xavier. Que cherchez-vous ?</> },
-  { k: ['dispo', 'disponible', 'disponibilite', 'available', 'libre', 'quand'], raw: 'dispo', card: { t: 'contact' }, a: () => <>{site.status}. Le plus simple : {L('/contact', 'lui écrire')}, réponse sous 48 h.</> },
+  { k: ['dispo', 'disponible', 'disponibilite', 'available', 'libre', 'quand'], raw: 'dispo', card: { t: 'contact' }, a: () => <>Le plus simple : {L('/contact', 'lui écrire')}, réponse sous 48 h.</> },
   { k: ['cv', 'resume', 'curriculum', 'telecharger', 'pdf'], raw: 'cv', card: { t: 'cv' }, a: () => <>Le CV existe en trois versions : {L('/cv?profil=energie', 'énergie')}, {L('/cv?profil=transport', 'transport')} et {L('/cv?profil=data', 'data et IA')}. Choisissez, puis « Télécharger en PDF ».</> },
   { k: ['experience', 'parcours', 'carriere', 'missions', 'clients', 'travaille'], raw: 'parcours', a: () => <>Cinq ans d’expérience : data scientist R&D chez EDF Renouvelables, puis consultant chez BearingPoint depuis 2022, avec onze missions pour EDF, Enedis, la CRE et la DGEC, SNCF Réseau, l’aéroport de La Réunion, Île-de-France Mobilités et l’ONEE. Le détail : {L('/recruteurs', 'page recruteurs')}.</> },
   { k: ['competence', 'skills', 'python', 'sql', 'power', 'stack', 'outils', 'technique'], raw: 'competences', card: { t: 'skills' }, a: () => <>Python (pandas, scikit-learn, LightGBM), SQL, Power BI, Tableau, statistiques, Monte Carlo, économétrie, fuzzy matching, et beaucoup de datavisualisation selon Storytelling with Data.</> },
@@ -63,7 +63,7 @@ const INTENTS: Intent[] = [
   { k: ['monte', 'carlo', 'borne', 'recharge', 'parking', 'irve'], raw: 'mc', card: { t: 'project', slug: 'cre-dgec-monte-carlo-irve' }, a: () => <>Le chiffrage Monte Carlo des bornes de recharge : chaque élément du chantier (borne, câble, tranchée, béton…) suit sa loi de probabilité, et la simulation donne la fourchette de coût. {L('/projets/cre-dgec-monte-carlo-irve', 'Lancer la simulation')}.</> },
   { k: ['prix', 'tarif', 'cout', 'combien', 'offre', 'mission', 'freelance', 'devis'], raw: 'offres', card: { t: 'offers' }, a: () => <>Quatre offres au forfait, du diagnostic data express (5 jours) au modèle de prévision. Tout est sur {L('/missions', 'la page missions')} ; la proposition écrite arrive sous 48 h après un appel découverte offert.</> },
   { k: ['langue', 'anglais', 'espagnol', 'english', 'spanish', 'espanol'], raw: 'langues', a: () => <>Français et espagnol, langues maternelles (double nationalité), anglais courant après deux ans à Londres.</> },
-  { k: ['formation', 'ecole', 'centrale', 'escp', 'diplome', 'etudes'], raw: 'formation', a: () => <>Ingénieur Centrale Paris (CentraleSupélec, production durable avec AgroParisTech) et double diplôme ESCP (Turin, Londres), plus des certifications Sciences Po, Mines Paris, Stanford et Polytechnique.</> },
+  { k: ['formation', 'ecole', 'centrale', 'sorbonne', 'diplome', 'etudes'], raw: 'formation', a: () => <>Ingénieur Centrale Paris (CentraleSupélec, production durable avec AgroParisTech), licences de mathématiques et de physique à Sorbonne Université, plus des certifications Sciences Po, Mines Paris, Stanford et Polytechnique.</> },
   { k: ['contact', 'mail', 'email', 'joindre', 'ecrire', 'appeler', 'telephone'], raw: 'contact', card: { t: 'contact' }, a: () => <>Par e-mail : <a href={`mailto:${site.email}`}>{site.email}</a>, ou via {L('/contact', 'le formulaire')}. Réponse sous 48 h.</> },
   { k: ['jeu', 'jouer', 'game', 'blackout'], raw: 'jeu', card: { t: 'game' }, a: () => <>Le jeu Black-out : la fréquence du réseau chute, votre souris devient une lampe torche, trouvez douze postes cachés. Le bouton « Jouer » est en haut de la page.</> },
   { k: ['livre', 'lecture', 'bibliotheque', 'lire', 'recommandation'], raw: 'livres', a: () => <>Trente et un livres commentés, de Fondation aux essais sur l’énergie : {L('/bibliotheque', 'la bibliothèque')}.</> },
@@ -103,15 +103,12 @@ function ChatCard({ card, close }: { card: Card; close: () => void }) {
     )
   }
   if (card.t === 'cv') return (
-    <div className="ccard">
-      <span className="mono">CV à la carte</span>
-      <div className="ccard__row">
-        {[['energie', 'Énergie'], ['transport', 'Transport'], ['data', 'Data et IA']].map(([id, label]) => (
-          <Link key={id} to={`/cv?profil=${id}`} className="ccard__btn" onClick={close}>{label}</Link>
-        ))}
-      </div>
-    </div>
+    <Link to="/cv" className="ccard" onClick={close}>
+      <span className="mono">Curriculum vitae</span>
+      <span className="ccard__cta">Voir et télécharger le CV →</span>
+    </Link>
   )
+
   if (card.t === 'offers') return (
     <div className="ccard">
       <span className="mono">Offres au forfait</span>
@@ -147,7 +144,6 @@ function ContactCard({ close }: { close: () => void }) {
   const [copied, setCopied] = useState(false)
   return (
     <div className="ccard">
-      <span className="mono"><i className="ccard__live" aria-hidden="true" /> {site.status}</span>
       <b className="ccard__mail">{site.email}</b>
       <div className="ccard__row">
         <button type="button" className="ccard__btn" onClick={() => navigator.clipboard?.writeText(site.email).then(() => setCopied(true))}>{copied ? 'Copié' : 'Copier'}</button>

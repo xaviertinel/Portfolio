@@ -1,4 +1,5 @@
 import type { OrgKey, ToolKey } from './tools'
+import type { IconName } from '../components/Icon'
 
 // ────────────────────────────────────────────────────────────────
 //  AJOUTER UN PROJET
@@ -32,6 +33,8 @@ export type Project = {
   skill: string
   /** Métiers concernés */
   jobs: string
+  /** Compétences mises en œuvre, avec leur icône (trois ou quatre) */
+  skills: [IconName, string][]
   context: string
   approach: string[]
   result: string
@@ -58,6 +61,7 @@ export const projects: Project[] = [
     kind: 'Data & BI',
     skill: 'Datavisualisation décisionnelle',
     jobs: 'Directions des opérations, responsables maintenance, pièces de rechange',
+    skills: [['team', 'Ateliers avec le terrain'], ['target', 'Référentiel d’indicateurs'], ['broom', 'Nettoyage de données'], ['bars', 'Datavisualisation']],
     context:
       "Le parc nucléaire français compte 18 centres nucléaires de production d'électricité (CNPE) et 57 réacteurs, répartis en paliers techniques (900, 1 300, 1 450 MW, EPR). Chaque site suivait ses propres indicateurs de maintenance avec ses propres définitions : impossible de comparer les sites, donc difficile d'arbitrer les moyens au niveau national.",
     approach: [
@@ -103,6 +107,7 @@ export const projects: Project[] = [
     kind: 'Stratégie',
     skill: 'Recherche appliquée et modélisation économique',
     jobs: 'Gestionnaires de flottes, directions RSE et achats, transporteurs',
+    skills: [['flask', 'Recherche appliquée'], ['scatter', 'Statistiques d’usage'], ['calc', 'Coût total de possession'], ['car', 'Électrification de flottes']],
     context:
       "Enedis électrifie sa flotte d'intervention : des véhicules utilitaires qui roulent chaque jour sur le réseau, en ville, en zone rurale, en astreinte la nuit. L'objectif est connu. La difficulté, c'est d'y arriver sans qu'une seule intervention soit retardée.",
     approach: [
@@ -150,6 +155,7 @@ export const projects: Project[] = [
     kind: 'Machine learning',
     skill: 'IA appliquée à la qualité des données',
     jobs: 'Directions financières, contrôle de gestion, gestion d’actifs',
+    skills: [['link', 'Rapprochement flou'], ['text', 'Normalisation de libellés'], ['scales', 'Score multicritère'], ['team', 'Entretiens métier']],
     context:
       "L'Office national de l'électricité et de l'eau potable gère des actifs sur tout le Maroc : production, transport, distribution, foncier. L'inventaire physique et le registre des immobilisations dans SAP avaient divergé au fil des années : libellés abrégés, centres de coût réorganisés, pièces regroupées ou éclatées. Plus de 100\u00a0M€ d'encours anciens ne pouvaient être ni confirmés ni sortis du bilan.",
     approach: [
@@ -194,6 +200,7 @@ export const projects: Project[] = [
     kind: 'Machine learning',
     skill: 'Prévision et sélection de modèles',
     jobs: 'Exploitants éoliens, développeurs de projets, maintenance',
+    skills: [['line', 'Séries temporelles'], ['wind', 'Données météo par API'], ['brain', 'Sélection de modèles'], ['bars', 'Restitution Tableau']],
     context:
       "Un parc éolien vit de prévisions : combien produire demain pour le marché, combien sur vingt ans pour financer le projet, quand arrêter les machines avant un orage. Chaque question a sa propre échelle de temps et son propre coût d'erreur : il n'existe pas un modèle unique qui les sert toutes.",
     approach: [
@@ -238,6 +245,7 @@ export const projects: Project[] = [
     kind: 'Machine learning',
     skill: 'Simulation et quantification de l’incertitude',
     jobs: 'Gestionnaires de réseau, bailleurs, gestionnaires de parkings, collectivités',
+    skills: [['dice', 'Simulation Monte Carlo'], ['fx', 'Lois de probabilité'], ['gauge', 'Analyse de sensibilité'], ['brain', 'Prévision par ML']],
     context:
       "Le coût d'une infrastructure de recharge dépend de mille détails : nombre de places, distance au tableau électrique, longueur de câble, parking intérieur ou extérieur, puissance appelée, besoin de renforcer le raccordement. Un chiffrage unique « au doigt mouillé » est presque toujours faux. La régulation avait besoin d'une fourchette crédible, avec ses bornes basse et haute.",
     approach: [
@@ -282,6 +290,7 @@ export const projects: Project[] = [
     kind: 'Produit',
     skill: 'Synthèse stratégique',
     jobs: 'Directions RSE, achats, immobilier, services généraux',
+    skills: [['leaf', 'Bilan carbone'], ['recycle', 'Analyse de cycle de vie'], ['search', 'Benchmark RSE'], ['doc', 'Spécification produit']],
     context:
       "Un bilan carbone dit combien une organisation émet. Il ne dit pas quoi faire ensuite, ni à quel rythme. France Travail voulait un outil pour piloter sa trajectoire bas carbone, avec une contrainte forte : un déploiement statique, sans serveur ni hébergement de données.",
     approach: [
@@ -326,6 +335,7 @@ export const projects: Project[] = [
     kind: 'Data & BI',
     skill: 'Qualité des données',
     jobs: 'Directions financières, patrimoine, data management',
+    skills: [['shield', 'Qualité des données'], ['scales', 'Notation multicritère'], ['layers', 'Scénarios de pondération'], ['doc', 'Mode opératoire']],
     context:
       "Avant de créer le SI « Système de Hiérarchisation par la Valeur », qui classe les futurs travaux d’investissement, SNCF Réseau voulait éprouver les règles à automatiser. Chaque projet de rénovation des voies devait être noté sur cinq critères : sollicitation par le service, état de la voie, coût de rénovation, impact carbone et sécurité des installations. Pour un même projet, les informations étaient réparties dans cinq outils.",
     approach: [
@@ -368,6 +378,7 @@ export const projects: Project[] = [
     kind: 'Data & BI',
     skill: 'Tests statistiques',
     jobs: 'Directions industrielles, R&D, investissements',
+    skills: [['fx', 'Tests statistiques'], ['euro', 'VAN, TRI, VaR'], ['dice', 'Monte Carlo'], ['target', 'Aide à la décision']],
     context:
       "Arkema voulait un premier contrôle, rapide et chiffré, de la rentabilité des projets d’usines de recyclage. L’outil s’appuie sur une base mondiale d’usines existantes et sur l’analyse statistique des procédés de recyclage des plastiques.",
     approach: [
@@ -408,6 +419,7 @@ export const projects: Project[] = [
     kind: 'Stratégie',
     skill: 'Régression et diagnostics',
     jobs: 'Régies et syndicats d’eau, collectivités, directions financières',
+    skills: [['line', 'Régression'], ['euro', 'Tarification'], ['doc', 'Cahier des charges'], ['team', 'Ateliers de notation']],
     context:
       "La gestion de l’eau de la Métropole de Lyon est passée en service public. Il fallait choisir l’outil qui structurerait le SI usagers, et revoir une tarification exposée aux sécheresses.",
     approach: [
@@ -448,6 +460,7 @@ export const projects: Project[] = [
     kind: 'Data & BI',
     skill: 'Analyse exploratoire',
     jobs: 'Aéroports, compagnies, collectivités, tourisme',
+    skills: [['plane', 'Données de vols'], ['gauge', 'Indicateurs de connectivité'], ['timer', 'Optimisation des escales'], ['bars', 'Tableau de bord']],
     context:
       "L’aéroport voulait augmenter le nombre de passagers en améliorant sa connectivité : quelles destinations ouvrir, et comment raccourcir les trajets qui passent par une escale ?",
     approach: [
@@ -487,6 +500,7 @@ export const projects: Project[] = [
     kind: 'Produit',
     skill: 'Sens du produit',
     jobs: 'Éducation, produit',
+    skills: [['game', 'Game design'], ['code', 'Moteur canvas'], ['spark', 'Sens du produit']],
     context:
       "Faire aimer les maths sans exercices : estimer une pente, trouver le nombre premier, viser un angle, le tout en quelques secondes, avec une anecdote sur votre score à la fin.",
     approach: [

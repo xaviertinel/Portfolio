@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Views } from './ui'
 import { useSearchParams } from 'react-router-dom'
 import { MODELS, MFAMS, type MId } from '../data/mlModels'
 import { rmse } from '../lib/ml'
@@ -100,6 +101,7 @@ export default function Wind() {
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const c = cases[ci]
   const [m, setM] = useState<MId>(c.pick)
+  const [tab, setTab] = useState<'test' | 'board'>('test')
   const [, bump] = useState(0)
   const [ts, setTs] = useState<TStatus>({ state: 'idle', backend: '', ms: null })
   useEffect(() => onStatus(setTs), [])
@@ -168,6 +170,7 @@ export default function Wind() {
         <p className="wd__lesson">{c.lesson}.</p>
       </header>
 
+      <Views value={tab} onChange={setTab} options={[{ id: 'test', label: 'Essayer un modèle' }, { id: 'board', label: 'Classement et fiche du modèle' }]} />
       <div className="wd__models" role="group" aria-label="Modèle affiché">
         {c.models.map((k) => (
           <button key={k} type="button" className={`wd__chip${k === m ? ' is-on' : ''}${k === c.pick ? ' is-pick' : ''}`} onClick={() => setM(k)} aria-pressed={k === m}>
@@ -177,7 +180,7 @@ export default function Wind() {
         ))}
       </div>
 
-      <div className="wd__body">
+      {tab === 'test' && <div className="wd__body">
         <figure className="wd__fig">
           {out ? <Chart c={c} out={out} m={m} /> : (
             <div className="wd__wait">
@@ -199,20 +202,10 @@ export default function Wind() {
           </div>
           {ratio != null && <p className={`wd__ratio${ratio > 1.03 ? ' is-worse' : ratio < 0.97 ? ' is-better' : ''}`}>{ratio > 1.03 ? `${fmt(ratio, 1)} × l’erreur du modèle recommandé` : ratio < 0.97 ? `${fmt((1 - ratio) * 100)} % d’erreur en moins que le recommandé, mais lisez pourquoi on ne le retient pas` : 'Au niveau du modèle recommandé'}</p>}
           <p className="wd__note">{c.notes[m]}</p>
-          <p className="wd__idea"><span className="mono">Principe</span> {info.idea}</p>
-          <div className="wd__pc">
-            <div><span className="mono">Forces</span><ul>{info.pros.map((t) => <li key={t}>{t}</li>)}</ul></div>
-            <div><span className="mono">Faiblesses</span><ul>{info.cons.map((t) => <li key={t}>{t}</li>)}</ul></div>
-          </div>
-          <p className="wd__unc"><span className="mono">Incertitude</span> {m === 'timestral' ? 'Native : le modèle sort 21 quantiles, la bande va du 10e au 90e centile.' : c.kind === 'clf' ? 'Le modèle donne une probabilité, notée par le score de Brier (0 = parfait).' : c.kind === 'time' ? 'Bande tirée d’un test rétrospectif : on rejoue la prévision une période plus tôt et on mesure l’erreur, pas à pas.' : m === 'gp' ? 'Native : chaque point a son écart type, qui grandit loin des données.' : 'Bande conforme : 80 % des erreurs sur un jeu de calibration mis de côté tiennent dedans.'}</p>
         </aside>
-      </div>
+      </div>}
 
-      <div className="wd__why">
-        <p className="mono">★ Pourquoi {MODELS[c.pick].name} ici</p>
-        <p>{c.pickWhy}</p>
-      </div>
-
+      {tab === 'board' && <div className="wd__boardview">
       <div className="wd__board">
         <p className="mono wd__bt">Tous les modèles, même jeu de test · {c.metric}</p>
         <ol className="lb__list">
@@ -226,6 +219,20 @@ export default function Wind() {
         </ol>
         <p className="wd__foot">Données simulées pour l’illustration, formes réalistes. Chaque modèle est réellement entraîné dans votre navigateur ; le score se lit à la décimale près, l’ordre peut varier d’un cas réel à l’autre. Le meilleur score brut n’est pas toujours le bon choix : lisibilité, extrapolation et coût de maintenance comptent aussi.</p>
       </div>
+      <aside className="wd__fiche">
+        <div className="wd__why">
+          <p className="mono">★ Pourquoi {MODELS[c.pick].name} ici</p>
+          <p>{c.pickWhy}</p>
+        </div>
+        <p className="mono wd__fam">Fiche · {info.name}</p>
+        <p className="wd__idea"><span className="mono">Principe</span> {info.idea}</p>
+        <div className="wd__pc">
+          <div><span className="mono">Forces</span><ul>{info.pros.map((t) => <li key={t}>{t}</li>)}</ul></div>
+          <div><span className="mono">Faiblesses</span><ul>{info.cons.map((t) => <li key={t}>{t}</li>)}</ul></div>
+        </div>
+        <p className="wd__unc"><span className="mono">Incertitude</span> {m === 'timestral' ? 'Native : le modèle sort 21 quantiles, la bande va du 10e au 90e centile.' : c.kind === 'clf' ? 'Le modèle donne une probabilité, notée par le score de Brier (0 = parfait).' : c.kind === 'time' ? 'Bande tirée d’un test rétrospectif : on rejoue la prévision une période plus tôt et on mesure l’erreur, pas à pas.' : m === 'gp' ? 'Native : chaque point a son écart type, qui grandit loin des données.' : 'Bande conforme : 80 % des erreurs sur un jeu de calibration mis de côté tiennent dedans.'}</p>
+      </aside>
+      </div>}
     </div>
   )
 }

@@ -4,7 +4,7 @@ import { fmt, rng } from '../lib/util'
 import { LAW_INFO, convert, density, draw, moments, type Law, type LawType } from '../lib/laws'
 import { reduced } from '../lib/motion'
 import { Icon, type IconName } from '../components/Icon'
-import { Tile } from './ui'
+import { Tile, Views } from './ui'
 
 // ────────────────────────────────────────────────────────────────
 //  Chiffrer un parking équipé de bornes quand on n'a pas l'historique.
@@ -203,6 +203,7 @@ export default function Parking() {
   const [n, setN] = useState(5000)
   const [shown, setShown] = useState(5000)
   const [seed, setSeed] = useState(1)
+  const [tab, setTab] = useState<'model' | 'sim' | 'lesson'>('model')
   const raf = useRef(0)
 
   const run = useMemo(() => simulate(laws, n, seed), [laws, n, seed])
@@ -259,7 +260,10 @@ export default function Parking() {
 
   return (
     <div className="demo pk">
-      <div className="pk__top">
+      <Views value={tab} onChange={setTab} options={[
+        { id: 'model', label: 'Modéliser chaque poste' }, { id: 'sim', label: 'Simuler le chantier' }, { id: 'lesson', label: 'Ce qu’il faut retenir' },
+      ]} />
+      {tab === 'model' && <div className="pk__top">
         <div className="pk__planwrap">
           <Plan sel={sel} hot={hot} onPick={pick} onHot={setHot} />
           <div className="pk__list" role="group" aria-label="Éléments du chantier">
@@ -289,10 +293,11 @@ export default function Parking() {
             <p>{item.why}</p>
             {!isDefault && <button type="button" className="chip" onClick={() => setLaws((o) => ({ ...o, [sel]: DEFAULT[sel] }))}>Revenir à la loi par défaut</button>}
           </div>
+          <button type="button" className="btn btn--ink pk__go" onClick={() => { setTab('sim'); play() }}><Icon name="dice" size={18} weight="regular" /> Simuler 5 000 chantiers →</button>
         </aside>
-      </div>
+      </div>}
 
-      <div className="pk__sim">
+      {tab === 'sim' && <div className="pk__sim">
         <div className="pk__simhead">
           <button type="button" className="btn btn--ink pk__go" onClick={play}><Icon name="dice" size={18} weight="regular" /> Lancer la simulation</button>
           <div className="seg" role="group" aria-label="Nombre de tirages">
@@ -300,6 +305,7 @@ export default function Parking() {
           </div>
           <p className="mono pk__count">{fmt(view.length)} chantier{view.length > 1 ? "s" : ""} simulé{view.length > 1 ? "s" : ""}</p>
         </div>
+        <div className="pk__simgrid">
         <svg viewBox="0 0 960 230" className="pk__hist" role="img" aria-label="Distribution du coût total simulé">
           {hist.map((v, i) => {
             const x0 = 20 + (i / BINS) * HW, x1 = 20 + ((i + 1) / BINS) * HW
@@ -320,12 +326,6 @@ export default function Parking() {
           <line x1="20" x2={20 + HW} y1="198" y2="198" className="pk__axis" />
           {[0, 0.25, 0.5, 0.75, 1].map((f) => <text key={f} x={20 + f * HW} y="216" className="pk__ax" textAnchor="middle">{fmt((run.lo + f * (run.hi - run.lo)) / 1000)} k€</text>)}
         </svg>
-        <div className="demo__kpis">
-          <Tile tone="blue" label="P50 : une chance sur deux de faire mieux" value={`${fmt(P50 / 1000, 1)} k€`} />
-          <Tile label="fourchette P10 à P90" value={`${fmt(P10 / 1000, 0)} à ${fmt(P90 / 1000, 0)} k€`} />
-          <Tile tone="gold" label={`chiffrage à la louche, dépassé dans ${fmt(over * 100)} % des cas`} value={`${fmt(louche / 1000, 1)} k€`} />
-          <Tile label="provision prudente (P90 − P50)" value={`+${fmt((P90 - P50) / 1000, 1)} k€`} />
-        </div>
         <div className="pk__contrib">
           <p className="mono pk__k">Ce qui fait varier le total (part de la variance)</p>
           {contrib.slice(0, 7).map(({ it, share, mean }) => (
@@ -336,9 +336,16 @@ export default function Parking() {
             </button>
           ))}
         </div>
-      </div>
+        </div>
+        <div className="demo__kpis">
+          <Tile tone="blue" label="P50 : une chance sur deux de faire mieux" value={`${fmt(P50 / 1000, 1)} k€`} />
+          <Tile label="fourchette P10 à P90" value={`${fmt(P10 / 1000, 0)} à ${fmt(P90 / 1000, 0)} k€`} />
+          <Tile tone="gold" label={`chiffrage à la louche, dépassé dans ${fmt(over * 100)} % des cas`} value={`${fmt(louche / 1000, 1)} k€`} />
+          <Tile label="provision prudente (P90 − P50)" value={`+${fmt((P90 - P50) / 1000, 1)} k€`} />
+        </div>
+      </div>}
 
-      <div className="pk__lesson">
+      {tab === 'lesson' && <div className="pk__lesson">
         <div>
           <p className="mono">Ce que montre la démo</p>
           <p>Le chiffrage « à la louche » additionne la valeur la plus probable de chaque poste. Il sort presque toujours trop bas, parce que les surcoûts rares (renforcement du raccordement, aléas, tranchée plus longue) ne se compensent pas. Le Monte Carlo les additionne tels quels et donne une fourchette qu’on peut défendre, même sans historique.</p>
@@ -348,7 +355,7 @@ export default function Parking() {
           <p>Pas assez de données pour prévoir un coût, un délai ou une production ? On découpe le problème, on modélise chaque élément avec les experts du métier, et la simulation fait le reste.</p>
           <Link className="btn btn--line" to="/contact?sujet=mission">En parler</Link>
         </div>
-      </div>
+      </div>}
     </div>
   )
 }

@@ -17,9 +17,9 @@ type Item = { id: string; group: string; label: string; hint?: string; run?: () 
 
 /** Questions fréquentes : réponses immédiates, sans serveur. */
 const FAQ: { q: string; a: string; k: string }[] = [
-  { q: 'Qui est Xavier en une phrase ?', a: "Ingénieur Centrale Paris et ESCP, cinq ans de conseil en stratégie et de data science dans l'énergie et le transport : il transforme des données volumineuses en décisions.", k: 'qui profil resume bio' },
+  { q: 'Qui est Xavier en une phrase ?', a: "Ingénieur Centrale Paris, cinq ans de conseil en stratégie et de data science dans l'énergie et le transport : il transforme des données volumineuses en décisions.", k: 'qui profil resume bio' },
   { q: 'Quelles compétences techniques ?', a: 'Python (pandas, scikit-learn, LightGBM), SQL, Power BI, Tableau, statistiques, Monte Carlo, économétrie, machine learning, datavisualisation.', k: 'competences stack python sql power bi' },
-  { q: 'Est-il disponible ?', a: `${site.status}. Écrivez à ${site.email}, réponse sous 48 h.`, k: 'disponible disponibilite recrutement cdi mission freelance' },
+  { q: 'Est-il disponible ?', a: `Le plus simple : écrire à ${site.email}, réponse sous 48 h.`, k: 'disponible disponibilite recrutement cdi mission freelance' },
   { q: 'Quels clients ?', a: 'EDF (nucléaire et renouvelables), Enedis, la CRE et la DGEC, SNCF Réseau, l’aéroport de La Réunion, Île-de-France Mobilités et l’ONEE au Maroc.', k: 'clients references entreprises' },
   { q: 'Les démos utilisent-elles des données clients ?', a: 'Non. Les démos utilisent des données publiques (sources citées) ou fictives, signalées sur chaque projet.', k: 'donnees confidentialite demo client' },
   { q: 'Quelles langues ?', a: 'Français et espagnol (langues maternelles, double nationalité), anglais courant.', k: 'langues anglais espagnol' },

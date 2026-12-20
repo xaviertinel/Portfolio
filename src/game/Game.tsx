@@ -25,7 +25,7 @@ export const POSTES: { id: string; to: string; where: string }[] = [
   { id: 'articles', to: '/articles', where: 'Articles' },
   { id: 'ressources', to: '/ressources', where: 'Ressources' },
   { id: 'contact', to: '/contact', where: 'Contact' },
-  { id: 'cv', to: '/cv', where: 'CV à la carte' },
+  { id: 'cv', to: '/cv', where: 'le CV' },
   { id: 'bibliotheque', to: '/bibliotheque', where: 'Bibliothèque' },
   { id: 'livre-d-or', to: '/livre-d-or', where: 'Livre d’or' },
   ...projects.map((p) => ({ id: `projet-${p.slug}`, to: `/projets/${p.slug}`, where: `Projet « ${p.short} »` })),

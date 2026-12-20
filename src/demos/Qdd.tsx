@@ -207,7 +207,7 @@ export default function Qdd() {
         ))}
       </ol>
 
-      <div className="qd__main">
+      <div className={`qd__main${['rename', 'miss', 'out', 'rev', 'dummy', 'score'].includes(step.id) ? ' is-wide' : ''}`}>
         <header className="qd__head">
           <p className="mono qd__k">Étape {cur + 1} sur 9 {applied && <b>· appliquée</b>}</p>
           <h3 className="qd__t">{step.t}</h3>
@@ -409,6 +409,8 @@ function Missing({ rows, after, truth, miss, setMiss }: { rows: Row[]; after: Ro
         <ul className="qd__bytype">
           {TYPES.map((t, i) => <li key={t}><span>{t}</span><span className="qd__bt"><i style={{ width: `${byType[i] * 100}%` }} /></span><b className="mono">{fmt(byType[i] * 100)} %</b></li>)}
         </ul>
+        </div>
+        <div className="qd__mside">
         <Seg label="Stratégie pour les manquants" value={miss} onChange={setMiss} options={[{ id: 'drop', label: 'Supprimer les lignes' }, { id: 'median', label: 'Médiane globale' }, { id: 'group', label: 'Médiane par type' }]} />
         <div className="demo__kpis">
           <Tile label="lignes gardées" value={fmt(after.length)} />

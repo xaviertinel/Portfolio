@@ -6,6 +6,7 @@ import { gsap, reduced, useGSAP } from '../lib/motion'
 import { OrgLogo, ToolRow } from '../components/Logos'
 import { Counter, Magnetic, Reveal, SplitTitle } from '../components/Motion'
 import { Kwh } from '../game/Game'
+import { Icon } from '../components/Icon'
 
 /** Affiche une valeur chiffrée animée quand c'est possible (« 50+ », « 75 M€ »), sinon telle quelle. */
 function Metric({ value }: { value: string }) {
@@ -24,7 +25,7 @@ export default function ProjectDetail() {
   useGSAP(() => {
     if (reduced()) return
     gsap.from('.demo-frame', {
-      clipPath: 'inset(8% 6% 8% 6%)', duration: 1.2, ease: 'expo.out',
+      clipPath: 'inset(4% 3% 4% 3%)', duration: 1, ease: 'expo.out',
       scrollTrigger: { trigger: '.demo-frame', start: 'top 85%', once: true },
     })
   }, { scope: ref, dependencies: [slug] })
@@ -36,87 +37,99 @@ export default function ProjectDetail() {
 
   return (
     <article ref={ref} className="page case">
-      <div className="shell rel">
+      {/* Écran 1 : l'essentiel en un coup d'œil */}
+      <header className="shell case__intro rel">
         <Kwh id={`projet-${p.slug}`} style={{ top: 30, right: '4%' }} />
-        <Reveal className="case__crumbs mono" delay={0.4}>
-          <Link to="/projets">Projets</Link>
-          <span>/</span>
-          <span>{String(i + 1).padStart(2, '0')}</span>
-          <span className="case__kind">{p.kind}</span>
-        </Reveal>
-
-        <div className="case__head">
+        <div className="case__main">
+          <Reveal className="case__crumbs mono" delay={0.3}>
+            <Link to="/projets">Projets</Link>
+            <span>/</span>
+            <span>{String(i + 1).padStart(2, '0')}</span>
+            <span className="case__kind">{p.kind}</span>
+          </Reveal>
           <div className="case__client">
-            {p.org ? <OrgLogo id={p.org} size={40} className="is-color" target="site" /> : <span className="mono">{p.client}</span>}
+            {p.org ? <OrgLogo id={p.org} size={38} className="is-color" target="site" /> : <span className="case__clientname">{p.client}</span>}
           </div>
-          <SplitTitle className="case__title" delay={0.5}>{p.title}</SplitTitle>
-          <Reveal delay={0.8}><p className="case__tagline">{p.tagline}</p></Reveal>
-        </div>
-
-        <Reveal as="dl" className="case__meta" stagger={0.06} delay={0.6}>
-          <div><dt className="mono">Client</dt><dd>{p.client}</dd></div>
-          <div><dt className="mono">Rôle</dt><dd>{p.role}</dd></div>
-          <div><dt className="mono">Période</dt><dd>{p.year}</dd></div>
-          <div><dt className="mono">Secteur</dt><dd>{p.sector}</dd></div>
-          <div><dt className="mono">Compétence</dt><dd>{p.skill}</dd></div>
-          <div><dt className="mono">Pour qui</dt><dd>{p.jobs}</dd></div>
-        </Reveal>
-      </div>
-
-      <section className="shell case__demo" aria-labelledby="demo-title">
-        <div className="demo-frame">
-          <header className="demo-frame__bar mono">
-            <span className="demo-frame__dot" aria-hidden="true" />
-            <span id="demo-title">Démo interactive · {p.short}</span>
-            <span className={`demo-frame__tag is-${p.data.nature}`}>{NATURE[p.data.nature]}</span>
-          </header>
-          <p className="demo-frame__note"><span className="mono">Essayez :</span> {p.demoNote}</p>
-          <div className="demo-frame__body"><Demo /></div>
-          <div className="demo-frame__data">
-            <p><span className="mono">Données · {NATURE[p.data.nature]}</span> {p.data.note}</p>
-            {p.data.sources.length > 0 && (
-              <ul className="sources">
-                {p.data.sources.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer">{s.label} ↗</a></li>)}
-              </ul>
-            )}
-          </div>
-          <span className="corner corner--tl" aria-hidden="true" />
-          <span className="corner corner--tr" aria-hidden="true" />
-          <span className="corner corner--bl" aria-hidden="true" />
-          <span className="corner corner--br" aria-hidden="true" />
-        </div>
-      </section>
-
-      <section className="shell case__metrics" aria-label="Chiffres clés">
-        {p.metrics.map((m) => (
-          <div key={m.label} className="kpi">
-            <span className="kpi__v"><Metric value={m.value} /></span>
-            <span className="kpi__l">{m.label}</span>
-          </div>
-        ))}
-      </section>
-
-      <section className="shell case__story">
-        <Reveal className="case__block">
-          <p className="mono label">(01) Le problème</p>
-          <p className="case__lead">{p.context}</p>
-        </Reveal>
-        <div className="case__block">
-          <Reveal><p className="mono label">(02) La démarche</p></Reveal>
-          <Reveal as="ol" className="steps" stagger={0.08}>
-            {p.approach.map((a, k) => (
-              <li key={a}><span className="mono steps__n">{String(k + 1).padStart(2, '0')}</span><span>{a}</span></li>
-            ))}
+          <SplitTitle className="case__title" delay={0.4}>{p.title}</SplitTitle>
+          <Reveal delay={0.6}><p className="case__tagline">{p.tagline}</p></Reveal>
+          <Reveal className="case__jump" delay={0.75}>
+            <a href="#demo" className="btn btn--ink" onClick={(e) => { e.preventDefault(); document.getElementById('demo')?.scrollIntoView({ behavior: 'smooth' }) }}>Essayer la démo ↓</a>
+            <span className={`case__nature mono is-${p.data.nature}`}>{NATURE[p.data.nature]}</span>
           </Reveal>
         </div>
-        <Reveal className="case__block">
-          <p className="mono label">(03) Le résultat</p>
-          <p className="case__lead">{p.result}</p>
+
+        <Reveal as="aside" className="case__sheet" delay={0.5} aria-label="Fiche projet">
+          <dl className="case__facts">
+            <div><dt className="mono">Rôle</dt><dd>{p.role}</dd></div>
+            <div><dt className="mono">Période</dt><dd>{p.year}</dd></div>
+            <div><dt className="mono">Secteur</dt><dd>{p.sector}</dd></div>
+            <div><dt className="mono">Pour qui</dt><dd>{p.jobs}</dd></div>
+          </dl>
+          <div className="case__sheetblock">
+            <p className="mono">Compétences</p>
+            <ul className="skillchips">
+              {p.skills.map(([icon, label]) => <li key={label}><Icon name={icon} size={18} weight="duotone" />{label}</li>)}
+            </ul>
+          </div>
+          <div className="case__sheetblock">
+            <p className="mono">Outils</p>
+            <ToolRow ids={p.tools} />
+          </div>
         </Reveal>
-        <Reveal className="case__block">
-          <p className="mono label">(04) Outils</p>
-          <ToolRow ids={p.tools} />
-        </Reveal>
+      </header>
+
+      {/* Écran 2 : la démo, tenue dans la hauteur de la fenêtre */}
+      <section id="demo" className="shell case__demo" aria-labelledby="demo-title">
+        <div className="demo-frame">
+          <header className="demo-frame__bar">
+            <span className="demo-frame__dot" aria-hidden="true" />
+            <span id="demo-title" className="mono">Démo · {p.short}</span>
+            <span className="demo-frame__note"><b className="mono">Essayez :</b> {p.demoNote}</span>
+          </header>
+          <div className="demo-frame__body"><Demo /></div>
+          <details className="demo-frame__data">
+            <summary>
+              <span className={`mono demo-frame__tag is-${p.data.nature}`}>{NATURE[p.data.nature]}</span>
+              <span className="demo-frame__more">D’où viennent les données{p.data.sources.length > 0 && ` · ${p.data.sources.length} source${p.data.sources.length > 1 ? 's' : ''}`}</span>
+            </summary>
+            <p className="demo-frame__src">{p.data.note}</p>
+            {p.data.sources.length > 0 && (
+              <ul className="sources">
+                {p.data.sources.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer">{s.label}</a></li>)}
+              </ul>
+            )}
+          </details>
+        </div>
+      </section>
+
+      {/* Écran 3 : le problème, la démarche, le résultat */}
+      <section className="shell case__story" aria-label="Le projet en détail">
+        <div className="case__kpis">
+          {p.metrics.map((m) => (
+            <div key={m.label} className="kpi">
+              <span className="kpi__v"><Metric value={m.value} /></span>
+              <span className="kpi__l">{m.label}</span>
+            </div>
+          ))}
+        </div>
+        <div className="case__cols">
+          <Reveal className="case__block">
+            <p className="mono label"><Icon name="warn" size={16} weight="duotone" /> Le problème</p>
+            <p className="case__lead">{p.context}</p>
+          </Reveal>
+          <div className="case__block">
+            <p className="mono label"><Icon name="tree" size={16} weight="duotone" /> La démarche</p>
+            <Reveal as="ol" className="steps" stagger={0.05}>
+              {p.approach.map((a, k) => (
+                <li key={a}><span className="mono steps__n">{String(k + 1).padStart(2, '0')}</span><span>{a}</span></li>
+              ))}
+            </Reveal>
+          </div>
+          <Reveal className="case__block case__block--result">
+            <p className="mono label"><Icon name="check" size={16} weight="duotone" /> Le résultat</p>
+            <p className="case__lead">{p.result}</p>
+          </Reveal>
+        </div>
       </section>
 
       <section className="shell case__cta">

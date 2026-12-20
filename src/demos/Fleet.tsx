@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { fmt, gauss, path, rng, scale } from '../lib/util'
-import { H, M, Plot, Range, Seg, Tile, W, ticks } from './ui'
+import { H, M, Plot, Range, Tile, Views, W, ticks } from './ui'
 
 // ────────────────────────────────────────────────────────────────
 //  Taxe annuelle incitative (TAI) : barème officiel, loi de finances
@@ -113,12 +113,18 @@ function Tai() {
 
   return (
     <div className="tai">
-      <div className="demo__controls demo__controls--grid">
+      <div className="tai__left">
+      <div className="demo__controls demo__controls--stack">
         <Range label="Véhicules légers dans la flotte" value={fleet} min={50} max={3000} step={10} onChange={setFleet} />
         <Range label="Part actuelle de véhicules à faibles émissions" value={share} min={0} max={60} unit=" %" onChange={setShare} />
         <Range label="Taux de renouvellement annuel" value={renew} min={5} max={40} unit=" %" onChange={setRenew} />
         <Range label="Part d’électriques dans vos achats (scénario)" value={ev} min={0} max={100} step={5} unit=" %" onChange={setEv} />
       </div>
+      <p className="tai__formula mono">Taxe = tarif unitaire ({fmt(TARIFF[year])} € en {year}) × écart à l’objectif, en véhicules × taux de renouvellement</p>
+      <p className="tai__note">Attention aux raccourcis : on lit souvent « 4 000 € par véhicule manquant ». Le taux de renouvellement réduit fortement le montant réel ; en revanche, la cible grimpe vite (48 % en 2030) et le tarif passe à 5 000 € dès 2027. Estimation indicative, à confirmer avec votre fiscaliste.</p>
+      <Link className="link-arrow" to="/contact?sujet=flotte">Parler de ma flotte →</Link>
+      </div>
+      <div className="tai__right">
       {fleet < 100 ? (
         <p className="tai__note">Sous 100 véhicules légers, votre entreprise n’est pas redevable de la taxe. Les objectifs restent un bon repère pour anticiper.</p>
       ) : (
@@ -139,8 +145,7 @@ function Tai() {
           <p className="demo__legend"><span className="key key--b" /> sans électrifier <span className="key key--a" /> avec votre scénario d’achats</p>
         </>
       )}
-      <p className="tai__formula mono">Taxe = tarif unitaire ({fmt(TARIFF[year])} € en {year}) × écart à l’objectif, en véhicules × taux de renouvellement</p>
-      <p className="tai__note">Attention aux raccourcis : on lit souvent « 4 000 € par véhicule manquant ». Le taux de renouvellement réduit fortement le montant réel ; en revanche, la cible grimpe vite (48 % en 2030) et le tarif passe à 5 000 € dès 2027. Estimation indicative, à confirmer avec votre fiscaliste.</p>
+      </div>
     </div>
   )
 }
@@ -174,11 +179,9 @@ export default function Fleet() {
   const list = EXPS.filter((e) => cat === 'Tout' || e.theme === cat)
   return (
     <div className="demo fleet">
-      <div className="demo__controls">
-        <Seg label="Vue" value={tab} onChange={setTab} options={[
-          { id: 'tai', label: 'Coût de ne pas électrifier' }, { id: 'rex', label: 'Retours d’expérience publics' }, { id: 'usage', label: 'Usages réels' },
-        ]} />
-      </div>
+      <Views value={tab} onChange={setTab} options={[
+        { id: 'tai', label: 'Coût de ne pas électrifier' }, { id: 'rex', label: 'Retours d’expérience publics' }, { id: 'usage', label: 'Usages réels' },
+      ]} />
 
       {tab === 'tai' && <Tai />}
 
@@ -206,14 +209,6 @@ export default function Fleet() {
 
       {tab === 'usage' && <Usage />}
 
-      <div className="offer-band">
-        <div>
-          <p className="mono">Accompagnement</p>
-          <h4>Électrifier sans arrêter l’activité</h4>
-          <p>J’analyse vos usages réels, je choisis avec vous les véhicules et la recharge en partant de ce qui a déjà marché ailleurs, je chiffre la trajectoire face à la taxe et j’accompagne les équipes.</p>
-        </div>
-        <Link className="btn" to="/contact?sujet=flotte">Parler de ma flotte</Link>
-      </div>
     </div>
   )
 }

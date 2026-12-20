@@ -32,6 +32,24 @@ export function Seg<T extends string>({ label, value, options, onChange }: {
   )
 }
 
+/**
+ * Onglets d'une démo : chaque vue tient dans un écran, sans défilement.
+ * Les vues se suivent dans un ordre de lecture, numérotées.
+ */
+export function Views<T extends string>({ value, options, onChange, label = 'Vues de la démo' }: {
+  value: T; options: { id: T; label: string }[]; onChange: (v: T) => void; label?: string
+}) {
+  return (
+    <div className="views" role="tablist" aria-label={label}>
+      {options.map((o, i) => (
+        <button key={o.id} type="button" role="tab" className="views__tab" aria-selected={o.id === value} onClick={() => onChange(o.id)}>
+          <span className="mono">{String(i + 1).padStart(2, '0')}</span>{o.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 /** Tuile de chiffre clé d'une démo. */
 export function Tile({ label, value, tone }: { label: string; value: ReactNode; tone?: 'gold' | 'blue' }) {
   return (

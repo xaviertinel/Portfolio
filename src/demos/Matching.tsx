@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { fmt, norm } from '../lib/util'
 import { reduced } from '../lib/motion'
-import { Range, Tile } from './ui'
+import { Range, Tile, Views } from './ui'
 import { Icon } from '../components/Icon'
 import { onTabsKeyDown, tabProps } from '../lib/a11y'
 
@@ -181,6 +181,7 @@ const STAGES = ['Photo terrain', 'Analyse de l’image', 'Référentiel en ligne
 export default function Matching() {
   const [sel, setSel] = useState('P01')
   const [stage, setStage] = useState(0)
+  const [tab, setTab] = useState<'id' | 'match' | 'sum'>('id')
   const [pickCand, setPickCand] = useState(0)
   const [on, setOn] = useState<Record<Crit, boolean>>({ label: true, loc: true, cc: true, value: true, size: true })
   const [threshold, setThreshold] = useState(75)
@@ -204,7 +205,7 @@ export default function Matching() {
   // Déroulé animé : une étape toutes les ~0,9 s.
   const run = () => {
     timers.current.forEach(clearTimeout)
-    if (reduced()) { setStage(5); return }
+    if (reduced() || tab !== 'id') { setStage(5); return }
     setStage(1)
     timers.current = [2, 3, 4, 5].map((s, i) => window.setTimeout(() => setStage(s), 900 * (i + 1) + (s >= 3 ? 300 : 0)))
   }
@@ -252,12 +253,20 @@ export default function Matching() {
         })}
       </div>
 
-      <ol className="mx__stages mono" aria-label="Étapes">
-        {STAGES.map((s, i) => <li key={s} className={stage > i + 1 || stage === 5 ? 'is-done' : stage === i + 1 ? 'is-now' : ''}><span>{String(i + 1).padStart(2, '0')}</span>{s}</li>)}
-        <li className="mx__replay"><button type="button" className="chip" onClick={run}>Rejouer</button></li>
-      </ol>
+      <Views value={tab} onChange={(t) => { setTab(t); if (t !== 'id') { timers.current.forEach(clearTimeout); setStage(5) } }} options={[
+        { id: 'id', label: 'Identifier la pièce' }, { id: 'match', label: 'Rapprocher avec SAP' }, { id: 'sum', label: 'Régler le seuil, bilan' },
+      ]} />
 
-      <div className="mx__grid" role="tabpanel" id="mx-panel" aria-labelledby={`tab-mx-${sel}`}>
+      {tab === 'id' && <ol className="mx__stages mono" aria-label="Étapes">
+        {STAGES.map((s, i) => <li key={s} className={stage > i + 1 || stage === 5 ? 'is-done' : stage === i + 1 ? 'is-now' : ''}><span>{String(i + 1).padStart(2, '0')}</span>{s}</li>)}
+        <li className="mx__replay">
+          <button type="button" className="chip" onClick={run}>Rejouer</button>
+          {stage >= 3 && <button type="button" className="chip chip--go" onClick={() => setTab('match')}>Rapprocher avec SAP →</button>}
+        </li>
+      </ol>}
+
+      <div className={`mx__grid is-${tab}`} role="tabpanel" id="mx-panel" aria-labelledby={`tab-mx-${sel}`}>
+        {tab === 'id' && <>
         <section className={`mx__card mx__photo${stage >= 1 ? ' is-in' : ''}`}>
           <p className="mono mx__k"><Icon name="camera" size={18} weight="regular" /> 01 · Photo prise sur le site</p>
           <figure className={`mx__img${stage === 1 ? ' is-scan' : ''}${stage >= 2 ? ' is-found' : ''}`}>
@@ -305,6 +314,18 @@ export default function Matching() {
           </div>
           <p className="mx__hint">Le référentiel donne un nom standard à ce que montre la photo. Ce nom, complété par les attributs lus sur la plaque, est comparé aux libellés comptables.</p>
         </section>
+        </>}
+
+        {tab === 'match' && <>
+        <div className="match__crits mx__crits" role="group" aria-label="Critères actifs">
+          <span className="mono">Critères</span>
+          {CRIT.map((k) => (
+            <label key={k.id} className="check">
+              <input type="checkbox" checked={on[k.id]} onChange={() => setOn((o) => ({ ...o, [k.id]: !o[k.id] }))} />
+              <span>{k.name} <small className="mono">{Math.round(k.w * 100)} %</small></span>
+            </label>
+          ))}
+        </div>
 
         <section className={`mx__card mx__wide${stage >= 4 ? ' is-in' : ''}`}>
           <p className="mono mx__k"><Icon name="link" size={18} weight="regular" /> 04 · Rapprochement flou avec SAP · cliquez un candidat</p>
@@ -355,7 +376,21 @@ export default function Matching() {
               : <>Aucun candidat assez proche : à vérifier sur place.</>)}
           </p>
         </section>
+        </>}
 
+        {tab === 'sum' && <>
+        <div className="mx__sum">
+          <Range label="Seuil de rapprochement automatique" value={threshold} min={40} max={95} unit="/100" onChange={setThreshold} />
+          <div className="demo__kpis">
+            <Tile tone="blue" label={`rapprochés automatiquement, ${good} justes`} value={`${auto} / ${PHYS.length}`} />
+            <Tile tone="gold" label="valeur nette confirmée" value={`${fmt(autoAmt / 1e6, 2)} M€`} />
+            <Tile label="à valider avec les sites" value={review} />
+            <Tile label="immobilisations sans pièce (à sortir du bilan)" value={orphansS.length} />
+          </div>
+          <p className="demo__legend">
+            Décochez « Localisation » dans l’étape précédente : les deux transformateurs 400 kVA de Casablanca deviennent indiscernables. Aucun critère ne suffit seul. C’est leur combinaison qui rend le rapprochement fiable.
+          </p>
+        </div>
         <section className={`mx__card mx__wide${stage >= 5 ? ' is-in' : ''}`}>
           <p className="mono mx__k"><Icon name="cart" size={18} weight="regular" /> 05 · Remplacer la pièce</p>
           <div className="mx__shop">
@@ -370,29 +405,9 @@ export default function Matching() {
             <p className="mx__hint">Liens de recherche ouverts avec la désignation normalisée, sans affiliation. En mission, ils pointent vers les contrats cadres de l’entreprise.</p>
           </div>
         </section>
+        </>}
       </div>
 
-      <div className="demo__controls demo__controls--grid">
-        <div className="match__crits" role="group" aria-label="Critères actifs">
-          {CRIT.map((k) => (
-            <label key={k.id} className="check">
-              <input type="checkbox" checked={on[k.id]} onChange={() => setOn((o) => ({ ...o, [k.id]: !o[k.id] }))} />
-              <span>{k.name} <small className="mono">{Math.round(k.w * 100)} %</small></span>
-            </label>
-          ))}
-        </div>
-        <Range label="Seuil de rapprochement automatique" value={threshold} min={40} max={95} unit="/100" onChange={setThreshold} />
-      </div>
-
-      <div className="demo__kpis">
-        <Tile tone="blue" label={`rapprochés automatiquement, ${good} justes`} value={`${auto} / ${PHYS.length}`} />
-        <Tile tone="gold" label="valeur nette confirmée" value={`${fmt(autoAmt / 1e6, 2)} M€`} />
-        <Tile label="à valider avec les sites" value={review} />
-        <Tile label="immobilisations sans pièce (à sortir du bilan)" value={orphansS.length} />
-      </div>
-      <p className="demo__legend">
-        Décochez « Localisation » : les deux transformateurs 400 kVA de Casablanca deviennent indiscernables. Aucun critère ne suffit seul. C’est leur combinaison qui rend le rapprochement fiable.
-      </p>
     </div>
   )
 }

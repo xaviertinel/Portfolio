@@ -77,7 +77,7 @@ export const site = {
   about: [
     "Je travaille là où la stratégie rencontre la donnée. Depuis 2022, chez BearingPoint, j'ai mené onze missions pour sept grands acteurs de l'énergie et du transport : production nucléaire, réseau de distribution, régulation, ferroviaire, aérien, transport francilien, et un opérateur national au Maroc.",
     "Avant le conseil, j'étais data scientist R&D chez EDF Renouvelables, à prédire la production des parcs éoliens. Aujourd'hui, je conduis pour Enedis un programme de recherche de trois ans sur l'électrification des flottes, et je construis pour EDF la vision stratégique de la maintenance du parc nucléaire.",
-    "Ingénieur Centrale Paris (spécialité production durable, avec AgroParisTech), double diplômé de l'ESCP (Turin, Londres), je suis aussi à l'aise dans un notebook Python que devant un comité exécutif. Français et espagnol sont mes deux langues maternelles ; j'ai la double nationalité.",
+    "Ingénieur Centrale Paris (spécialité production durable, avec AgroParisTech), je suis aussi à l'aise dans un notebook Python que devant un comité exécutif. Français et espagnol sont mes deux langues maternelles ; j'ai la double nationalité.",
     "En dehors des missions : co-fondateur et président de Cœur d'Artichaud depuis 2021, ambassadeur du Pacte européen pour le climat, référent RSE de mon équipe. Et du judo, de l'escalade, de la guitare.",
   ],
 
@@ -89,7 +89,7 @@ export const site = {
 
   /** Arguments pour un recruteur (à valider) */
   pitch: [
-    { title: 'Double compétence', text: "Ingénieur Centrale et diplômé de l'ESCP : je construis le modèle et je le défends en comité de direction." },
+    { title: 'Double compétence', text: "Ingénieur Centrale et consultant en stratégie : je construis le modèle et je le défends en comité de direction." },
     { title: 'Ancré dans le terrain', text: "Mes indicateurs sont construits en atelier avec les opérateurs. Plus de 50 indicateurs adoptés par les équipes d’EDF." },
     { title: 'Énergie et transport', text: 'Nucléaire, réseau, éolien, régulation, ferroviaire, aérien, flottes électriques : je connais les métiers, leurs données et leurs contraintes.' },
     { title: 'Recherche appliquée', text: "Trois ans de recherche (CIR) sur l'électrification des flottes, 60+ expérimentations analysées : je sais ce qui marche vraiment sur le terrain." },
@@ -173,7 +173,6 @@ export const site = {
 
   education: [
     { title: 'Ingénieur Centrale Paris', org: 'CentraleSupélec', logo: 'centralesupelec' as OrgKey, date: '2017 · 2020', note: 'Production durable, avec AgroParisTech' },
-    { title: 'Master in Management', org: 'ESCP Business School', logo: 'escp' as OrgKey, date: '2018 · 2020', note: 'Transitions énergétiques, Turin et Londres' },
     { title: 'Licence de mathématiques et licence de physique', org: 'Sorbonne Université', logo: 'sorbonne' as OrgKey, date: '', note: '' },
   ],
 

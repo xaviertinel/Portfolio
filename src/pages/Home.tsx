@@ -15,7 +15,7 @@ import { RESOURCE_LIST } from './Resources'
 import { GameBanner, Kwh } from '../game/Game'
 import { AnimatedIcon, useAnimHost } from '../components/AnimatedIcon'
 
-const CLIENTS: OrgKey[] = ['edf', 'enedis', 'cre', 'onee', 'edfps', 'bearingpoint']
+const CLIENTS: OrgKey[] = ['edf', 'enedis', 'cre', 'onee', 'edfps']
 
 function Hero() {
   const { audience } = useAudience()
@@ -56,7 +56,7 @@ function Clients() {
     <section className="clients" aria-label="Organisations">
       <div className="shell clients__head mono">
         <span>Missions menées pour</span>
-        <span className="hide-sm">Via BearingPoint, 2021 · 2026</span>
+        <span className="hide-sm">2021 · 2026</span>
       </div>
       <Marquee speed={32} className="clients__marquee">
         {CLIENTS.map((c) => <span key={c} className="clients__item"><OrgLogo id={c} size={34} /></span>)}
@@ -64,7 +64,7 @@ function Clients() {
       <div className="shell clients__school mono">
         <span>Formé à</span>
         <OrgLogo id="centralesupelec" size={30} />
-        <OrgLogo id="escp" size={26} />
+        <OrgLogo id="sorbonne" size={26} />
       </div>
     </section>
   )

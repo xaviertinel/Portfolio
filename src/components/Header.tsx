@@ -20,7 +20,7 @@ export const NAV: { to: string; label: string; hint: string; icon: IconName }[] 
   { to: '/a-propos', label: 'À propos', hint: 'Parcours, engagements, passions', icon: 'user' },
   { to: '/bibliotheque', label: 'Bibliothèque', hint: '31 livres commentés', icon: 'books' },
   { to: '/livre-d-or', label: 'Livre d’or', hint: 'Dessinez, écrivez, laissez une trace', icon: 'pen' },
-  { to: '/cv', label: 'CV', hint: 'Énergie, transport ou data : à la carte', icon: 'share' },
+  { to: '/cv', label: 'CV', hint: 'Le parcours en une page, en PDF', icon: 'share' },
   { to: '/contact', label: 'Contact', hint: 'Réponse sous 48 h', icon: 'mail' },
 ]
 
