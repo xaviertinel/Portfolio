@@ -114,4 +114,49 @@ const SHAPES: Record<DemoKey, () => JSX.Element> = {
       <line className="thumb__line thumb__line--hot" x1={200} y1={130} x2={260} y2={95} />
     </g>
   ),
+  qdd: () => (
+    <g>
+      {Array.from({ length: 9 }, (_, i) => (
+        <g key={i}>
+          <rect className={i < 6 ? 'thumb__bar' : 'thumb__chip'} x={24} y={18 + i * 25} width={110} height={16} />
+          {i < 6 && <path className="thumb__line thumb__line--hot" d={`M140,${26 + i * 25} l6,6 l12,-12`} />}
+        </g>
+      ))}
+      <line className="thumb__line" x1={200} x2={380} y1={125} y2={125} />
+      <rect className="thumb__chip" x={250} y={100} width={70} height={50} />
+      <line className="thumb__line thumb__line--hot" x1={280} x2={280} y1={100} y2={150} />
+      <circle className="thumb__ring" cx={372} cy={125} r={7} />
+    </g>
+  ),
+  tests: () => {
+    const curve = (c: number) => path(Array.from({ length: 60 }, (_, i) => { const x = i / 59 * 8 - 4; return [40 + (x + 4) * 40, 220 - Math.exp(-((x - c) ** 2) / 2) * 170] as [number, number] }))
+    return (
+      <g>
+        <path className="thumb__line" d={curve(-0.9)} strokeDasharray="6 6" />
+        <path className="thumb__line thumb__line--hot" d={curve(1.1)} />
+        <line className="thumb__mark" x1={238} x2={238} y1={30} y2={230} />
+      </g>
+    )
+  },
+  regression: () => {
+    const r = rng(21)
+    const pts = Array.from({ length: 60 }, (_, i) => { const x = i / 59; return [30 + x * 340, 215 - (x * 90 + x * x * 90) + gauss(r) * 14] as [number, number] })
+    return (
+      <g>
+        {pts.map(([x, y], i) => <circle key={i} className="thumb__pt" cx={x} cy={y} r={2.6} />)}
+        <path className="thumb__line thumb__line--hot" d={path(Array.from({ length: 30 }, (_, i) => { const x = i / 29; return [30 + x * 340, 215 - (x * 90 + x * x * 90)] as [number, number] }))} />
+      </g>
+    )
+  },
+  sampling: () => {
+    const h = [3, 6, 11, 19, 28, 34, 30, 22, 13, 7, 3]
+    return (
+      <g>
+        {h.map((v, i) => <rect key={i} className="thumb__bar" x={60 + i * 26} y={225 - v * 5} width={22} height={v * 5} />)}
+        <line className="thumb__mark" x1={203} x2={203} y1={30} y2={235} />
+        <line className="thumb__line thumb__line--hot" x1={150} x2={260} y1={40} y2={40} />
+        <circle className="thumb__ring" cx={205} cy={40} r={7} />
+      </g>
+    )
+  },
 }

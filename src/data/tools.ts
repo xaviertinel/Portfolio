@@ -36,7 +36,7 @@ export const tools: Record<ToolKey, Tool> = {
 
 export type OrgKey =
   | 'edf' | 'enedis' | 'cre' | 'onee' | 'bearingpoint' | 'edfps' | 'centralesupelec' | 'escp' | 'sciencespo'
-  | 'sncf' | 'aeroport' | 'idfm'
+  | 'sncf' | 'aeroport' | 'idfm' | 'arkema' | 'eaulyon'
   | 'francetravail' | 'mines' | 'stanford' | 'polytechnique' | 'princeton' | 'sorbonne' | 'microsoft' | 'python'
 
 export type Org = { name: string; logo?: string; h?: number; url: string }
@@ -62,6 +62,8 @@ export const orgs: Record<OrgKey, Org> = {
   princeton: { name: 'Princeton University', logo: 'https://upload.wikimedia.org/wikipedia/commons/d/d0/Princeton_seal.svg', h: 1.4, url: 'https://www.princeton.edu' },
   sorbonne: { name: 'Sorbonne Université', logo: 'https://upload.wikimedia.org/wikipedia/commons/0/0e/Logo_of_Sorbonne_University.svg', h: 1.1, url: 'https://www.sorbonne-universite.fr' },
   microsoft: { name: 'Microsoft', logo: 'https://upload.wikimedia.org/wikipedia/commons/9/96/Microsoft_logo_%282012%29.svg', h: 0.8, url: 'https://learn.microsoft.com' },
+  arkema: { name: 'Arkema', logo: 'https://upload.wikimedia.org/wikipedia/commons/e/ef/Arkema.svg', h: 1, url: 'https://www.arkema.com/france/fr/' },
+  eaulyon: { name: 'Eau Publique du Grand Lyon', url: 'https://www.eaudugrandlyon.com' },
   python: { name: 'Python Software Foundation', logo: 'https://upload.wikimedia.org/wikipedia/commons/c/c3/Python-logo-notext.svg', h: 1.3, url: 'https://www.python.org' },
 }
 

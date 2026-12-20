@@ -130,7 +130,7 @@ function Selected() {
           <p className="mono label">(02) Projets choisis</p>
           <h2 id="sel-title" className="display">Cinq missions,<br />cinq démos<br />à manipuler.</h2>
           <p className="hscroll__lede">Chaque projet a sa démo interactive, sur données publiques ou fictives, toujours signalées. Faites défiler, puis ouvrez celle qui vous parle.</p>
-          <Link to="/projets" className="link-arrow">Les 7 projets →</Link>
+          <Link to="/projets" className="link-arrow">Les 11 projets →</Link>
         </div>
         {list.map((p, i) => (
           <Link key={p.slug} to={`/projets/${p.slug}`} className="panel" data-cursor="Ouvrir">

@@ -8,7 +8,7 @@ import type { OrgKey, ToolKey } from './tools'
 //  données publiques (sources citées) ou fictives (signalées comme telles).
 // ────────────────────────────────────────────────────────────────
 
-export type DemoKey = 'cnpe' | 'fleet' | 'matching' | 'wind' | 'parking' | 'trajectory' | 'math'
+export type DemoKey = 'cnpe' | 'fleet' | 'matching' | 'wind' | 'parking' | 'trajectory' | 'math' | 'qdd' | 'tests' | 'regression' | 'sampling'
 export type Kind = 'Data & BI' | 'Machine learning' | 'Stratégie' | 'Produit'
 export type DataNature = 'publiques' | 'fictives' | 'mixtes'
 
@@ -310,6 +310,168 @@ export const projects: Project[] = [
         { label: 'ADEME, La face cachée du numérique', url: 'https://librairie.ademe.fr' },
         { label: 'Science Based Targets initiative', url: 'https://sciencebasedtargets.org' },
         { label: 'Décret tertiaire et plateforme OPERAT', url: 'https://operat.ademe.fr' },
+      ],
+    },
+  },
+  {
+    slug: 'sncf-reseau-qualite-donnees',
+    client: 'SNCF Réseau',
+    org: 'sncf',
+    title: 'Fiabiliser 1 600 projets avant de les classer',
+    short: 'Qualité des données, 1 600 projets',
+    tagline: 'Cinq outils sources, une seule base de projets de rénovation des voies : la mise en qualité qui précède la hiérarchisation par la valeur.',
+    year: '2022 · 2023',
+    role: 'Consolidation des données et méthode de notation',
+    sector: 'Ferroviaire',
+    kind: 'Data & BI',
+    skill: 'Qualité des données',
+    jobs: 'Directions financières, patrimoine, data management',
+    context:
+      "Avant de créer le SI « Système de Hiérarchisation par la Valeur », qui classe les futurs travaux d’investissement, SNCF Réseau voulait éprouver les règles à automatiser. Chaque projet de rénovation des voies devait être noté sur cinq critères : sollicitation par le service, état de la voie, coût de rénovation, impact carbone et sécurité des installations. Pour un même projet, les informations étaient réparties dans cinq outils.",
+    approach: [
+      'Adaptation de la source de référence : la banque travaux des pilotes du programme voie',
+      'Collecte, projet par projet, des données de cinq outils sources',
+      'Notation de 1 600 projets, dont 1 000 régénérations de voie, sur les cinq critères',
+      'Calcul des émissions évitées par report modal et des coûts de rénovation',
+      'Fichier de scénarios pour challenger les pondérations de la pré-étude, jusqu’à la cotation validée par le métier',
+      'Mode opératoire de notation, avec les hypothèses à appliquer quand une donnée manque, qui sert d’expression de besoin pour le SI',
+    ],
+    result:
+      "La cotation validée a permis la première allocation automatique du budget annuel de 3,2\u00a0Md€, et le mode opératoire est devenu l’expression de besoin du futur SI. La démo déroule un protocole complet de mise en qualité sur une base fictive du même genre.",
+    metrics: [
+      { value: '1 600', label: 'projets notés sur 5 critères' },
+      { value: '5', label: 'outils sources consolidés' },
+      { value: '3', label: 'scénarios de pondération testés' },
+    ],
+    tools: ['excel'],
+    demo: 'qdd',
+    demoNote: "Déroulez les 9 étapes sur un fichier de 1 648 lignes. Choisissez comment traiter les manquants et mesurez le biais créé, comparez boîte à moustaches et score z, puis classez les projets selon trois scénarios.",
+    data: {
+      nature: 'fictives',
+      note: "Aucune donnée de SNCF Réseau. La base est générée dans votre navigateur, avec des erreurs placées exprès : doublons, valeurs impossibles, cellules vides, coûts saisis en euros. Noms d’outils et ordres de grandeur inventés.",
+      sources: [
+        { label: 'H. Wickham, Tidy Data, Journal of Statistical Software (2014)', url: 'https://www.jstatsoft.org/article/view/v059i10' },
+        { label: 'S. van Buuren, Flexible Imputation of Missing Data', url: 'https://stefvanbuuren.name/fimd/' },
+      ],
+    },
+  },
+  {
+    slug: 'arkema-procedes-recyclage',
+    client: 'Arkema',
+    org: 'arkema',
+    title: 'Comparer des procédés de recyclage, preuves à l’appui',
+    short: 'Tests statistiques, recyclage',
+    tagline: 'Analyse statistique des procédés de recyclage des plastiques et contrôle de rentabilité des projets d’usines par simulation de Monte Carlo.',
+    year: '2020 · 2021',
+    role: 'Stage : analyse statistique et outil de rentabilité, en binôme',
+    sector: 'Chimie, recyclage',
+    kind: 'Data & BI',
+    skill: 'Tests statistiques',
+    jobs: 'Directions industrielles, R&D, investissements',
+    context:
+      "Arkema voulait un premier contrôle, rapide et chiffré, de la rentabilité des projets d’usines de recyclage. L’outil s’appuie sur une base mondiale d’usines existantes et sur l’analyse statistique des procédés de recyclage des plastiques.",
+    approach: [
+      'Analyse statistique des procédés de recyclage des plastiques',
+      'Exploitation d’une base mondiale d’usines de recyclage',
+      'Évaluation économique du risque d’un projet : VAN, TRI et Value at Risk',
+      'Système d’aide à la décision par simulation de Monte Carlo',
+    ],
+    result:
+      "L’outil sert aujourd’hui à l’entreprise de premier contrôle de rentabilité de ses projets d’investissement. La démo montre la partie statistique : décider, données à l’appui, qu’un procédé fait mieux qu’un autre, et savoir quand on ne peut pas conclure.",
+    metrics: [
+      { value: '3', label: 'mesures du risque : VAN, TRI, VaR' },
+      { value: '12', label: 'mois de stage, en binôme' },
+      { value: '1', label: 'outil adopté pour filtrer les investissements' },
+    ],
+    tools: ['excel'],
+    demo: 'tests',
+    demoNote: "Réglez l’écart réel entre procédés et la taille des échantillons. La démo vérifie les conditions d’application, choisit le test (Student, Welch, apparié, ANOVA ou leur équivalent non paramétrique), puis donne p et la taille d’effet.",
+    data: {
+      nature: 'fictives',
+      note: "Aucune donnée d’Arkema. Rendements simulés dans votre navigateur, sur des familles de procédés génériques.",
+      sources: [
+        { label: 'NIST/SEMATECH, e-Handbook of Statistical Methods', url: 'https://www.itl.nist.gov/div898/handbook/' },
+        { label: 'OpenIntro Statistics (manuel libre)', url: 'https://www.openintro.org/book/os/' },
+      ],
+    },
+  },
+  {
+    slug: 'eau-grand-lyon-secheresse',
+    client: 'Eau Publique du Grand Lyon',
+    org: 'eaulyon',
+    title: 'Tarifer l’eau quand les étés s’assèchent',
+    short: 'Régression, eau et sécheresse',
+    tagline: 'Passage de l’eau en service public, consultation du SI usagers et tarification ajustée au risque de sécheresse.',
+    year: '2023',
+    role: 'Assistance à maîtrise d’ouvrage',
+    sector: 'Eau',
+    kind: 'Stratégie',
+    skill: 'Régression et diagnostics',
+    jobs: 'Régies et syndicats d’eau, collectivités, directions financières',
+    context:
+      "La gestion de l’eau de la Métropole de Lyon est passée en service public. Il fallait choisir l’outil qui structurerait le SI usagers, et revoir une tarification exposée aux sécheresses.",
+    approach: [
+      'Accompagnement de la transition vers le service public',
+      'Ajustement de la tarification de l’eau aux risques de sécheresse',
+      'Rédaction du cahier des charges et du DCE de la consultation du SI usagers',
+      'Analyse des offres, animation des entretiens et des ateliers de notation',
+      'Rédaction du rapport pour la commission d’appel d’offres',
+    ],
+    result:
+      "La consultation a été conduite du cahier des charges au rapport pour la commission d’appel d’offres. La démo reprend la question tarifaire : modéliser la consommation selon la météo et le prix, et vérifier que le modèle tient ses hypothèses avant d’en tirer un tarif.",
+    metrics: [
+      { value: '3', label: 'mois de mission' },
+      { value: '1', label: 'consultation, du cahier des charges à la CAO' },
+      { value: '2', label: 'chantiers : SI usagers et tarification' },
+    ],
+    tools: ['excel'],
+    demo: 'regression',
+    demoNote: "Ajoutez ou retirez des variables, passez la consommation au logarithme et regardez les diagnostics réagir : forme des résidus, normalité, autocorrélation, multicolinéarité.",
+    data: {
+      nature: 'fictives',
+      note: "Aucune donnée d’Eau Publique du Grand Lyon. 312 semaines simulées à partir d’un modèle caché, avec ses pièges : seuil de chaleur, sécheresse cumulée, erreurs autocorrélées.",
+      sources: [
+        { label: 'Penn State, STAT 501 Regression Methods', url: 'https://online.stat.psu.edu/stat501/' },
+      ],
+    },
+  },
+  {
+    slug: 'aeroport-reunion-connectivite',
+    client: 'Aéroport de La Réunion Roland Garros',
+    org: 'aeroport',
+    title: 'Quelles villes relier à La Réunion ?',
+    short: 'Connectivité aérienne',
+    tagline: 'Analyse de données de vols et indicateurs de connectivité pour repérer de nouvelles destinations et raccourcir les trajets avec escale.',
+    year: '2023',
+    role: 'Data scientist, direction stratégique',
+    sector: 'Transport aérien',
+    kind: 'Data & BI',
+    skill: 'Analyse exploratoire',
+    jobs: 'Aéroports, compagnies, collectivités, tourisme',
+    context:
+      "L’aéroport voulait augmenter le nombre de passagers en améliorant sa connectivité : quelles destinations ouvrir, et comment raccourcir les trajets qui passent par une escale ?",
+    approach: [
+      'Analyse de données de vols en Python',
+      'Macro Excel et Python qui calcule des indicateurs stratégiques de connectivité aéroportuaire',
+      'Optimisation des temps de vol sur les trajets avec escale, en visant des correspondances courtes',
+      'Évaluation du potentiel de villes candidates, Varsovie par exemple',
+      'Tableau de bord dynamique de connectivité',
+    ],
+    result:
+      "De nouvelles liaisons à fort potentiel ont été identifiées, et les trajets à escale optimisés gagnent jusqu’à 15\u00a0% de temps de vol. La démo revient aux fondamentaux de l’analyse : types de variables, quartiles, et ce qu’un échantillon dit vraiment d’une population.",
+    metrics: [
+      { value: '15 %', label: 'de temps de vol en moins sur des trajets à escale' },
+      { value: '5', label: 'mois de mission' },
+      { value: '1', label: 'tableau de bord de connectivité' },
+    ],
+    tools: ['python', 'pandas', 'excel'],
+    demo: 'sampling',
+    demoNote: "Classez les variables d’un fichier de vols, comparez moyenne et médiane face à des retards extrêmes, puis tirez des échantillons selon cinq méthodes et regardez lesquelles retrouvent la vraie moyenne.",
+    data: {
+      nature: 'fictives',
+      note: "Aucune donnée de l’aéroport. 2 400 itinéraires avec escale simulés : hubs réels, compagnies anonymes, temps inventés.",
+      sources: [
+        { label: 'OpenIntro Statistics (manuel libre)', url: 'https://www.openintro.org/book/os/' },
       ],
     },
   },

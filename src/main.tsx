@@ -8,6 +8,7 @@ import './styles/home.css'
 import './styles/pages.css'
 import './styles/v3.css'
 import './styles/demos.css'
+import './styles/stats.css'
 import './styles/tools.css'
 
 // Cloudflare Pages renvoie index.html pour toute route inconnue

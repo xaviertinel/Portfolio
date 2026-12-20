@@ -10,7 +10,7 @@ import { LangSwitch, useT } from '../lib/i18n'
 import { PixelIcon, type IconName } from './PixelIcon'
 
 export const NAV: { to: string; label: string; hint: string; icon: IconName }[] = [
-  { to: '/projets', label: 'Projets', hint: '7 démos interactives, données publiques', icon: 'grid' },
+  { to: '/projets', label: 'Projets', hint: '11 démos interactives, données publiques ou fictives', icon: 'grid' },
   { to: '/recruteurs', label: 'Recruteurs', hint: 'Parcours, CV, compétences', icon: 'case' },
   { to: '/missions', label: 'Missions', hint: 'Offres pour les entreprises', icon: 'target' },
   { to: '/ressources', label: 'Ressources', hint: 'Outils gratuits', icon: 'tools' },
