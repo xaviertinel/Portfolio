@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { site } from '../data/site'
 import { useGame } from '../game/Game'
 import { smoothTop } from '../lib/motion'
-import { NAV, useParisTime } from './Header'
+import { NAV } from './Header'
 import { Magnetic, SplitTitle } from './Motion'
 import { Waves } from './Waves'
 import { AnimatedIcon, useAnimHost } from './AnimatedIcon'
@@ -24,7 +24,6 @@ export function CopyEmail({ className = '' }: { className?: string }) {
 }
 
 export function Footer() {
-  const time = useParisTime()
   const game = useGame()
   return (
     <footer className="footer" data-theme="dark">
@@ -70,7 +69,6 @@ export function Footer() {
 
         <div className="footer__bar mono">
           <span>© {new Date().getFullYear()} {site.name}</span>
-          <span>Paris · {time}</span>
           <button type="button" onClick={smoothTop} data-cursor="Haut">Retour en haut ↑</button>
         </div>
       </div>

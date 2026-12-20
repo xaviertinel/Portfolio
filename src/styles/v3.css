@@ -392,6 +392,7 @@ html.is-night .menu { z-index: 154; }
 @media (max-width: 560px) { .rgal { grid-template-columns: minmax(0, 1fr); } .rgal__tile { min-height: 0; } .rdet__head { grid-template-columns: 1fr; } .rdet__ico { width: 64px; height: 64px; border-radius: 14px; } .rdet__nav { grid-template-columns: 1fr; } }
 
 /* ════════ Figures Hairline (MIT, Lucas Marques) ════════ */
+.hfig-wrap { display: contents; }
 .hfig {
   --hairline-plate: #fff;
   --hairline-hi: var(--blue);

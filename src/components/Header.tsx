@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink, useLocation } from 'react-router-dom'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { site } from '../data/site'
-import { gsap, ScrollTrigger, lockScroll, reduced, useGSAP } from '../lib/motion'
+import { gsap, ScrollTrigger, lockScroll, reduced, scrollToTop, useGSAP } from '../lib/motion'
 import { useModal } from '../lib/a11y'
 import { openPalette } from './CommandPalette'
 import { Scramble } from './Motion'
+import { Bulb } from './Bulb'
+import { lightUp } from './Transitions'
 import { PlayButton } from '../game/Game'
 import { LangSwitch, useT } from '../lib/i18n'
 import { Icon, type IconName } from './Icon'
@@ -21,17 +23,6 @@ export const NAV: { to: string; label: string; hint: string; icon: IconName }[] 
   { to: '/cv', label: 'CV', hint: 'Énergie, transport ou data : à la carte', icon: 'share' },
   { to: '/contact', label: 'Contact', hint: 'Réponse sous 48 h', icon: 'mail' },
 ]
-
-/** Heure de Paris, mise à jour chaque minute. */
-export function useParisTime() {
-  const fmt = () => new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: site.timeZone })
-  const [time, setTime] = useState(fmt)
-  useEffect(() => {
-    const id = setInterval(() => setTime(fmt()), 15_000)
-    return () => clearInterval(id)
-  }, [])
-  return time
-}
 
 function Menu({ open, close }: { open: boolean; close: () => void }) {
   const { t } = useT()
@@ -84,8 +75,13 @@ export function Header() {
   const { t } = useT()
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLElement>(null)
-  const time = useParisTime()
   const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const goHome = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
+    e.preventDefault()
+    lightUp(e.currentTarget, () => (pathname === '/' ? scrollToTop() : navigate('/')))
+  }
   useEffect(() => setOpen(false), [pathname])
 
   // Se cache en descendant, revient en remontant.
@@ -102,11 +98,9 @@ export function Header() {
   return (
     <>
       <header ref={ref} className={`header${open ? ' is-open' : ''}`}>
-        <Link to="/" className="header__brand" aria-label="Accueil">
-          <span className="header__mark">XT</span>
-          <Scramble text={site.name} className="header__name" />
+        <Link to="/" className="header__brand" aria-label="Accueil" onClick={goHome}>
+          <Bulb size={36} />
         </Link>
-        <p className="header__status mono"><span className="pulse" aria-hidden="true" />{t(site.status)}</p>
         <nav className="header__nav" aria-label="Navigation principale">
           {NAV.slice(0, 5).map((n) => (
             <NavLink key={n.to} to={n.to} className={({ isActive }) => `header__link${isActive ? ' is-active' : ''}`}>
@@ -115,7 +109,6 @@ export function Header() {
           ))}
         </nav>
         <div className="header__tools">
-          <span className="header__time mono" title="Heure de Paris">PAR {time}</span>
           <PlayButton className="header__play" />
           <LangSwitch className="header__lang" />
           <button type="button" className="header__k mono" onClick={openPalette} aria-label="Ouvrir la recherche (Cmd K)">⌘K</button>

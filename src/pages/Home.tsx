@@ -7,9 +7,9 @@ import type { OrgKey } from '../data/tools'
 import { useAudience } from '../lib/audience'
 import { gsap, reduced, ScrollTrigger, useGSAP } from '../lib/motion'
 import { AudienceSwitch } from '../components/AudienceSwitch'
-import { HeroAura } from '../components/HeroAura'
+import { HeroLight } from '../components/HeroLight'
 import { OrgLogo } from '../components/Logos'
-import { Counter, Magnetic, Marquee, Reveal, ScrubText, SplitTitle } from '../components/Motion'
+import { Counter, Magnetic, Marquee, ScrubText, SplitTitle } from '../components/Motion'
 import { ProjectThumb } from '../components/ProjectThumb'
 import { RESOURCE_LIST } from './Resources'
 import { GameBanner, Kwh } from '../game/Game'
@@ -22,11 +22,9 @@ function Hero() {
   const h = site.hero[audience]
   return (
     <section className="hero" aria-labelledby="hero-title">
-      <HeroAura />
+      <HeroLight />
       <div className="hero__meta shell mono">
-        <span>Portfolio · édition 2026</span>
-        <span className="hide-sm">Data · Stratégie · Énergie</span>
-        <span className="hide-sm">48,86° N · 2,35° E</span>
+        <span>Data · Stratégie · Énergie</span>
         <span>Défilez ↓</span>
       </div>
       <h1 id="hero-title" className="hero__name">
@@ -35,10 +33,6 @@ function Hero() {
       </h1>
       <div className="hero__stage">
         <Kwh id="home-hero" style={{ top: '30%', left: '62%' }} />
-        <Reveal className="hero__card" delay={1}>
-          <p className="mono hero__card-k">Ce que je fais</p>
-          <p className="hero__role">{site.role}</p>
-        </Reveal>
       </div>
       <div className="hero__bar shell">
         <div className="hero__who">

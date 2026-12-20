@@ -2,7 +2,6 @@ import { useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { site } from '../data/site'
 import { CopyEmail } from '../components/Footer'
-import { useParisTime } from '../components/Header'
 import { Magnetic, Reveal, SplitTitle } from '../components/Motion'
 import { Kwh } from '../game/Game'
 import { Fluent } from '../components/Fluent'
@@ -24,7 +23,6 @@ export default function Contact() {
   const [name, setName] = useState('')
   const [org, setOrg] = useState('')
   const [msg, setMsg] = useState('')
-  const time = useParisTime()
   const t = TOPICS.find((x) => x.id === topic)!
 
   const submit = (e: FormEvent) => {
@@ -39,7 +37,7 @@ export default function Contact() {
       <section className="shell rel">
         <Kwh id="contact" style={{ top: 0, right: '4%' }} />
         <div className="page__head">
-          <p className="mono label">Réponse sous 48 h · Paris, {time}</p>
+          <p className="mono label">Réponse sous 48 h</p>
           <div className="contact__hello">
             <SplitTitle className="page__title" delay={0.5}>Écrivez-moi.</SplitTitle>
             <Fluent name="wave" size={72} className="contact__wave" />
@@ -81,10 +79,6 @@ export default function Contact() {
                   <li key={l.url}><a className="row" href={l.url} target="_blank" rel="noreferrer"><span className="row__t">{l.label}</span><span className="row__h mono">↗</span></a></li>
                 ))}
               </ul>
-            </div>
-            <div>
-              <p className="mono label">Statut</p>
-              <p className="pulse-wrap"><span className="pulse" aria-hidden="true" />{site.status}</p>
             </div>
           </Reveal>
         </div>

@@ -8,7 +8,9 @@ import { reduced } from '../lib/motion'
  * Une seule couche globale, par délégation d'événements : aucun composant à modifier.
  */
 const GLYPHS = '#/?1!<>_[]{}=+*%$&@0|\\^~'
-const HOVER = '[data-glitch], .mono, .label, .header__link, .btn, .chip, .link-arrow, .tool-badge, .menu__hint'
+// Seulement des textes en chasse fixe : chaque caractère a la même largeur, donc le
+// brouillage ne change jamais la taille d'un bouton ni ne pousse ses voisins.
+const HOVER = '[data-glitch], .mono, .label, .tool-badge, .menu__hint'
 const busy = new WeakSet<Element>()
 
 function textNodeOf(el: Element): Text | null {
@@ -24,6 +26,7 @@ export function decode(el: Element, speed = 1) {
   if (reduced() || busy.has(el)) return
   const node = textNodeOf(el)
   if (!node) return
+  if (!/mono|courier|menlo|consolas/i.test(getComputedStyle(el).fontFamily)) return
   const original = node.nodeValue ?? ''
   busy.add(el)
   const start = performance.now()

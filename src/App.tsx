@@ -50,7 +50,7 @@ export default function App() {
   useLayoutEffect(() => {
     scrollToTop()
     const label = labelFor(pathname)
-    document.title = pathname === '/' ? 'Xavier Tinel · Data, stratégie et énergie' : `${label} · Xavier Tinel`
+    document.title = pathname === '/' ? 'Xav portfolio' : `${label} · Xav portfolio`
     const id = window.setTimeout(() => ScrollTrigger.refresh(), 400)
     return () => window.clearTimeout(id)
   }, [pathname])

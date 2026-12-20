@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { site } from '../data/site'
 import { OrgLogo, ToolRow } from '../components/Logos'
 import { Flag } from '../components/Flag'
@@ -11,6 +11,15 @@ import { onTabsKeyDown, tabProps } from '../lib/a11y'
 
 export default function Recruiters() {
   const [exp, setExp] = useState(0)
+  const navigate = useNavigate()
+  const touch = useRef(false)
+  // Clic sur une expérience : ouvre son projet s'il en a un. Au doigt,
+  // le premier toucher affiche le détail, le second ouvre le projet.
+  const openXp = (i: number) => {
+    const p = (site.experience[i] as { project?: string }).project
+    if (!p || (touch.current && exp !== i)) { setExp(i); return }
+    navigate(`/projets/${p}`)
+  }
   const subject = encodeURIComponent('Échange autour d’un poste')
   return (
     <div className="page recruit">
@@ -73,10 +82,14 @@ export default function Recruiters() {
           <ul className="xp__list" role="tablist" aria-label="Expériences" aria-orientation="vertical" onKeyDown={onTabsKeyDown}>
             {site.experience.map((e, i) => (
               <li key={e.title + e.org} role="none">
-                <button type="button" {...tabProps(`xp-${i}`, exp === i, 'xp-panel')} className="xp__tab" onClick={() => setExp(i)} onPointerEnter={() => setExp(i)}>
+                <button type="button" {...tabProps(`xp-${i}`, exp === i, 'xp-panel')} className={`xp__tab${'project' in e && e.project ? ' has-project' : ''}`}
+                  data-cursor={'project' in e && e.project ? 'Projet' : undefined}
+                  onPointerDown={(ev) => { touch.current = ev.pointerType === 'touch' }}
+                  onClick={() => openXp(i)} onPointerEnter={(ev) => { if (ev.pointerType !== 'touch') setExp(i) }}>
                   <span className="mono xp__date">{e.date}</span>
                   <span className="xp__org">{e.org}</span>
                   {e.current && <span className="mono xp__now">en cours</span>}
+                  {'project' in e && e.project && <span className="xp__go" aria-hidden="true">→</span>}
                 </button>
               </li>
             ))}
@@ -87,11 +100,11 @@ export default function Recruiters() {
               return (
                 <div className="swap">
                   <OrgLogo id={e.logo} size={34} className="is-color" />
-                  <h3 className="xp__title">{e.title}</h3>
+                  <h3 className="xp__title">{'project' in e && e.project ? <Link to={`/projets/${e.project}`}>{e.title}</Link> : e.title}</h3>
                   <p className="mono xp__place">{e.org} · {e.place} · {e.date}</p>
                   <ul className="ticks">{e.points.map((p) => <li key={p}>{p}</li>)}</ul>
                   {'project' in e && e.project && (
-                    <Link to={`/projets/${e.project}`} className="link-arrow">Voir la démo du projet →</Link>
+                    <Link to={`/projets/${e.project}`} className="link-arrow">Voir le projet et sa démo →</Link>
                   )}
                 </div>
               )

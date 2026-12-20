@@ -221,8 +221,7 @@ html.is-night .tok--acro { color: var(--blue-2); }
 .offer-band .mono { color: var(--gold); }
 .offer-band h4, .offer-band h3 { font-size: clamp(1.3rem, 2.2vw, 1.8rem); letter-spacing: -0.04em; font-weight: 500; margin: 6px 0 8px; }
 .offer-band p:not(.mono) { color: #c9c6bd; font-size: var(--fs-small); max-width: 62ch; }
-.offer-band .btn { background: var(--gold); color: var(--ink); }
-.offer-band .btn::before { background: #f1efe9; }
+.offer-band .btn { background-color: var(--gold); color: var(--ink); --fill: #f1efe9; }
 @media (max-width: 720px) { .offer-band { grid-template-columns: 1fr; } }
 
 /* ───────── Parking ───────── */

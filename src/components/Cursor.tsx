@@ -51,7 +51,7 @@ export function Cursor() {
   if (!enabled) return null
   return (
     <div ref={dot} className={`cursor${label ? ' has-label' : ''}`} aria-hidden="true">
-      <span className="cursor__label">{label}</span>
+      <span className="cursor__ball"><span className="cursor__label">{label}</span></span>
     </div>
   )
 }
