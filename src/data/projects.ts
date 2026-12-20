@@ -155,15 +155,16 @@ export const projects: Project[] = [
     kind: 'Machine learning',
     skill: 'IA appliquée à la qualité des données',
     jobs: 'Directions financières, contrôle de gestion, gestion d’actifs',
-    skills: [['link', 'Rapprochement flou'], ['text', 'Normalisation de libellés'], ['scales', 'Score multicritère'], ['team', 'Entretiens métier']],
+    skills: [['camera', 'Reconnaissance d’images'], ['link', 'Rapprochement flou'], ['scales', 'Score multicritère'], ['team', 'Entretiens métier']],
     context:
       "L'Office national de l'électricité et de l'eau potable gère des actifs sur tout le Maroc : production, transport, distribution, foncier. L'inventaire physique et le registre des immobilisations dans SAP avaient divergé au fil des années : libellés abrégés, centres de coût réorganisés, pièces regroupées ou éclatées. Plus de 100\u00a0M€ d'encours anciens ne pouvaient être ni confirmés ni sortis du bilan.",
     approach: [
-      'Entretiens avec les référents de tout le périmètre (villes, production, transport, distribution, foncier) pour comprendre comment chaque type d’actif est nommé, compté et rattaché',
-      'Normalisation des libellés et détection des acronymes métier (TR → transformateur, PS → poste source, DJ → disjoncteur…)',
-      'Score de rapprochement multicritère : similarité du libellé, localisation, centre de coût, cohérence de la valeur, taille (surface, volume, nombre de pièces)',
-      'Traitement des cas sans correspondance : pièces trop petites pour être immobilisées seules, immobilisations sans pièce physique, regroupements',
-      'Validation humaine des cas ambigus, priorisée par montant',
+      'Inventaire physique par **identification IA** : chaque équipement est pris en photo, l’IA reconnaît l’objet et le rattache à l’article correspondant du **catalogue existant**',
+      'Repérage des **pièces de rechange** sur chaque équipement inventorié, pour pouvoir les recommander au besoin',
+      'Collecte des **métadonnées** de chaque objet inventorié : localisation, coût, centre de coût, libellé',
+      'Entretiens avec les référents de tout le périmètre (villes, production, transport, distribution, foncier) et normalisation des libellés et des acronymes métier (TR → transformateur, PS → poste source, DJ → disjoncteur…)',
+      '**Rapprochement multicritère par IA** avec l’inventaire comptable dans **SAP** : similarité floue du libellé, localisation, centre de coût, cohérence de la valeur, taille',
+      'Traitement des cas sans correspondance (pièces trop petites pour être immobilisées seules, immobilisations sans pièce physique, regroupements) et **validation humaine** des cas ambigus, priorisée par montant',
     ],
     result:
       "Plus de 100\u00a0M€ d'encours anciens résorbés, des comptes assainis et un outil réutilisable pour les inventaires suivants. Le même principe s'applique à toute base comptable qui a divergé du terrain.",

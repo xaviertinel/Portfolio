@@ -91,7 +91,7 @@ function Legend({ c }: { c: WCase }) {
 
 const fmtScore = (c: WCase, v: number) => (c.kind === 'clf' ? fmt(v, 3) : `${fmt(v, v < 10 ? 2 : v < 100 ? 1 : 0)} ${c.unit}`)
 
-export default function Wind() {
+function WindLab() {
   const cases = useMemo(windCases, [])
   const [params] = useSearchParams()
   const root = useRef<HTMLDivElement>(null)
@@ -233,6 +233,85 @@ export default function Wind() {
         <p className="wd__unc"><span className="mono">Incertitude</span> {m === 'timestral' ? 'Native : le modèle sort 21 quantiles, la bande va du 10e au 90e centile.' : c.kind === 'clf' ? 'Le modèle donne une probabilité, notée par le score de Brier (0 = parfait).' : c.kind === 'time' ? 'Bande tirée d’un test rétrospectif : on rejoue la prévision une période plus tôt et on mesure l’erreur, pas à pas.' : m === 'gp' ? 'Native : chaque point a son écart type, qui grandit loin des données.' : 'Bande conforme : 80 % des erreurs sur un jeu de calibration mis de côté tiennent dedans.'}</p>
       </aside>
       </div>}
+    </div>
+  )
+}
+
+
+// ────────────────────────────────────────────────────────────────
+//  Le jeu : devinez le bon modèle. On voit d'abord les données seules,
+//  on essaie un modèle (sa prévision s'affiche), on valide, et on
+//  apprend pourquoi c'était, ou non, le bon choix.
+// ────────────────────────────────────────────────────────────────
+const PREF: MId[] = ['xgb', 'mlp', 'linear', 'naive', 'holt', 'forest', 'poly', 'knn', 'tree', 'logit', 'sarima', 'snaive', 'gp', 'trend' as MId]
+function options(c: WCase, i: number): MId[] {
+  const pool = c.models.filter((k) => k !== c.pick && k !== 'timestral')
+  const others = PREF.filter((k) => pool.includes(k)).slice(0, 3)
+  const four = [c.pick, ...others]
+  // Ordre mélangé, mais stable pour un cas donné.
+  return four.map((k, j) => ({ k, o: (j * 7 + i * 3) % 4 })).sort((a, b) => a.o - b.o).map((x) => x.k)
+}
+
+export default function Wind() {
+  const cases = useMemo(windCases, [])
+  const [lab, setLab] = useState(false)
+  const [ci, setCi] = useState(0)
+  const [m, setM] = useState<MId | null>(null)
+  const [done, setDone] = useState(false)
+  const [score, setScore] = useState({ ok: 0, n: 0 })
+  const [, bump] = useState(0)
+  const c = cases[ci]
+  const opts = useMemo(() => options(c, ci), [c, ci])
+
+  if (m && !memo.has(K(c, m))) memo.set(K(c, m), c.run(m))
+  // Le modèle recommandé est calculé en fond, pour la comparaison finale.
+  useEffect(() => { const t = setTimeout(() => { if (!memo.has(K(c, c.pick))) { memo.set(K(c, c.pick), c.run(c.pick)); bump((v) => v + 1) } }, 120); return () => clearTimeout(t) }, [c])
+
+  if (lab) return <div><WindLab /><button type="button" className="wg__lab" onClick={() => setLab(false)}>← Revenir au jeu</button></div>
+
+  const out = m ? memo.get(K(c, m)) : undefined
+  const best = memo.get(K(c, c.pick))
+  const right = done && m === c.pick
+  const validate = () => { if (!m) return; setDone(true); setScore((s) => ({ ok: s.ok + (m === c.pick ? 1 : 0), n: s.n + 1 })) }
+  const next = () => { setCi((i) => (i + 1) % cases.length); setM(null); setDone(false) }
+  const ratio = done && out && best && m !== c.pick ? out.score / best.score : null
+
+  return (
+    <div className="demo wg">
+      <header className="wg__head">
+        <p className="mono wg__k"><span>Cas {ci + 1} / {cases.length}</span><span className="wg__score">{score.ok} bon{score.ok > 1 ? 's' : ''} sur {score.n}</span></p>
+        <h3 className="wg__q">{c.q}</h3>
+      </header>
+
+      <figure className={`wg__fig${done ? (right ? ' is-right' : ' is-wrong') : ''}`}>
+        <Chart c={c} out={out} m={m ?? c.pick} />
+        {!m && <p className="wg__tip mono">Les points, sans modèle. À vous de choisir lequel les prédit le mieux.</p>}
+        <Legend c={c} />
+      </figure>
+
+      <div className="wg__opts" role="group" aria-label="Choisir un modèle">
+        {opts.map((k) => (
+          <button key={k} type="button" disabled={done} aria-pressed={k === m}
+            className={`wg__opt${k === m ? ' is-on' : ''}${done && k === c.pick ? ' is-pick' : ''}${done && k === m && k !== c.pick ? ' is-bad' : ''}`}
+            onClick={() => setM(k)}>
+            <b>{MODELS[k].short}</b><small>{MFAMS[MODELS[k].fam]}</small>
+          </button>
+        ))}
+      </div>
+
+      {!done ? (
+        <button type="button" className="btn btn--ink wg__go" disabled={!m} onClick={validate}>{m ? `Valider : ${MODELS[m].short}` : 'Touchez un modèle pour voir sa prévision'}</button>
+      ) : (
+        <div className={`wg__verdict${right ? ' is-right' : ' is-wrong'}`} aria-live="polite">
+          <p className="wg__vt">{right ? '✓ Bien vu !' : `✗ Raté : c’était ${MODELS[c.pick].name}`}</p>
+          {ratio != null && <p className="wg__ratio mono">{ratio > 1.03 ? `Votre modèle fait ${fmt(ratio, 1)} × l’erreur du bon choix` : ratio < 0.97 ? 'Score brut meilleur, mais pas le bon choix ici' : 'Score proche, mais pas le bon choix ici'}</p>}
+          <p className="wg__why"><b>Pourquoi {MODELS[c.pick].short} :</b> {c.pickWhy}</p>
+          {m && m !== c.pick && c.notes[m] && <p className="wg__note"><b>{MODELS[m].short} :</b> {c.notes[m]}</p>}
+          <p className="wg__lesson">{c.lesson}.</p>
+          <button type="button" className="btn btn--ink wg__go" onClick={next}>Cas suivant →</button>
+        </div>
+      )}
+      <button type="button" className="wg__lab" onClick={() => setLab(true)}>Comparer tous les modèles de ce cas →</button>
     </div>
   )
 }

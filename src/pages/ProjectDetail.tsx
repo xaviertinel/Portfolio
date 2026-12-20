@@ -1,13 +1,13 @@
-import { useRef } from 'react'
-import { Link, Navigate, useParams } from 'react-router-dom'
+import { useEffect, useRef } from 'react'
+import { Link, Navigate, useLocation, useParams } from 'react-router-dom'
 import { getProject, projects } from '../data/projects'
 import { demos } from '../demos'
-import { gsap, reduced, useGSAP } from '../lib/motion'
+import { getLenis, gsap, reduced, useGSAP } from '../lib/motion'
 import { OrgLogo, ToolRow } from '../components/Logos'
 import { Counter, Magnetic, Reveal, SplitTitle } from '../components/Motion'
 import { Kwh } from '../game/Game'
 import { Icon } from '../components/Icon'
-import { Deck } from '../components/Deck'
+import { CaseStory } from '../components/CaseStory'
 import { briefs } from '../data/briefs'
 
 /** Affiche une valeur chiffrée animée quand c'est possible (« 50+ », « 75 M€ »), sinon telle quelle. */
@@ -17,12 +17,32 @@ function Metric({ value }: { value: string }) {
   return <Counter to={parseFloat(m[2].replace(',', '.'))} prefix={m[1]} suffix={m[3]} />
 }
 
+/** Fait défiler jusqu'à la démo, cadrée sous l'en-tête pour qu'elle remplisse l'écran. */
+export function toDemo(smooth = true) {
+  const el = document.getElementById('demo')
+  if (!el) return
+  // En descendant, l'en-tête se cache : la démo peut alors coller au haut de l'écran.
+  const down = el.getBoundingClientRect().top > 0
+  const head = down ? 0 : parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 64
+  const top = el.getBoundingClientRect().top + window.scrollY - head - 8
+  const l = getLenis()
+  if (l) l.scrollTo(top, smooth ? { duration: 1.1 } : { immediate: true, force: true })
+  else window.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' })
+}
+
 const NATURE = { publiques: 'Données publiques', fictives: 'Données fictives', mixtes: 'Données publiques et fictives' } as const
 
 export default function ProjectDetail() {
   const { slug } = useParams()
   const p = getProject(slug)
   const ref = useRef<HTMLElement>(null)
+  const { hash } = useLocation()
+  // Arrivée par un lien vers la démo (arcade, accueil) : on la cadre directement.
+  useEffect(() => {
+    if (hash !== '#demo') return
+    const t = window.setTimeout(() => toDemo(), 450)
+    return () => window.clearTimeout(t)
+  }, [hash, slug])
 
   useGSAP(() => {
     if (reduced()) return
@@ -55,8 +75,16 @@ export default function ProjectDetail() {
           </div>
           <SplitTitle className="case__title" delay={0.4}>{p.title}</SplitTitle>
           <Reveal delay={0.6}><p className="case__tagline">{p.tagline}</p></Reveal>
+          <Reveal delay={0.7} className="case__kpis">
+            {p.metrics.map((m) => (
+              <div key={m.label} className="kpi">
+                <span className="kpi__v"><Metric value={m.value} /></span>
+                <span className="kpi__l">{m.label}</span>
+              </div>
+            ))}
+          </Reveal>
           <Reveal className="case__jump" delay={0.75}>
-            <a href="#demo" className="btn btn--ink" onClick={(e) => { e.preventDefault(); document.getElementById('demo')?.scrollIntoView({ behavior: 'smooth' }) }}>Essayer la démo ↓</a>
+            <a href="#demo" className="btn btn--ink" onClick={(e) => { e.preventDefault(); toDemo() }}>Voir la démo ↓</a>
             <span className={`case__nature mono is-${p.data.nature}`}>{NATURE[p.data.nature]}</span>
           </Reveal>
         </div>
@@ -84,11 +112,7 @@ export default function ProjectDetail() {
       {/* Écran 2 : la démo, tenue dans la hauteur de la fenêtre */}
       <section id="demo" className="shell case__demo" aria-labelledby="demo-title">
         <div className="demo-frame">
-          <header className="demo-frame__bar">
-            <span className="demo-frame__dot" aria-hidden="true" />
-            <span id="demo-title" className="mono">Démo · {p.short}</span>
-            <span className="demo-frame__note"><b className="mono">Essayez :</b> {b?.tryIt ?? p.demoNote}</span>
-          </header>
+          <h2 id="demo-title" className="sr-only">Démo · {p.short}</h2>
           <div className="demo-frame__body"><Demo /></div>
           <details className="demo-frame__data">
             <summary>
@@ -107,46 +131,7 @@ export default function ProjectDetail() {
 
       {/* Écran 3 : le problème, la démarche, le résultat */}
       <section className="shell case__story" aria-label="Le projet en détail">
-        <div className="case__kpis">
-          {p.metrics.map((m) => (
-            <div key={m.label} className="kpi">
-              <span className="kpi__v"><Metric value={m.value} /></span>
-              <span className="kpi__l">{m.label}</span>
-            </div>
-          ))}
-        </div>
-        {b ? (
-          <>
-            <Deck label="Le projet en trois cartes" className="case__deck">
-              <div className="case__block">
-                <p className="mono label"><Icon name="warn" size={16} weight="duotone" /> Le problème</p>
-                <p className="case__lead">{b.problem}</p>
-              </div>
-              <div className="case__block">
-                <p className="mono label"><Icon name="tree" size={16} weight="duotone" /> La démarche</p>
-                <ol className="steps">
-                  {b.steps.map((a, k) => (
-                    <li key={a}><span className="mono steps__n">{String(k + 1).padStart(2, '0')}</span><span>{a}</span></li>
-                  ))}
-                </ol>
-              </div>
-              <div className="case__block case__block--result">
-                <p className="mono label"><Icon name="check" size={16} weight="duotone" /> Le résultat</p>
-                <p className="case__lead">{b.outcome}</p>
-              </div>
-            </Deck>
-            <details className="case__more">
-              <summary><span>Tout le détail du projet</span><span className="case__more-i" aria-hidden="true">+</span></summary>
-              <div className="case__more-body">
-                <div><p className="mono label">Contexte</p><p>{p.context}</p></div>
-                <div><p className="mono label">Démarche complète</p>
-                  <ol className="steps steps--sm">{p.approach.map((a, k) => <li key={a}><span className="mono steps__n">{String(k + 1).padStart(2, '0')}</span><span>{a}</span></li>)}</ol>
-                </div>
-                <div><p className="mono label">Résultat</p><p>{p.result}</p></div>
-              </div>
-            </details>
-          </>
-        ) : (
+        {b ? <CaseStory p={p} b={b} /> : (
           <div className="case__cols">
             <div className="case__block"><p className="mono label">Le problème</p><p className="case__lead">{p.context}</p></div>
             <div className="case__block"><p className="mono label">Le résultat</p><p className="case__lead">{p.result}</p></div>

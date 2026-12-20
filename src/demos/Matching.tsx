@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { fmt, norm } from '../lib/util'
 import { reduced } from '../lib/motion'
 import { Range, Tile, Views } from './ui'
+import Snap from './Snap'
 import { Icon } from '../components/Icon'
 import { onTabsKeyDown, tabProps } from '../lib/a11y'
 
@@ -181,7 +182,7 @@ const STAGES = ['Photo terrain', 'Analyse de l’image', 'Référentiel en ligne
 export default function Matching() {
   const [sel, setSel] = useState('P01')
   const [stage, setStage] = useState(0)
-  const [tab, setTab] = useState<'id' | 'match' | 'sum'>('id')
+  const [tab, setTab] = useState<'snap' | 'id' | 'match' | 'sum'>('snap')
   const [pickCand, setPickCand] = useState(0)
   const [on, setOn] = useState<Record<Crit, boolean>>({ label: true, loc: true, cc: true, value: true, size: true })
   const [threshold, setThreshold] = useState(75)
@@ -254,8 +255,9 @@ export default function Matching() {
       </div>
 
       <Views value={tab} onChange={(t) => { setTab(t); if (t !== 'id') { timers.current.forEach(clearTimeout); setStage(5) } }} options={[
-        { id: 'id', label: 'Identifier la pièce' }, { id: 'match', label: 'Rapprocher avec SAP' }, { id: 'sum', label: 'Régler le seuil, bilan' },
+        { id: 'snap', label: 'Votre photo' }, { id: 'id', label: 'Photos de terrain' }, { id: 'match', label: 'Rapprocher avec SAP' }, { id: 'sum', label: 'Régler le seuil, bilan' },
       ]} />
+      {tab === 'snap' && <Snap />}
 
       {tab === 'id' && <ol className="mx__stages mono" aria-label="Étapes">
         {STAGES.map((s, i) => <li key={s} className={stage > i + 1 || stage === 5 ? 'is-done' : stage === i + 1 ? 'is-now' : ''}><span>{String(i + 1).padStart(2, '0')}</span>{s}</li>)}

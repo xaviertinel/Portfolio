@@ -6,7 +6,7 @@ import {
   ShoppingCart, Shovel, Shower, SolarPanel, Sparkle, SquaresFour, Stack, Star, Sticker, Sun, Swatches, Target, Television, TextT, Toolbox,
   Train, TrendUp, User, Warning, WashingMachine, Wind, Wrench, X, EnvelopeSimple,
   UsersThree, ChartLine, Calculator, AirplaneTilt, ListChecks, GameController, Code, Broom, Flask, Scales, PresentationChart,
-  Function, TreeStructure, Timer, Gauge, Handshake, Microphone, Stop,
+  Function, TreeStructure, Timer, Gauge, Handshake, Microphone, Stop, Cloud, CloudRain, Snowflake, Drop,
   type Icon as PhosphorIcon, type IconWeight,
 } from '@phosphor-icons/react'
 
@@ -35,6 +35,8 @@ const MAP = {
   team: UsersThree, line: ChartLine, calc: Calculator, plane: AirplaneTilt, checks: ListChecks, game: GameController, code: Code,
   broom: Broom, flask: Flask, scales: Scales, slides: PresentationChart, fx: Function, tree: TreeStructure, timer: Timer, gauge: Gauge,
   deal: Handshake, mic: Microphone, stop: Stop,
+  // météo de l'arcade
+  cloud: Cloud, rain: CloudRain, snow: Snowflake, drop: Drop,
 } satisfies Record<string, PhosphorIcon>
 
 export type IconName = keyof typeof MAP

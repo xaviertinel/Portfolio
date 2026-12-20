@@ -362,7 +362,7 @@ export function GameBanner() {
         <h3>Battez Strobi, débloquez les projets.</h3>
         <p>Quatre en ligne, rapprochement, fusion, coup de vent, dé : chaque victoire contre l’avatar du site vous ouvre un projet, du plus marquant au plus pointu.</p>
       </div>
-      <button type="button" className="btn btn--ink" onClick={openArcade}>Défier Strobi</button>
+      <button type="button" className="btn btn--ink" onClick={() => openArcade()}>Défier Strobi</button>
     </section>
   )
   return (

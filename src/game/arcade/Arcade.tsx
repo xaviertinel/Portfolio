@@ -11,8 +11,8 @@ import type { DuelProps, Gesture, Mood } from './types'
 import Four from './Four'
 import Match from './Match'
 import Merge from './Merge'
-import Gust from './Gust'
-import Dice from './Dice'
+import Tiles from './Tiles'
+import Blocks from './Blocks'
 
 // ────────────────────────────────────────────────────────────────
 //  L'arcade, version mobile du mode jeu. Cinq duels contre Strobi.
@@ -27,11 +27,11 @@ type Level = {
 
 const LEVELS: Level[] = [
   {
-    id: 'four', name: 'Quatre en ligne', icon: 'grid', rule: 'Alignez quatre jetons avant Strobi.', Game: Four,
+    id: 'blocks', name: 'Blocs', icon: 'grid', rule: 'Posez les pièces, remplissez lignes et colonnes. Battez le record de Strobi.', Game: Blocks,
     reward: {
-      org: 'edf', title: 'Dix-huit centrales sur la même ligne', stat: '50+', statL: 'indicateurs définis avec le terrain',
-      text: 'Aligner, c’est le cœur de ce projet : les 18 centrales nucléaires d’EDF comparées sur une même échelle. La démo cache une leçon de datavisualisation par centrale, avec l’avant et l’après.',
-      to: '/projets/edf-maintenance-cnpe', cta: 'Voir la carte des centrales',
+      org: 'edf', title: 'Dix-huit centrales sur les mêmes lignes', stat: '50+', statL: 'indicateurs définis avec le terrain',
+      text: 'Remplir les lignes d’un tableau commun : c’est ce projet. Les 18 centrales nucléaires d’EDF comparées sur une même échelle. La démo montre, site par site, le graphique avant et après.',
+      to: '/projets/edf-maintenance-cnpe', cta: 'Voir l’avant / après',
     },
   },
   {
@@ -46,32 +46,33 @@ const LEVELS: Level[] = [
     id: 'merge', name: 'Fusion', icon: 'layers', rule: 'Faites glisser pour fusionner les blocs jusqu’à 128.', Game: Merge,
     reward: {
       org: 'sncf', title: 'Cinq outils fusionnés en une seule note', stat: '3,2 Md€', statL: 'de budget annuel alloué automatiquement',
-      text: 'Les données de 1 600 projets de rénovation des voies venaient de cinq outils. Fusionnées puis notées, elles ont permis la première allocation automatique du budget. La démo déroule les 9 étapes de mise en qualité.',
-      to: '/projets/sncf-reseau-qualite-donnees', cta: 'Dérouler les 9 étapes',
+      text: 'Les données de 1 600 projets de rénovation des voies venaient de cinq outils. Fusionnées puis notées, elles ont permis la première allocation automatique du budget.',
+      to: '/projets/sncf-reseau-qualite-donnees', cta: 'Voir la mise en qualité',
     },
   },
   {
-    id: 'gust', name: 'Coup de vent', icon: 'wind', rule: 'Demain, plus ou moins de vent ? Faites mieux que le modèle de Strobi.', Game: Gust,
+    id: 'tiles', name: 'Tri par trois', icon: 'wind', rule: 'Touchez les tuiles météo, trois identiques s’effacent. Videz le plateau.', Game: Tiles,
     reward: {
-      org: 'edfps', title: 'Prévoir le vent, avec de vrais modèles', stat: '9 cas', statL: 'une vingtaine de modèles comparés',
-      text: 'Votre intuition a battu Strobi. Dans la démo, chaque cas de prévision met face à face régressions, forêts aléatoires, XGBoost, réseaux de neurones et le modèle Timestral de Mistral AI, entraînés dans votre navigateur.',
+      org: 'edfps', title: 'Trier la météo pour prévoir le vent', stat: '9 cas', statL: 'une vingtaine de modèles comparés',
+      text: 'Ranger le vent, la pluie et le soleil : c’est le point de départ de ce projet de prévision éolienne. La démo entraîne et compare les modèles dans votre navigateur.',
       to: '/projets/edf-ps-prediction-eolien', cta: 'Comparer les modèles',
     },
   },
   {
-    id: 'dice', name: 'Stop ou encore', icon: 'dice', rule: 'Lancez le dé, gardez vos points avant le 1. Premier à 40.', Game: Dice,
+    id: 'four', name: 'Quatre en ligne', icon: 'grid', rule: 'Alignez quatre jetons. Strobi calcule plusieurs coups à l’avance.', Game: Four,
     reward: {
-      org: 'cre', title: 'Le hasard, mis en chiffres', stat: '4 000', statL: 'simulations par chiffrage',
-      text: 'Ce que vous venez de jouer de tête, une simulation de Monte Carlo le fait des milliers de fois : chiffrer une borne de recharge avec sa fourchette basse et haute.',
+      org: 'cre', title: 'Calculer tous les coups possibles', stat: '4 000', statL: 'simulations par chiffrage',
+      text: 'Strobi explore les coups à venir. Une simulation de Monte Carlo fait pareil avec les coûts : 4 000 tirages pour chiffrer une borne de recharge, avec sa fourchette basse et haute.',
       to: '/projets/cre-dgec-monte-carlo-irve', cta: 'Lancer la simulation',
     },
   },
 ]
 
 const KEY = 'xt:arcade'
+const TOUR = 'xt:arcade:next'
 type Screen = 'home' | 'play' | 'win' | 'lose' | 'final'
 
-export function openArcade() { window.dispatchEvent(new Event('xt:arcade')) }
+export function openArcade(next?: number) { window.dispatchEvent(new CustomEvent('xt:arcade', { detail: next })) }
 /** Écran tactile ou étroit : le mode jeu devient l'arcade. */
 export const prefersArcade = () => window.matchMedia('(pointer: coarse), (max-width: 760px)').matches
 
@@ -82,6 +83,8 @@ export function Arcade() {
   const [won, setWon] = useState<number>(() => Math.min(LEVELS.length, +(localStorage.getItem(KEY) ?? 0) || 0))
   const [round, setRound] = useState(0)
   const [line, setLine] = useState('')
+  // Après une victoire, on visite la démo puis on revient au duel suivant.
+  const [tour, setTour] = useState<number | null>(() => { const v = sessionStorage.getItem(TOUR); return v === null ? null : +v })
   const box = useRef<HTMLDivElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const bot = useRef<AvatarController | null>(null)
@@ -89,7 +92,14 @@ export function Arcade() {
   const navigate = useNavigate()
 
   useEffect(() => {
-    const on = () => { setWon(Math.min(LEVELS.length, +(localStorage.getItem(KEY) ?? 0) || 0)); setOpen(true); setScreen('home') }
+    const on = (e: Event) => {
+      setWon(Math.min(LEVELS.length, +(localStorage.getItem(KEY) ?? 0) || 0)); setOpen(true); setTour(null)
+      const next = (e as CustomEvent<number | undefined>).detail
+      if (typeof next === 'number') {
+        if (next >= LEVELS.length) setScreen('final')
+        else { setLvl(next); setRound((r) => r + 1); setScreen('play') }
+      } else setScreen('home')
+    }
     window.addEventListener('xt:arcade', on)
     return () => window.removeEventListener('xt:arcade', on)
   }, [])
@@ -136,9 +146,20 @@ export function Arcade() {
     }
   }, [lvl, say])
 
-  const visit = (to: string) => { setOpen(false); navigate(to) }
+  const visit = (to: string, next: number | null = null) => {
+    setOpen(false); setTour(next)
+    if (next === null) sessionStorage.removeItem(TOUR); else sessionStorage.setItem(TOUR, String(next))
+    navigate(next === null ? to : `${to}#demo`)
+  }
+  // Victoire : la démo s'ouvre d'elle-même après quelques secondes.
+  useEffect(() => {
+    if (!open || screen !== 'win') return
+    const t = window.setTimeout(() => visit(LEVELS[lvl].reward.to, lvl + 1), 4200)
+    return () => window.clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, screen, lvl])
 
-  if (!open) return null
+  if (!open) return tour === null ? null : <Back next={tour} stop={() => { setTour(null); sessionStorage.removeItem(TOUR) }} />
   const L = LEVELS[lvl]
   return (
     <div ref={box} className="arcade" role="dialog" aria-modal="true" aria-label="Arcade : cinq duels contre Strobi">
@@ -195,9 +216,9 @@ export function Arcade() {
             <p className="reward__stat"><b>{L.reward.stat}</b> {L.reward.statL}</p>
             <p className="reward__text">{L.reward.text}</p>
             <div className="reward__btns">
-              <button type="button" className="btn btn--ink" onClick={() => visit(L.reward.to)}>{L.reward.cta} →</button>
+              <button type="button" className="btn btn--ink reward__go" onClick={() => visit(L.reward.to, lvl + 1)}><span className="reward__fill" aria-hidden="true" />{L.reward.cta} →</button>
               {lvl < LEVELS.length - 1
-                ? <button type="button" className="btn btn--line" onClick={() => start(lvl + 1)}>Duel suivant</button>
+                ? <button type="button" className="btn btn--line" onClick={() => start(lvl + 1)}>Passer, duel suivant</button>
                 : <button type="button" className="btn btn--line" onClick={() => setScreen('final')}>Le dernier mot</button>}
             </div>
           </div>
@@ -226,6 +247,45 @@ export function Arcade() {
           </div>
         )}
       </div>
+    </div>
+  )
+}
+
+/** Pendant la visite de la démo : une barre pour revenir au jeu, et un retour
+ *  automatique une fois la démo dépassée au défilement. */
+function Back({ next, stop }: { next: number; stop: () => void }) {
+  const [count, setCount] = useState<number | null>(null)
+  const label = next >= LEVELS.length ? 'Le dernier mot' : `Duel ${next + 1} : ${LEVELS[next].name}`
+  const go = useCallback(() => { stop(); openArcade(next) }, [next, stop])
+
+  useEffect(() => {
+    let done = false
+    const check = () => {
+      const d = document.getElementById('demo')
+      if (!d || done) return
+      // La démo est finie quand son bas remonte au-dessus du milieu de l'écran.
+      if (d.getBoundingClientRect().bottom < window.innerHeight * 0.35) { done = true; setCount(3) }
+    }
+    const id = window.setInterval(check, 400)
+    return () => window.clearInterval(id)
+  }, [])
+
+  useEffect(() => {
+    if (count === null) return
+    if (count <= 0) { go(); return }
+    const t = window.setTimeout(() => setCount((c) => (c === null ? null : c - 1)), 1000)
+    return () => window.clearTimeout(t)
+  }, [count, go])
+
+  return (
+    <div className={`arcade-back${count !== null ? ' is-counting' : ''}`} role="region" aria-label="Retour au jeu">
+      <button type="button" className="arcade-back__go" onClick={go}>
+        <Icon name="play" size={16} weight="fill" />
+        <span>{count !== null ? `Retour au jeu dans ${count}…` : 'Retour au jeu'}<small>{label}</small></span>
+      </button>
+      <button type="button" className="arcade-back__x" onClick={() => (count !== null ? setCount(null) : stop())} aria-label={count !== null ? 'Rester sur la démo' : 'Quitter le jeu'}>
+        <Icon name="close" size={16} />
+      </button>
     </div>
   )
 }

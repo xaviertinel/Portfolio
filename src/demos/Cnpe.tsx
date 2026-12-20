@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { CASES } from './cnpeCases'
 import { FR_H, FR_W, REGIONS, project } from '../data/franceRegions'
 import { fmt } from '../lib/util'
@@ -46,7 +46,8 @@ export default function Cnpe() {
   const [cold, setCold] = useState<'all' | Cold>('all')
   const [hover, setHover] = useState<string>('Gravelines')
   const [view, setView] = useState<'before' | 'after'>('before')
-  const [tab, setTab] = useState<'map' | 'lesson' | 'context'>('map')
+  const [tab, setTab] = useState<'map' | 'lesson' | 'context'>('lesson')
+  const small = useSmall()
 
   const visible = useMemo(() => CNPE.filter((s) =>
     (palier === 'all' || s.units.some((u) => u.p === palier)) && (cold === 'all' || s.cold === cold)), [palier, cold])
@@ -65,10 +66,11 @@ export default function Cnpe() {
   }
   const step = (d: number) => pick(CASES[(ci + d + CASES.length) % CASES.length].site)
 
+  if (small) return <div className="demo"><Swipe /></div>
   return (
     <div className="demo">
       <Views value={tab} onChange={setTab} options={[
-        { id: 'map', label: 'Le parc' }, { id: 'lesson', label: 'Les 18 leçons, avant / après' }, { id: 'context', label: 'Pourquoi la maintenance' },
+        { id: 'lesson', label: 'Avant / après, site par site' }, { id: 'map', label: 'Le parc' }, { id: 'context', label: 'Pourquoi la maintenance' },
       ]} />
       {tab === 'map' && <>
       <div className="demo__controls">
@@ -206,5 +208,59 @@ export default function Cnpe() {
       </ul>
       </div>}
     </div>
+  )
+}
+
+const mq = '(max-width: 760px)'
+function useSmall() {
+  return useSyncExternalStore(
+    (cb) => { const m = window.matchMedia(mq); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb) },
+    () => window.matchMedia(mq).matches, () => false,
+  )
+}
+
+/** Mobile : un avant / après qu'on fait glisser au pouce, puis le site suivant. Rien d'autre. */
+function Swipe() {
+  const [ci, setCi] = useState(0)
+  const [side, setSide] = useState(0)
+  const track = useRef<HTMLDivElement>(null)
+  const cs = CASES[ci]
+  const nx = CASES[(ci + 1) % CASES.length]
+  const nn = (i: number) => String(i + 1).padStart(2, '0')
+
+  useEffect(() => { track.current?.scrollTo({ left: 0, behavior: 'instant' as ScrollBehavior }); setSide(0) }, [ci])
+  const onScroll = () => { const t = track.current; if (t) setSide(Math.round(t.scrollLeft / Math.max(1, t.clientWidth))) }
+  const show = (i: number) => { const t = track.current; t?.scrollTo({ left: i * t.clientWidth, behavior: 'smooth' }) }
+  const go = (d: number) => setCi((c) => (c + d + CASES.length) % CASES.length)
+
+  return (
+    <section className="cs" aria-labelledby="cs-title">
+      <header className="cs__head">
+        <p className="mono cs__k">Site {nn(ci)} / {CASES.length} · {cs.site}</p>
+        <h3 id="cs-title" className="cs__lesson">{cs.lesson}</h3>
+      </header>
+      <div className="cs__switch" role="tablist" aria-label="Version" data-side={side}>
+        <button type="button" role="tab" aria-selected={side === 0} onClick={() => show(0)}>Avant</button>
+        <button type="button" role="tab" aria-selected={side === 1} onClick={() => show(1)}>Après</button>
+      </div>
+      <div ref={track} className="cs__track" onScroll={onScroll} data-noswipe>
+        <figure className="cs__slide" aria-hidden={side !== 0}>
+          <div className="cs__chart">{cs.before.node()}</div>
+          <figcaption className="mono">Avant · le graphique par défaut</figcaption>
+        </figure>
+        <figure className="cs__slide is-after" aria-hidden={side !== 1}>
+          <p className="cs__take">{cs.after.takeaway}</p>
+          <div className="cs__chart">{cs.after.node()}</div>
+          <figcaption className="mono">Après · données fictives</figcaption>
+        </figure>
+      </div>
+      <p className={`cs__hint mono${side ? ' is-done' : ''}`} aria-hidden="true">{side ? 'Glissez pour revoir l’avant' : 'Glissez pour voir l’après →'}</p>
+      <div className="cs__nav">
+        <button type="button" className="cs__prev" onClick={() => go(-1)} aria-label="Site précédent">←</button>
+        <button type="button" className="cs__next" onClick={() => go(1)}>
+          <span className="mono">Site suivant · {nn((ci + 1) % CASES.length)}</span><b>{nx.site} →</b>
+        </button>
+      </div>
+    </section>
   )
 }
