@@ -7,10 +7,10 @@ import Wind from './Wind'
 import Parking from './Parking'
 import Carbon from './Carbon'
 import MathGame from './MathGame'
-import Qdd from './Qdd'
-import Tests from './Tests'
-import Regression from './Regression'
-import Sampling from './Sampling'
+import Qdd from './Clean'
+import Tests from './Proof'
+import Regression from './Tender'
+import Sampling from './Routes'
 
 export const demos: Record<DemoKey, ComponentType> = {
   cnpe: Cnpe, fleet: Fleet, matching: Matching, wind: Wind, parking: Parking, trajectory: Carbon, math: MathGame, qdd: Qdd, tests: Tests, regression: Regression, sampling: Sampling,

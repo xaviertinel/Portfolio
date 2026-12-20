@@ -357,7 +357,7 @@ export const projects: Project[] = [
     ],
     tools: ['excel'],
     demo: 'qdd',
-    demoNote: "Déroulez les 9 étapes sur un fichier de 1 648 lignes. Choisissez comment traiter les manquants et mesurez le biais créé, comparez boîte à moustaches et score z, puis classez les projets selon trois scénarios.",
+    demoNote: "Huit projets fictifs venus de cinq outils, avec doublons, formats mélangés et cases vides. Quatre gestes, dans l’ordre : dédoublonner, normaliser, compléter avec une règle écrite, puis noter et classer. La jauge de qualité monte à chaque étape.",
     data: {
       nature: 'fictives',
       note: "Aucune donnée de SNCF Réseau. La base est générée dans votre navigateur, avec des erreurs placées exprès : doublons, valeurs impossibles, cellules vides, coûts saisis en euros. Noms d’outils et ordres de grandeur inventés.",
@@ -398,7 +398,7 @@ export const projects: Project[] = [
     ],
     tools: ['excel'],
     demo: 'tests',
-    demoNote: "Réglez l’écart réel entre procédés et la taille des échantillons. La démo vérifie les conditions d’application, choisit le test (Student, Welch, apparié, ANOVA ou leur équivalent non paramétrique), puis donne p et la taille d’effet.",
+    demoNote: "Quatre cas, deux procédés, des rendements mesurés lot par lot. À vous de dire si B est vraiment meilleur ou si l’écart peut venir du hasard. Le test statistique tranche ensuite, en clair : moyenne, marge d’erreur, et probabilité que le hasard suffise.",
     data: {
       nature: 'fictives',
       note: "Aucune donnée d’Arkema. Rendements simulés dans votre navigateur, sur des familles de procédés génériques.",
@@ -413,7 +413,7 @@ export const projects: Project[] = [
     client: 'Eau Publique du Grand Lyon',
     org: 'eaulyon',
     title: 'Tarifer l’eau quand les étés s’assèchent',
-    short: 'Régression, eau et sécheresse',
+    short: 'Eau : SI usagers et tarification',
     tagline: 'Passage de l’eau en service public, consultation du SI usagers et tarification ajustée au risque de sécheresse.',
     year: '2023',
     role: 'Assistance à maîtrise d’ouvrage',
@@ -421,7 +421,7 @@ export const projects: Project[] = [
     kind: 'Stratégie',
     skill: 'Régression et diagnostics',
     jobs: 'Régies et syndicats d’eau, collectivités, directions financières',
-    skills: [['line', 'Régression'], ['euro', 'Tarification'], ['doc', 'Cahier des charges'], ['team', 'Ateliers de notation']],
+    skills: [['doc', 'Cahier des charges'], ['scales', 'Analyse multicritère des offres'], ['team', 'Ateliers de notation'], ['euro', 'Tarification']],
     context:
       "La gestion de l’eau de la Métropole de Lyon est passée en service public. Il fallait choisir l’outil qui structurerait le SI usagers, et revoir une tarification exposée aux sécheresses.",
     approach: [
@@ -440,7 +440,7 @@ export const projects: Project[] = [
     ],
     tools: ['excel'],
     demo: 'regression',
-    demoNote: "Ajoutez ou retirez des variables, passez la consommation au logarithme et regardez les diagnostics réagir : forme des résidus, normalité, autocorrélation, multicolinéarité.",
+    demoNote: "Trois offres fictives pour un logiciel de gestion des abonnés, quatre critères. Réglez l’importance de chacun : le podium se recompose en direct. C’est le cœur d’une analyse des offres, et la raison pour laquelle les pondérations se fixent avant de les ouvrir.",
     data: {
       nature: 'fictives',
       note: "Aucune donnée d’Eau Publique du Grand Lyon. 312 semaines simulées à partir d’un modèle caché, avec ses pièges : seuil de chaleur, sécheresse cumulée, erreurs autocorrélées.",
@@ -462,7 +462,7 @@ export const projects: Project[] = [
     kind: 'Data & BI',
     skill: 'Analyse exploratoire',
     jobs: 'Aéroports, compagnies, collectivités, tourisme',
-    skills: [['plane', 'Données de vols'], ['gauge', 'Indicateurs de connectivité'], ['timer', 'Optimisation des escales'], ['bars', 'Tableau de bord']],
+    skills: [['plane', 'Données de vols'], ['link', 'Théorie des graphes'], ['timer', 'Optimisation des escales'], ['gauge', 'Indicateurs de connectivité']],
     context:
       "L’aéroport voulait augmenter le nombre de passagers en améliorant sa connectivité : quelles destinations ouvrir, et comment raccourcir les trajets qui passent par une escale ?",
     approach: [
@@ -481,7 +481,7 @@ export const projects: Project[] = [
     ],
     tools: ['python', 'pandas', 'excel'],
     demo: 'sampling',
-    demoNote: "Classez les variables d’un fichier de vols, comparez moyenne et médiane face à des retards extrêmes, puis tirez des échantillons selon cinq méthodes et regardez lesquelles retrouvent la vraie moyenne.",
+    demoNote: "Trois destinations au départ de La Réunion. Choisissez l’escale qui vous paraît la plus rapide, puis regardez l’algorithme de Dijkstra explorer le réseau aéroport par aéroport et trouver le trajet optimal, temps de correspondance compris. C’est le principe de l’optimisation des escales menée sur le projet, appliqué à un réseau simplifié.",
     data: {
       nature: 'fictives',
       note: "Aucune donnée de l’aéroport. 2 400 itinéraires avec escale simulés : hubs réels, compagnies anonymes, temps inventés.",
