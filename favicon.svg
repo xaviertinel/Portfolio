@@ -1,7 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
-  <!-- Ampoule : globe r=65 centré (96,74). Le culot démarre sur la corde y=130,
-       dont les extrémités (63 et 129) sont exactement sur le cercle (33² + 56² = 65²). -->
-  <circle cx="96" cy="74" r="65" fill="#f2b705"/>
-  <path d="M63 130H129V156A22 22 0 0 1 107 178H85A22 22 0 0 1 63 156Z" fill="#2546d4"/>
-  <rect x="72" y="100" width="48" height="30" rx="15" fill="#fff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="22 17 56 66">
+  <!-- Ampoule Xav portfolio : globe jaune, col lumineux, culot bleu. -->
+  <defs>
+    <radialGradient id="g" gradientUnits="userSpaceOnUse" cx="50" cy="64" r="34" fx="50" fy="66">
+      <stop offset="0" stop-color="#fffdf4"/><stop offset=".18" stop-color="#fff1bd"/><stop offset=".45" stop-color="#fdd85e"/><stop offset=".75" stop-color="#fbc523"/><stop offset="1" stop-color="#f9b704"/>
+    </radialGradient>
+    <linearGradient id="n" x1="0" y1="52" x2="0" y2="67" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-color="#fffdf6" stop-opacity=".95"/><stop offset="1" stop-color="#fff"/>
+    </linearGradient>
+    <linearGradient id="b" x1="0" y1="67" x2="0" y2="80" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#25b6ff"/><stop offset=".45" stop-color="#0a68ff"/><stop offset="1" stop-color="#0a4fd6"/>
+    </linearGradient>
+  </defs>
+  <circle cx="50" cy="44.7" r="24.6" fill="url(#g)"/>
+  <rect x="39.9" y="52" width="20.2" height="15.2" fill="url(#n)"/>
+  <path d="M39.9 66.8Q50 71.4 60.1 66.8A10.1 13.2 0 0 1 39.9 66.8Z" fill="url(#b)"/>
 </svg>
