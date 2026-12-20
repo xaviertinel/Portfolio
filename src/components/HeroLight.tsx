@@ -27,6 +27,8 @@ uniform float uTime;
 uniform float uFade;
 uniform float uDpr;
 uniform float uDark;
+uniform float uBase;      // hauteur (0 à 1, depuis le bas) où naît le ruban
+uniform float uMask;      // 1 : effacer le ruban sous uBase (mobile, texte pleine largeur)
 uniform float uFoot;      // part basse du canevas qui déborde sous la section suivante
 uniform vec4 uRip[5];     // x, y (0..1), instant de départ, force
 
@@ -56,8 +58,8 @@ void main() {
   float asp = uRes.x / uRes.y;
 
   // Zone utile : le hero. Le pied du canevas (uFoot) sert de fondu.
-  float yh = (uv.y - uFoot) / (1.0 - uFoot);   // 0 en bas du hero, 1 en haut
-  float heroAsp = uRes.x / (uRes.y * (1.0 - uFoot));
+  float yh = (uv.y - uBase) / (1.0 - uBase);   // 0 à la base du ruban, 1 en haut
+  float heroAsp = uRes.x / (uRes.y * (1.0 - uBase));
 
   // Ondes du pointeur : déplacement radial des coordonnées.
   vec2 q = vec2(uv.x, yh);
@@ -130,6 +132,8 @@ void main() {
   // Bords doux : fondu sous la section suivante, et sur le bord gauche.
   a *= smoothstep(0.0, uFoot + 0.22, uv.y);
   a *= smoothstep(-0.05, 0.10, uv.x);
+  // Sur mobile, le texte occupe toute la largeur : le ruban s'arrête au-dessus.
+  a *= mix(1.0, smoothstep(uBase - 0.02, uBase + 0.08, uv.y), uMask);
   a = clamp(a * uFade, 0.0, 1.0);
 
   vec3 col = ramp(t);
@@ -176,7 +180,9 @@ export function HeroLight() {
 
     const u = (n: string) => gl.getUniformLocation(prog, n)
     const uRes = u('uRes'), uTime = u('uTime'), uFade = u('uFade'), uDpr = u('uDpr'), uDark = u('uDark'), uFoot = u('uFoot'), uRip = u('uRip')
+    const uBase = u('uBase'), uMask = u('uMask')
     gl.uniform1f(uFoot, FOOT)
+    let base = FOOT
 
     const still = reduced()
     const rips = new Float32Array(5 * 4)
@@ -192,8 +198,20 @@ export function HeroLight() {
       canvas.width = Math.max(1, Math.round(r.width * dpr))
       canvas.height = Math.max(1, Math.round(r.height * dpr))
       gl.viewport(0, 0, canvas.width, canvas.height)
+      // Sur écran étroit, le ruban naît au-dessus du bloc de texte du hero
+      // (« Vous êtes », boutons) pour ne jamais passer derrière les mots.
+      const narrow = r.width < 760
+      const bar = host.closest('.hero')?.querySelector('.hero__bar')
+      base = FOOT
+      if (narrow && bar && r.height > 0) {
+        const top = bar.getBoundingClientRect().top - r.top
+        base = Math.min(0.85, Math.max(FOOT, 1 - (top - 12) / r.height))
+      }
+      gl.uniform1f(uBase, base)
+      gl.uniform1f(uMask, narrow ? 1 : 0)
     }
     resize()
+    const late = window.setTimeout(() => { resize(); if (reduced()) draw() }, 1500)
 
     const draw = () => {
       const t = still ? 12 : now()
@@ -211,7 +229,7 @@ export function HeroLight() {
     let last = { x: -1e4, y: -1e4, t: 0 }
     const push = (cx: number, cy: number, force: number) => {
       const r = canvas.getBoundingClientRect()
-      const heroH = r.height * (1 - FOOT)
+      const heroH = r.height * (1 - base)
       const x = (cx - r.left) / r.width
       const y = 1 - (cy - r.top) / heroH
       if (x < 0 || x > 1 || y < 0 || y > 1) return
@@ -245,6 +263,7 @@ export function HeroLight() {
     window.addEventListener('xt:night', onNight)
 
     return () => {
+      window.clearTimeout(late)
       gsap.ticker.remove(tick)
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerdown', onDown)
