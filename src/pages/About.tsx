@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { site } from '../data/site'
 import { Flag } from '../components/Flag'
@@ -21,21 +21,39 @@ import { onTabsKeyDown, tabProps } from '../lib/a11y'
 
 function StarterPack({ head }: { head: ReactNode }) {
   const [id, setId] = useState(starterPack[0].id)
+  const [zoom, setZoom] = useState<number | null>(null)
+  const track = useRef<HTMLDivElement>(null)
   const item = starterPack.find((s) => s.id === id)!
   const index = starterPack.indexOf(item)
   const go = (d: number) => setId(starterPack[(index + d + starterPack.length) % starterPack.length].id)
+  const small = () => window.matchMedia('(max-width: 760px)').matches
+  const pick = (i: number) => {
+    setId(starterPack[i].id)
+    if (!small()) return
+    setZoom(i)
+    requestAnimationFrame(() => { const t = track.current; if (t) t.scrollLeft = i * t.clientWidth })
+  }
+  useEffect(() => {
+    if (zoom === null) return
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setZoom(null) }
+    window.addEventListener('keydown', k)
+    document.documentElement.classList.add('is-locked')
+    return () => { window.removeEventListener('keydown', k); document.documentElement.classList.remove('is-locked') }
+  }, [zoom])
+  const onScroll = () => { const t = track.current; if (t) setZoom(Math.round(t.scrollLeft / t.clientWidth)) }
   return (
     <div className="pack">
       <div className="pack__photo rel">
         <img src={packUrl} alt="Neuf objets posés à plat : casque de chantier, voiture électrique miniature, clavier, sceau-cylindre, sabre laser, ceinture de judo, livre, tesseract et lapin en peluche." />
         {starterPack.map((s, i) => (
           <button key={s.id} type="button" className="pack__dot" aria-pressed={s.id === id} aria-label={s.name}
-            style={{ left: `${s.x}%`, top: `${s.y}%` }} onClick={() => setId(s.id)} onPointerEnter={() => setId(s.id)} data-cursor={s.tag}>
+            style={{ left: `${s.x}%`, top: `${s.y}%` }} onClick={() => pick(i)} onPointerEnter={(e) => { if (e.pointerType !== 'touch') setId(s.id) }} data-cursor={s.tag}>
             {i + 1}
           </button>
         ))}
         <Kwh id="starter-pack" style={{ left: '33%', top: '88%' }} />
       </div>
+      <p className="pack__tap mono">Touchez un numéro pour voir l’objet de près</p>
       <div className="pack__panel" aria-live="polite">
         {head}
         <ul className="pack__tags" aria-label="Les neuf objets">
@@ -58,6 +76,30 @@ function StarterPack({ head }: { head: ReactNode }) {
           <button type="button" onClick={() => go(1)} aria-label="Objet suivant">→</button>
         </div>
       </div>
+
+      {zoom !== null && (
+        <div className="packz" role="dialog" aria-modal="true" aria-label="Objets, vue rapprochée" data-lenis-prevent>
+          <div className="packz__bar">
+            <span className="mono">{String(zoom + 1).padStart(2, '0')} / {String(starterPack.length).padStart(2, '0')}</span>
+            <div className="packz__dots" aria-hidden="true">{starterPack.map((s, i) => <i key={s.id} className={i === zoom ? 'is-on' : ''} />)}</div>
+            <button type="button" className="packz__x" onClick={() => setZoom(null)} aria-label="Fermer"><Icon name="close" size={20} /></button>
+          </div>
+          <div className="packz__track" ref={track} onScroll={onScroll}>
+            {starterPack.map((s) => (
+              <article key={s.id} className="packz__slide">
+                <div className="packz__img"><img src={packUrl} alt="" style={{ transform: `translate(-${s.x}%, -${s.y}%)` }} /></div>
+                <div className="packz__txt">
+                  <p className="packz__tag mono"><Icon name={s.icon} size={15} weight="duotone" /> {s.tag}</p>
+                  <h3>{s.name}</h3>
+                  <p className="packz__what">{s.what}</p>
+                  <p className="packz__why">{s.why}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+          <p className="packz__hint mono">Faites glisser pour l’objet suivant</p>
+        </div>
+      )}
     </div>
   )
 }
