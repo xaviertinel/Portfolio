@@ -791,3 +791,53 @@ html.is-night .tok--acro { color: var(--blue-2); }
 .case__demo .pk__chip { padding: 4px 9px; }
 .case__demo .pk__side { gap: 7px; font-size: 0.86rem; padding: 14px; }
 .case__demo .pk__why p:not(.mono) { font-size: 0.8rem; }
+
+/* ════════ Bascule sans saut : les deux états partagent la même case ════════ */
+.lc__swap { display: grid; }
+.lc__swap > * { grid-area: 1 / 1; min-width: 0; transition: opacity 0.35s var(--ease), transform 0.45s var(--ease), visibility 0s 0s; }
+.lc__swap > [aria-hidden='true'] { opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(6px); transition: opacity 0.25s var(--ease), transform 0.25s var(--ease), visibility 0s 0.25s; }
+.lc__head .lc__swap { margin-top: 18px; }
+.lc__head .lc__swap > .lc__brief, .lc__head .lc__swap > .lc__changes { margin-top: 0; }
+.lc__panel.lc__swap { animation: swap 0.4s var(--ease) both; }
+
+/* Interrupteur à deux positions : la pastille glisse au lieu de sauter. */
+.ba__switch { position: relative; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; isolation: isolate; }
+.ba__switch::before { content: ''; position: absolute; z-index: -1; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 999px; background: var(--fg); transition: transform 0.45s cubic-bezier(0.65, 0, 0.2, 1); }
+.ba__switch:has(> button:nth-child(2)[aria-pressed='true'])::before { transform: translateX(100%); }
+.ba__switch:has(> button:nth-child(3)) { display: inline-flex; }
+.ba__switch:has(> button:nth-child(3))::before { display: none; }
+.ba__switch:not(:has(> button:nth-child(3))) button[aria-pressed='true'] { background: transparent; }
+.ba__switch button { transition: color 0.35s var(--ease); }
+
+@media (max-width: 760px) {
+  .lc__bar .ba__switch button { height: 44px; padding: 0 22px; }
+  .lc__nav button { width: 44px; height: 44px; }
+  .lc__head .lc__swap > .lc__brief div { grid-template-columns: 70px 1fr; }
+}
+
+/* ════════ Démos au doigt (mobile) ════════ */
+@media (max-width: 760px) {
+  /* Onglets : tous visibles, largeur égale, collés en haut pendant le défilement de la démo. */
+  .case__demo .views { position: sticky; top: calc(var(--header-h) + 6px); z-index: 5; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); width: 100%; overflow: visible; background: color-mix(in srgb, var(--paper-2) 88%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px var(--line), 0 8px 20px -14px rgba(20, 22, 30, 0.4); }
+  .case__demo .views__tab { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; min-height: 48px; padding: 6px 10px; white-space: normal; font-size: 0.78rem; line-height: 1.15; text-align: left; }
+  .case__demo .views__l { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+  /* Filtres : une ligne qui se fait glisser, au lieu de trois lignes empilées. */
+  .case__demo .seg { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; scroll-snap-type: x proximity; margin-inline: -12px; padding-inline: 12px; max-width: none; }
+  .case__demo .seg::-webkit-scrollbar { display: none; }
+  .case__demo .seg > * { flex: none; scroll-snap-align: start; }
+  .case__demo .demo__controls { gap: 8px; }
+
+  /* Chiffres clés : deux par ligne, lisibles. */
+  .case__demo .demo__kpis { grid-template-columns: 1fr 1fr !important; }
+  .case__demo .tile-kpi__label { white-space: normal; }
+
+  .case__demo .ctl input[type='range'] { height: 32px; }
+  .case__demo .seg__btn { height: 40px; }
+  .case__demo .demo__controls > .seg { flex: 1 1 100%; width: auto; }
+}
+@media (max-width: 900px) {
+  .demo__split--map, .mx__sum { grid-template-columns: minmax(0, 1fr); }
+  .demo__split--map .frmap { max-height: 62svh; width: 100%; }
+}
+@media (max-width: 760px) { .case__demo .mx__cands { grid-template-columns: minmax(0, 1fr); } .case__demo .mx__cand { min-width: 0; } }

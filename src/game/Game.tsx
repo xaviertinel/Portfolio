@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { projects } from '../data/projects'
 import { setNight } from '../lib/night'
 import { useModal } from '../lib/a11y'
+import { openArcade, prefersArcade } from './arcade/Arcade'
 
 // ────────────────────────────────────────────────────────────────
 //  BLACK-OUT. La fréquence du réseau chute : à 49,00 Hz, c'est le
@@ -214,8 +215,10 @@ export function Kwh({ id, style }: { id: string; style?: CSSProperties }) {
 export function PlayButton({ className = '' }: { className?: string }) {
   const { status, toggle } = useGame()
   const on = status !== 'off'
+  // Sur mobile, le jeu à la lampe torche n'a pas de sens : place à l'arcade de mini-jeux.
+  const click = () => (!on && prefersArcade() ? openArcade() : toggle())
   return (
-    <button type="button" className={`play-btn ${className}${on ? ' is-on' : ''}`} onClick={toggle} aria-pressed={on}>
+    <button type="button" className={`play-btn ${className}${on ? ' is-on' : ''}`} onClick={click} aria-pressed={on}>
       <span className="play-btn__dot" aria-hidden="true" />
       <span>{on ? 'Quitter le jeu' : 'Jouer'}</span>
     </button>
@@ -349,7 +352,19 @@ export function GameHud() {
 /** Bandeau d'invitation (accueil). */
 export function GameBanner() {
   const { status, start } = useGame()
+  const [arcade, setArcade] = useState(false)
+  useEffect(() => setArcade(prefersArcade()), [])
   if (status !== 'off') return null
+  if (arcade) return (
+    <section className="shell game-banner">
+      <div>
+        <p className="mono">Mini-jeux · 5 duels</p>
+        <h3>Battez Strobi, débloquez les projets.</h3>
+        <p>Quatre en ligne, rapprochement, fusion, coup de vent, dé : chaque victoire contre l’avatar du site vous ouvre un projet, du plus marquant au plus pointu.</p>
+      </div>
+      <button type="button" className="btn btn--ink" onClick={openArcade}>Défier Strobi</button>
+    </section>
+  )
   return (
     <section className="shell game-banner">
       <div>

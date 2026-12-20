@@ -5,6 +5,7 @@ import { Footer } from './components/Footer'
 import { Cursor } from './components/Cursor'
 import { CommandPalette } from './components/CommandPalette'
 import { Curtain, Preloader } from './components/Transitions'
+import { Arcade } from './game/arcade/Arcade'
 import { GameHud, GameProvider } from './game/Game'
 import { Chatbot } from './components/Chatbot'
 import { GlitchLayer } from './components/Glitch'
@@ -84,6 +85,7 @@ export default function App() {
         <Footer />
         <Torch />
         <GameHud />
+      <Arcade />
         <Chatbot />
         <CommandPalette />
         <GlitchLayer />

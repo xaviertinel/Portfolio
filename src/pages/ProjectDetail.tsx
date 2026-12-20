@@ -7,6 +7,8 @@ import { OrgLogo, ToolRow } from '../components/Logos'
 import { Counter, Magnetic, Reveal, SplitTitle } from '../components/Motion'
 import { Kwh } from '../game/Game'
 import { Icon } from '../components/Icon'
+import { Deck } from '../components/Deck'
+import { briefs } from '../data/briefs'
 
 /** Affiche une valeur chiffrée animée quand c'est possible (« 50+ », « 75 M€ »), sinon telle quelle. */
 function Metric({ value }: { value: string }) {
@@ -34,6 +36,7 @@ export default function ProjectDetail() {
   const Demo = demos[p.demo]
   const i = projects.indexOf(p)
   const next = projects[(i + 1) % projects.length]
+  const b = briefs[p.slug]
 
   return (
     <article ref={ref} className="page case">
@@ -84,7 +87,7 @@ export default function ProjectDetail() {
           <header className="demo-frame__bar">
             <span className="demo-frame__dot" aria-hidden="true" />
             <span id="demo-title" className="mono">Démo · {p.short}</span>
-            <span className="demo-frame__note"><b className="mono">Essayez :</b> {p.demoNote}</span>
+            <span className="demo-frame__note"><b className="mono">Essayez :</b> {b?.tryIt ?? p.demoNote}</span>
           </header>
           <div className="demo-frame__body"><Demo /></div>
           <details className="demo-frame__data">
@@ -112,24 +115,43 @@ export default function ProjectDetail() {
             </div>
           ))}
         </div>
-        <div className="case__cols">
-          <Reveal className="case__block">
-            <p className="mono label"><Icon name="warn" size={16} weight="duotone" /> Le problème</p>
-            <p className="case__lead">{p.context}</p>
-          </Reveal>
-          <div className="case__block">
-            <p className="mono label"><Icon name="tree" size={16} weight="duotone" /> La démarche</p>
-            <Reveal as="ol" className="steps" stagger={0.05}>
-              {p.approach.map((a, k) => (
-                <li key={a}><span className="mono steps__n">{String(k + 1).padStart(2, '0')}</span><span>{a}</span></li>
-              ))}
-            </Reveal>
+        {b ? (
+          <>
+            <Deck label="Le projet en trois cartes" className="case__deck">
+              <div className="case__block">
+                <p className="mono label"><Icon name="warn" size={16} weight="duotone" /> Le problème</p>
+                <p className="case__lead">{b.problem}</p>
+              </div>
+              <div className="case__block">
+                <p className="mono label"><Icon name="tree" size={16} weight="duotone" /> La démarche</p>
+                <ol className="steps">
+                  {b.steps.map((a, k) => (
+                    <li key={a}><span className="mono steps__n">{String(k + 1).padStart(2, '0')}</span><span>{a}</span></li>
+                  ))}
+                </ol>
+              </div>
+              <div className="case__block case__block--result">
+                <p className="mono label"><Icon name="check" size={16} weight="duotone" /> Le résultat</p>
+                <p className="case__lead">{b.outcome}</p>
+              </div>
+            </Deck>
+            <details className="case__more">
+              <summary><span>Tout le détail du projet</span><span className="case__more-i" aria-hidden="true">+</span></summary>
+              <div className="case__more-body">
+                <div><p className="mono label">Contexte</p><p>{p.context}</p></div>
+                <div><p className="mono label">Démarche complète</p>
+                  <ol className="steps steps--sm">{p.approach.map((a, k) => <li key={a}><span className="mono steps__n">{String(k + 1).padStart(2, '0')}</span><span>{a}</span></li>)}</ol>
+                </div>
+                <div><p className="mono label">Résultat</p><p>{p.result}</p></div>
+              </div>
+            </details>
+          </>
+        ) : (
+          <div className="case__cols">
+            <div className="case__block"><p className="mono label">Le problème</p><p className="case__lead">{p.context}</p></div>
+            <div className="case__block"><p className="mono label">Le résultat</p><p className="case__lead">{p.result}</p></div>
           </div>
-          <Reveal className="case__block case__block--result">
-            <p className="mono label"><Icon name="check" size={16} weight="duotone" /> Le résultat</p>
-            <p className="case__lead">{p.result}</p>
-          </Reveal>
-        </div>
+        )}
       </section>
 
       <section className="shell case__cta">

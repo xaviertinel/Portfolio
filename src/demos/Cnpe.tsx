@@ -141,18 +141,18 @@ export default function Cnpe() {
           <p className="mono lc__k">Leçon {String(ci + 1).padStart(2, '0')} · {cs.site}</p>
           <h3 id="lc-title" className="lc__lesson">{cs.lesson}</h3>
           <p className="lc__idea">{cs.idea}</p>
-          {view === 'before' ? (
-          <dl className="lc__brief">
+          {/* Les deux versions occupent la même case : la hauteur ne bouge pas quand on bascule. */}
+          <div className="lc__swap" data-view={view}>
+            <dl className="lc__brief" aria-hidden={view !== 'before'}>
               <div><dt>Question</dt><dd>{cs.question}</dd></div>
               <div><dt>Public</dt><dd>{cs.audience}</dd></div>
               <div><dt>Forme</dt><dd><s>{cs.chart.before}</s> → <b>{cs.chart.after}</b></dd></div>
             </dl>
-          ) : (
-          <ol className="lc__changes">
-            <li className="lc__changes-h mono">Ce qui change</li>
-            {cs.changes.map((c, i) => <li key={i}><span className="mono">{String(i + 1).padStart(2, '0')}</span><p>{c}</p></li>)}
-          </ol>
-          )}
+            <ol className="lc__changes" aria-hidden={view !== 'after'}>
+              <li className="lc__changes-h mono">Ce qui change</li>
+              {cs.changes.map((c, i) => <li key={i}><span className="mono">{String(i + 1).padStart(2, '0')}</span><p>{c}</p></li>)}
+            </ol>
+          </div>
         </header>
 
         <div className="lc__stage">
@@ -166,17 +166,14 @@ export default function Cnpe() {
               <button type="button" onClick={() => step(1)} aria-label="Leçon suivante">→</button>
             </div>
           </div>
-          <div key={cs.site + view} className={`lc__panel is-${view}`}>
-            {view === 'before' ? (
-              <figure className="lc__fig">{cs.before.node()}<figcaption className="mono">Version de départ · graphique par défaut du logiciel</figcaption></figure>
-            ) : (
-              <figure className="lc__fig">
-                <p className="lc__takeaway">{cs.after.takeaway}</p>
-                <p className="lc__sub">{cs.after.sub}</p>
-                {cs.after.node()}
-                <figcaption className="mono">Données fictives · {cs.site}</figcaption>
-              </figure>
-            )}
+          <div key={cs.site} className="lc__panel lc__swap" data-view={view}>
+            <figure className="lc__fig" aria-hidden={view !== 'before'}>{cs.before.node()}<figcaption className="mono">Version de départ · graphique par défaut du logiciel</figcaption></figure>
+            <figure className="lc__fig" aria-hidden={view !== 'after'}>
+              <p className="lc__takeaway">{cs.after.takeaway}</p>
+              <p className="lc__sub">{cs.after.sub}</p>
+              {cs.after.node()}
+              <figcaption className="mono">Données fictives · {cs.site}</figcaption>
+            </figure>
           </div>
         </div>
 

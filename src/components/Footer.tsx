@@ -7,6 +7,7 @@ import { NAV } from './Header'
 import { Magnetic, SplitTitle } from './Motion'
 import { Waves } from './Waves'
 import { AnimatedIcon, useAnimHost } from './AnimatedIcon'
+import { openArcade, prefersArcade } from '../game/arcade/Arcade'
 
 export function CopyEmail({ className = '' }: { className?: string }) {
   const [done, setDone] = useState(false)
@@ -24,6 +25,7 @@ export function CopyEmail({ className = '' }: { className?: string }) {
 }
 
 export function Footer() {
+  const arcade = typeof window !== 'undefined' && prefersArcade()
   const game = useGame()
   return (
     <footer className="footer" data-theme="dark">
@@ -55,10 +57,10 @@ export function Footer() {
           </div>
           <div>
             <p className="mono footer__h">Le saviez-vous ?</p>
-            <p className="footer__note">Douze postes électriques sont cachés dans le site. Lancez Black-out et rétablissez le réseau avant 49 Hz.</p>
-            <button type="button" className={`switch${game.on ? ' is-on' : ''}`} aria-pressed={game.on} onClick={game.toggle}>
+            <p className="footer__note">{arcade ? 'Cinq mini-jeux contre Strobi. Chaque victoire vous ouvre un projet.' : 'Douze postes électriques sont cachés dans le site. Lancez Black-out et rétablissez le réseau avant 49 Hz.'}</p>
+            <button type="button" className={`switch${game.on ? ' is-on' : ''}`} aria-pressed={game.on} onClick={() => (arcade && !game.on ? openArcade() : game.toggle())}>
               <span className="switch__knob" aria-hidden="true" />
-              <span className="mono">{game.on ? 'Partie en cours' : 'Jouer à Black-out'}</span>
+              <span className="mono">{game.on ? 'Partie en cours' : arcade ? 'Défier Strobi' : 'Jouer à Black-out'}</span>
             </button>
           </div>
           <div>

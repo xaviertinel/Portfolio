@@ -91,6 +91,14 @@ function Manifesto() {
 function Selected() {
   const ref = useRef<HTMLElement>(null)
   const list = projects.filter((p) => p.featured)
+  const intro = (id: string) => (
+    <>
+      <p className="mono label">(02) Projets choisis</p>
+      <h2 id={id} className="display">{list.length} projets phares,<br />une démo<br />pour chacun.</h2>
+      <p className="hscroll__lede">Chaque démo tourne sur des données publiques ou fictives, toujours signalées. Ouvrez celle qui vous parle.</p>
+      <Link to="/projets" className="link-arrow">Les {projects.length} projets →</Link>
+    </>
+  )
   useGSAP(() => {
     const mm = gsap.matchMedia()
     mm.add('(min-width: 900px) and (prefers-reduced-motion: no-preference)', () => {
@@ -119,13 +127,10 @@ function Selected() {
 
   return (
     <section ref={ref} className="hscroll" aria-labelledby="sel-title">
+      {/* Sur mobile, l'introduction passe au-dessus et les projets se font glisser d'un doigt. */}
+      <div className="hscroll__intro hscroll__intro--m shell">{intro('sel-title-m')}</div>
       <div className="hscroll__track">
-        <div className="hscroll__intro">
-          <p className="mono label">(02) Projets choisis</p>
-          <h2 id="sel-title" className="display">Cinq missions,<br />cinq démos<br />à manipuler.</h2>
-          <p className="hscroll__lede">Chaque projet a sa démo interactive, sur données publiques ou fictives, toujours signalées. Faites défiler, puis ouvrez celle qui vous parle.</p>
-          <Link to="/projets" className="link-arrow">Les 11 projets →</Link>
-        </div>
+        <div className="hscroll__intro">{intro('sel-title')}</div>
         {list.map((p, i) => (
           <Link key={p.slug} to={`/projets/${p.slug}`} className="panel" data-cursor="Ouvrir">
             <div className="panel__top">

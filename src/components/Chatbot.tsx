@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Dictation } from './Dictation'
+import { openArcade, prefersArcade } from '../game/arcade/Arcade'
 import { Icon } from './Icon'
 import { Link } from 'react-router-dom'
 import { site } from '../data/site'
@@ -133,9 +134,9 @@ function ChatCard({ card, close }: { card: Card; close: () => void }) {
   if (card.t === 'contact') return <ContactCard close={close} />
   return (
     <div className="ccard ccard--game">
-      <span className="mono">Mini-jeu · 5 min</span>
-      <b>Black-out : 12 postes, 49 Hz, une lampe torche.</b>
-      <button type="button" className="ccard__btn is-gold" onClick={() => { close(); if (game.status === 'off') game.start() }}>
+      <span className="mono">Mini-jeu · {prefersArcade() ? '5 duels' : '5 min'}</span>
+      <b>{prefersArcade() ? 'Cinq duels contre moi, un projet à la clé à chaque victoire.' : 'Black-out : 12 postes, 49 Hz, une lampe torche.'}</b>
+      <button type="button" className="ccard__btn is-gold" onClick={() => { close(); if (prefersArcade() && game.status === 'off') openArcade(); else if (game.status === 'off') game.start() }}>
         {game.status === 'off' ? 'Lancer la partie' : 'Reprendre la partie'}
       </button>
     </div>
