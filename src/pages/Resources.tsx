@@ -2,6 +2,7 @@ import { lazy, Suspense, type ReactNode } from 'react'
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom'
 import { Reveal, SplitTitle } from '../components/Motion'
 import { PixelIcon, type IconName } from '../components/PixelIcon'
+import { Figure, type FigureName } from '../components/Figure'
 import { Kwh } from '../game/Game'
 
 const Palettes = lazy(() => import('../resources/Palettes'))
@@ -17,19 +18,19 @@ const SampleSize = lazy(() => import('../resources/SampleSize'))
 const DataStats = lazy(() => import('../resources/DataStats'))
 const OpenData = lazy(() => import('../resources/OpenData'))
 
-export const RESOURCE_LIST: { id: string; icon: IconName; title: string; tag: string; note: string; node: () => ReactNode }[] = [
-  { id: 'palettes', icon: 'palette', title: 'Palettes et design system BI', tag: 'Couleur', note: 'Un générateur façon Coolors, 381 palettes réfléchies, la simulation du daltonisme et un design system complet pour vos tableaux de bord.', node: () => <Palettes /> },
-  { id: 'visuel', icon: 'bars', title: 'Quel visuel choisir ?', tag: 'Dataviz', note: 'Un parcours en trois questions, 28 fiches de graphiques et un atelier pour désencombrer pas à pas.', node: () => <ChartChooser /> },
-  { id: 'modele', icon: 'brain', title: 'Quel modèle pour prédire ma donnée ?', tag: 'Machine learning', note: 'Cinq questions au plus, 24 fiches de modèles avec forces et faiblesses, et un cas éolien où voir chacun tourner.', node: () => <ModelChooser /> },
-  { id: 'dessin', icon: 'pen', title: 'Dessinez, il prédit', tag: 'IA · séries temporelles', note: 'Tracez le début d’une courbe : Timestral, le modèle de Mistral AI, prédit la suite avec sa fourchette, directement dans votre navigateur. Puis découvrez quel modèle classique s’en approche le plus.', node: () => <Sketch /> },
-  { id: 'diagnostic', icon: 'search', title: 'Diagnostic express de votre projet data', tag: 'Méthode', note: 'Décrivez votre situation : le plan détaillé et le nombre de jours se calculent en direct.', node: () => <Diagnostic /> },
-  { id: 'prompt', icon: 'chat', title: 'Améliorateur de prompt', tag: 'IA', note: 'Votre demande à une IA, notée sur huit bonnes pratiques et restructurée.', node: () => <PromptImprover /> },
-  { id: 'reseau', icon: 'bolt', title: 'Le réseau électrique, en direct', tag: 'Énergie · temps réel', note: 'Mix de production, CO₂ par kWh et meilleur moment pour lancer vos machines, d’après RTE.', node: () => <GridNow /> },
-  { id: 'facture', icon: 'euro', title: 'Où vont vos 25 centimes ?', tag: 'Énergie', note: 'La facture d’électricité décomposée : énergie, réseau, taxes. Et ce qui se passe si les prix doublent.', node: () => <Bill /> },
-  { id: 'comparateur', icon: 'scan', title: 'À quoi correspond cette énergie ?', tag: 'Énergie', note: 'Une quantité, des équivalents concrets : recharges de téléphone, douches, réacteurs.', node: () => <Comparator /> },
-  { id: 'echantillon', icon: 'scatter', title: 'Combien de personnes interroger ?', tag: 'Statistiques', note: 'La taille d’échantillon pour la précision que vous visez, expliquée en clair.', node: () => <SampleSize /> },
-  { id: 'fichier', icon: 'db', title: 'Statistiques express d’un fichier', tag: 'Données', note: 'Déposez un fichier : profil de chaque colonne, valeurs atypiques et corrélations. Tout reste dans votre navigateur.', node: () => <DataStats /> },
-  { id: 'open-data', icon: 'globe', title: 'Données ouvertes à connaître', tag: 'Sources', note: 'Une base de 59 sources sérieuses, à filtrer, trier et interroger.', node: () => <OpenData /> },
+export const RESOURCE_LIST: { id: string; icon: IconName; fig: FigureName; title: string; tag: string; note: string; node: () => ReactNode }[] = [
+  { id: 'palettes', icon: 'palette', fig: 'Riffle', title: 'Palettes et design system BI', tag: 'Couleur', note: 'Un générateur façon Coolors, 381 palettes réfléchies, la simulation du daltonisme et un design system complet pour vos tableaux de bord.', node: () => <Palettes /> },
+  { id: 'visuel', icon: 'bars', fig: 'Plot', title: 'Quel visuel choisir ?', tag: 'Dataviz', note: 'Un parcours en trois questions, 28 fiches de graphiques et un atelier pour désencombrer pas à pas.', node: () => <ChartChooser /> },
+  { id: 'modele', icon: 'brain', fig: 'Relay', title: 'Quel modèle pour prédire ma donnée ?', tag: 'Machine learning', note: 'Cinq questions au plus, 24 fiches de modèles avec forces et faiblesses, et un cas éolien où voir chacun tourner.', node: () => <ModelChooser /> },
+  { id: 'dessin', icon: 'pen', fig: 'Terrain', title: 'Dessinez, il prédit', tag: 'IA · séries temporelles', note: 'Tracez le début d’une courbe : Timestral, le modèle de Mistral AI, prédit la suite avec sa fourchette, directement dans votre navigateur. Puis découvrez quel modèle classique s’en approche le plus.', node: () => <Sketch /> },
+  { id: 'diagnostic', icon: 'search', fig: 'Loupe', title: 'Diagnostic express de votre projet data', tag: 'Méthode', note: 'Décrivez votre situation : le plan détaillé et le nombre de jours se calculent en direct.', node: () => <Diagnostic /> },
+  { id: 'prompt', icon: 'chat', fig: 'Terminal', title: 'Améliorateur de prompt', tag: 'IA', note: 'Votre demande à une IA, notée sur huit bonnes pratiques et restructurée.', node: () => <PromptImprover /> },
+  { id: 'reseau', icon: 'bolt', fig: 'Hub', title: 'Le réseau électrique, en direct', tag: 'Énergie · temps réel', note: 'Mix de production, CO₂ par kWh et meilleur moment pour lancer vos machines, d’après RTE.', node: () => <GridNow /> },
+  { id: 'facture', icon: 'euro', fig: 'Stack', title: 'Où vont vos 25 centimes ?', tag: 'Énergie', note: 'La facture d’électricité décomposée : énergie, réseau, taxes. Et ce qui se passe si les prix doublent.', node: () => <Bill /> },
+  { id: 'comparateur', icon: 'scan', fig: 'Elevator', title: 'À quoi correspond cette énergie ?', tag: 'Énergie', note: 'Une quantité, des équivalents concrets : recharges de téléphone, douches, réacteurs.', node: () => <Comparator /> },
+  { id: 'echantillon', icon: 'scatter', fig: 'Sieve', title: 'Combien de personnes interroger ?', tag: 'Statistiques', note: 'La taille d’échantillon pour la précision que vous visez, expliquée en clair.', node: () => <SampleSize /> },
+  { id: 'fichier', icon: 'db', fig: 'Format', title: 'Statistiques express d’un fichier', tag: 'Données', note: 'Déposez un fichier : profil de chaque colonne, valeurs atypiques et corrélations. Tout reste dans votre navigateur.', node: () => <DataStats /> },
+  { id: 'open-data', icon: 'globe', fig: 'Cabinet', title: 'Données ouvertes à connaître', tag: 'Sources', note: 'Une base de 59 sources sérieuses, à filtrer, trier et interroger.', node: () => <OpenData /> },
 ]
 
 /** Galerie : douze tuiles, chacune ouvre son outil en pleine page. */
@@ -52,12 +53,12 @@ export default function Resources() {
 
       <Reveal className="shell rgal" stagger={0.05}>
         {RESOURCE_LIST.map((r, i) => (
-          <Link key={r.id} to={`/ressources/${r.id}`} className="rgal__tile pxi-host" data-cursor="Ouvrir">
+          <Link key={r.id} to={`/ressources/${r.id}`} className="rgal__tile pxi-host">
             <span className="rgal__top">
               <span className="mono rgal__n">{String(i + 1).padStart(2, '0')}</span>
               <span className="mono rgal__tag">{r.tag}</span>
             </span>
-            <PixelIcon name={r.icon} size={44} className="rgal__ico" fx={i % 3 === 0 ? 'pop' : i % 3 === 1 ? 'scan' : 'wave'} />
+            <Figure name={r.fig} label={`Illustration : ${r.title}`} className="rgal__fig" />
             <span className="rgal__t">{r.title}</span>
             <span className="rgal__note">{r.note}</span>
             <span className="rgal__go mono">Ouvrir <PixelIcon name="arrow" size={14} /></span>
@@ -81,7 +82,7 @@ export function ResourceDetail() {
       <section className="shell">
         <Link to="/ressources" className="rdet__back mono pxi-host"><PixelIcon name="grid" size={14} /> Toutes les ressources</Link>
         <header className="rdet__head">
-          <span className="rdet__ico"><PixelIcon name={r.icon} size={56} /></span>
+          <Figure name={r.fig} label={`Illustration : ${r.title}`} className="rdet__fig" intensity={0.8} />
           <div>
             <p className="mono label">{String(i + 1).padStart(2, '0')} / {RESOURCE_LIST.length} · {r.tag}</p>
             <SplitTitle className="page__title page__title--md" delay={0.4}>{r.title}</SplitTitle>

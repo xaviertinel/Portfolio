@@ -375,3 +375,4 @@ html.has-cursor, html.has-cursor a, html.has-cursor button, html.has-cursor [rol
 .xt-icon { width: 1.25em; height: 1.25em; fill: currentColor; flex: none; }
 .xt-icon--sm { width: 1em; height: 1em; }
 .xt-icon--lg { width: 2em; height: 2em; }
+.cursor.is-fig { width: 8px; height: 8px; margin: -4px 0 0 -4px; background: var(--blue); box-shadow: none; }

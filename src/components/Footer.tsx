@@ -58,7 +58,7 @@ export function Footer() {
           </div>
           <div>
             <p className="mono footer__h">Colophon</p>
-            <p className="footer__note">Helvetica, React, GSAP et Lenis. Les démos tournent dans votre navigateur, sur des données publiques (citées) ou fictives (signalées).</p>
+            <p className="footer__note">Helvetica, React, GSAP et Lenis. Figures <a href="https://hairline.lucasmarkes.com" target="_blank" rel="noreferrer">Hairline</a> de Lucas Marques (<a href={`${import.meta.env.BASE_URL}hairline/LICENSE`} target="_blank" rel="noreferrer">MIT</a>). Les démos tournent dans votre navigateur, sur des données publiques (citées) ou fictives (signalées).</p>
           </div>
         </div>
 

@@ -7,17 +7,18 @@ import { Magnetic, Reveal, SplitTitle } from '../components/Motion'
 import { Kwh } from '../game/Game'
 import { scrollToEl } from '../lib/motion'
 import { PixelIcon, type IconName } from '../components/PixelIcon'
+import { Figure, type FigureName } from '../components/Figure'
 
 /** Portes d'entrée par besoin : chaque besoin mène à un format et à une démo. */
-const NEEDS: { icon: IconName; need: string; offer: string; project: string }[] = [
-  { icon: 'db', need: 'd’une étude de mes données', offer: 'diagnostic', project: 'onee-rapprochement-inventaire' },
-  { icon: 'trend', need: 'de prédire une production ou une demande', offer: 'forecast', project: 'edf-ps-prediction-eolien' },
-  { icon: 'scatter', need: 'd’une étude économétrique', offer: 'strategy', project: 'cre-dgec-monte-carlo-irve' },
-  { icon: 'bars', need: 'd’une dataviz ou d’un tableau de bord', offer: 'dashboard', project: 'edf-maintenance-cnpe' },
-  { icon: 'dice', need: 'de chiffrer un projet sans historique', offer: 'forecast', project: 'cre-dgec-monte-carlo-irve' },
-  { icon: 'leaf', need: 'de réduire mon empreinte carbone', offer: 'strategy', project: 'trajectoire-carbone' },
-  { icon: 'car', need: 'd’électrifier une flotte', offer: 'strategy', project: 'enedis-veille-mobilite' },
-  { icon: 'link', need: 'de rapprocher deux bases qui ne se parlent pas', offer: 'diagnostic', project: 'onee-rapprochement-inventaire' },
+const NEEDS: { fig: FigureName; need: string; offer: string; project: string }[] = [
+  { fig: 'Loupe', need: 'd’une étude de mes données', offer: 'diagnostic', project: 'onee-rapprochement-inventaire' },
+  { fig: 'Terrain', need: 'de prédire une production ou une demande', offer: 'forecast', project: 'edf-ps-prediction-eolien' },
+  { fig: 'Plot', need: 'd’une étude économétrique', offer: 'strategy', project: 'cre-dgec-monte-carlo-irve' },
+  { fig: 'Exploded', need: 'd’une dataviz ou d’un tableau de bord', offer: 'dashboard', project: 'edf-maintenance-cnpe' },
+  { fig: 'Query', need: 'de chiffrer un projet sans historique', offer: 'forecast', project: 'cre-dgec-monte-carlo-irve' },
+  { fig: 'Settle', need: 'de réduire mon empreinte carbone', offer: 'strategy', project: 'trajectoire-carbone' },
+  { fig: 'Plug', need: 'd’électrifier une flotte', offer: 'strategy', project: 'enedis-veille-mobilite' },
+  { fig: 'Patch', need: 'de rapprocher deux bases qui ne se parlent pas', offer: 'diagnostic', project: 'onee-rapprochement-inventaire' },
 ]
 const OFFER_ICON: Record<string, IconName> = { diagnostic: 'search', dashboard: 'bars', forecast: 'trend', strategy: 'euro' }
 const STEP_ICON: IconName[] = ['phone', 'doc', 'cal', 'check']
@@ -31,7 +32,7 @@ function Needs() {
         const ex = getProject(n.project)
         return (
           <div key={n.need} className="need pxi-host">
-            <PixelIcon name={n.icon} size={30} className="need__ico" />
+            <Figure name={n.fig} label={`Illustration : ${n.need}`} className="need__fig" />
             <p className="need__t"><span>J’ai besoin</span>{n.need}</p>
             <div className="need__go">
               <button type="button" className="need__offer" onClick={() => scrollToEl(`#offre-${o.id}`)}>{o.title} <span className="pill">{o.duration}</span></button>

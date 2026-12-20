@@ -401,3 +401,20 @@ html.is-night .menu { z-index: 154; }
 @media (max-width: 1100px) { .rgal { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 860px) { .rgal { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .rgal { grid-template-columns: minmax(0, 1fr); } .rgal__tile { min-height: 0; } .rdet__head { grid-template-columns: 1fr; } .rdet__ico { width: 64px; height: 64px; border-radius: 14px; } .rdet__nav { grid-template-columns: 1fr; } }
+
+/* ════════ Figures Hairline (MIT, Lucas Marques) ════════ */
+.hfig {
+  --hairline-plate: #fff;
+  --hairline-hi: var(--blue);
+  --hairline-edge: #2b2c30;
+  --hairline-mid: #6b6d74;
+  --hairline-lo: #c9cacf;
+  --hairline-stroke: 1;
+}
+.need__fig { width: 78%; max-width: 230px; justify-self: center; margin: -6px 0 -4px; }
+.need { min-height: 330px; }
+.rgal__fig { width: 82%; max-width: 240px; justify-self: center; margin: -4px 0 -6px; }
+.rgal__tile { min-height: 400px; }
+.rdet__fig { width: clamp(150px, 18vw, 240px); --hairline-plate: var(--paper); }
+@media (max-width: 720px) { .need__fig, .rgal__fig { width: 60%; } .need, .rgal__tile { min-height: 0; } }
+.rgal__tile, .need { background-image: none; }

@@ -20,7 +20,10 @@ export function Cursor() {
       el.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`
       document.documentElement.style.setProperty('--mx', `${e.clientX}px`)
       document.documentElement.style.setProperty('--my', `${e.clientY}px`)
-      const t = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-cursor], a, button, input, textarea, select, [role="button"]')
+      // Sur une figure Hairline, le curseur reste un point : la figure suit déjà le pointeur.
+      const fig = !!(e.target as HTMLElement | null)?.closest?.('.hfig')
+      el.classList.toggle('is-fig', fig)
+      const t = fig ? null : (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-cursor], a, button, input, textarea, select, [role="button"]')
       const next = t?.dataset.cursor ?? ''
       el.classList.toggle('is-link', !!t && !next)
       el.classList.toggle('is-text', !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA'))
