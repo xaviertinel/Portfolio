@@ -37,19 +37,19 @@ export const briefs: Record<string, Brief> = {
     problem: 'Prévoir le vent **pour demain**, **pour vingt ans** ou **avant un orage** : chaque horizon demande son modèle.',
     steps: ['Données météo ERA5 et prévisions par API, préparées en SQL', 'Un banc d’essai commun pour comparer les modèles', 'Un modèle choisi par question, restitué sous Tableau'],
     outcome: 'Des **prévisions plus fiables**, une **carte de la ressource** en vent et une **alerte** sur les journées à risque.',
-    tryIt: 'Choisissez un cas et comparez le modèle recommandé (★) aux autres, entraînés dans votre navigateur.',
+    tryIt: 'Devinez quel modèle prédit le mieux les points, puis découvrez pourquoi.',
   },
   'cre-dgec-monte-carlo-irve': {
     problem: 'Le coût d’une borne dépend de **mille détails** : un chiffrage unique est **presque toujours faux**.',
     steps: ['Une loi de probabilité par poste, calibrée sur 3 000 affaires', 'Simulation Monte Carlo pour couvrir les cas rares', 'Fourchettes P10, P50, P90 et analyse de sensibilité'],
     outcome: 'Une **fourchette défendable**, qui montre quels postes **coûtent cher** et lesquels sont **imprévisibles**.',
-    tryIt: 'Choisissez un élément du plan pour voir sa loi de coût, puis lancez la simulation.',
+    tryIt: 'Pour chaque élément du chantier, choisissez comment son coût varie, puis simulez 5 000 chantiers.',
   },
   'trajectoire-carbone': {
     problem: 'Un bilan carbone dit **combien on émet**, sans dire **quoi faire** ensuite ni **à quel rythme**.',
     steps: ['Bilan scopes 1, 2 et 3 avec la Base Empreinte de l’ADEME', 'Leviers tirés des pratiques de 100+ entreprises', 'Trajectoire comparée au rythme 1,5 °C de la SBTi'],
     outcome: 'Un outil qui **relie le bilan aux actions** : chaque levier affiche les **tonnes évitées**.',
-    tryIt: 'Décrivez votre entreprise, puis activez des leviers pour tenir le rythme 1,5 °C.',
+    tryIt: 'Cinq questions sur votre quotidien, et votre bilan carbone s’affiche.',
   },
   'sncf-reseau-qualite-donnees': {
     problem: 'Noter **1 600 projets** de rénovation des voies, avec des données éparpillées dans **cinq outils**.',

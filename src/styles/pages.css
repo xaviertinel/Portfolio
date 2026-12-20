@@ -908,3 +908,10 @@ select.field { cursor: pointer; }
   .story__hero b { font-size: 2.4rem; }
 }
 .story__hero .counter, .dt__metric .counter { font-size: inherit; letter-spacing: inherit; }
+
+/* Projet suivant : centré, avec une flèche. */
+.next__inner { align-items: center; text-align: center; }
+.next__title { margin-inline: auto; text-wrap: balance; }
+.next:hover .next__title { transform: translateY(-4px); }
+.next__go { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--paper); color: var(--deep); font-size: 1.4rem; transition: transform 0.4s var(--ease); }
+.next:hover .next__go { transform: translateX(6px); }

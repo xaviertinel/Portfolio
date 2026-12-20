@@ -151,6 +151,7 @@ export default function ProjectDetail() {
         <span className="shell next__inner">
           <span className="mono">Projet suivant · {String(projects.indexOf(next) + 1).padStart(2, '0')}</span>
           <span className="next__title">{next.title}</span>
+          <span className="next__go" aria-hidden="true">→</span>
         </span>
       </Link>
     </article>
