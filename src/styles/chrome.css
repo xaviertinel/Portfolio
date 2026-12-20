@@ -229,7 +229,7 @@ html.has-cursor, html.has-cursor a, html.has-cursor button, html.has-cursor [rol
 .palette__item[aria-selected='true'] { background: var(--deep); color: var(--paper); }
 .palette__item[aria-selected='true'] .palette__hint { color: var(--hot); }
 .palette__hint { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45%; }
-.palette__empty { padding: 24px 12px; color: var(--muted); }
+.palette__empty { display: flex; align-items: center; gap: 14px; padding: 24px 12px; color: var(--muted); }
 .palette__answer { padding: 22px 24px 26px; }
 .palette__answer p + p { margin-top: 10px; }
 .palette__q { font-size: 1.4rem; letter-spacing: -0.02em; font-weight: 500; }
@@ -389,3 +389,13 @@ html.has-cursor, html.has-cursor a, html.has-cursor button, html.has-cursor [rol
 }
 .footer__sea .footer__giant { position: relative; }
 @media (max-width: 600px) { .footer__sea { padding-top: 110px; } }
+
+/* Accents Fluent (2 sur tout le site) */
+.contact__hello { display: flex; align-items: flex-end; gap: clamp(10px, 2vw, 24px); }
+.contact__wave { width: clamp(44px, 6vw, 72px); height: auto; margin-bottom: .6em; transform-origin: 70% 80%; }
+.contact__hello:hover .contact__wave { animation: wave-hi .9s ease-in-out 1; }
+@keyframes wave-hi { 0%, 100% { transform: rotate(0); } 20%, 60% { transform: rotate(14deg); } 40%, 80% { transform: rotate(-8deg); } }
+@media (prefers-reduced-motion: reduce) { .contact__hello:hover .contact__wave { animation: none; } }
+/* Icônes dans les boutons et l'état « copié » */
+.btn--ico { gap: 8px; }
+.copy__state { display: inline-flex; align-items: center; gap: 6px; }

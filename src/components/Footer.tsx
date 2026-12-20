@@ -6,14 +6,19 @@ import { smoothTop } from '../lib/motion'
 import { NAV, useParisTime } from './Header'
 import { Magnetic, SplitTitle } from './Motion'
 import { Waves } from './Waves'
+import { AnimatedIcon, useAnimHost } from './AnimatedIcon'
 
 export function CopyEmail({ className = '' }: { className?: string }) {
   const [done, setDone] = useState(false)
+  const { ref, host } = useAnimHost()
   return (
-    <button type="button" className={`copy ${className}`} data-cursor="Copier"
-      onClick={() => { navigator.clipboard?.writeText(site.email); setDone(true); setTimeout(() => setDone(false), 1800) }}>
+    <button type="button" className={`copy ${className}`} data-cursor="Copier" {...host}
+      onClick={() => { navigator.clipboard?.writeText(site.email).catch(() => {}); setDone(true); setTimeout(() => setDone(false), 1800) }}>
       <span className="copy__mail">{site.email}</span>
-      <span className="copy__state mono">{done ? 'Copié ✓' : 'Copier'}</span>
+      <span className="copy__state mono">
+        {done ? <AnimatedIcon key="ok" kind="check" size={18} play /> : <AnimatedIcon key="cp" kind="copy" size={18} ctl={ref} />}
+        {done ? 'Copié' : 'Copier'}
+      </span>
     </button>
   )
 }
@@ -59,7 +64,7 @@ export function Footer() {
           </div>
           <div>
             <p className="mono footer__h">Colophon</p>
-            <p className="footer__note">Helvetica, React, GSAP et Lenis. Figures <a href="https://hairline.lucasmarkes.com" target="_blank" rel="noreferrer">Hairline</a> de Lucas Marques (<a href={`${import.meta.env.BASE_URL}hairline/LICENSE`} target="_blank" rel="noreferrer">MIT</a>). Les démos tournent dans votre navigateur, sur des données publiques (citées) ou fictives (signalées).</p>
+            <p className="footer__note">Helvetica, React, GSAP et Lenis. Figures <a href="https://hairline.lucasmarkes.com" target="_blank" rel="noreferrer">Hairline</a> de Lucas Marques (<a href={`${import.meta.env.BASE_URL}hairline/LICENSE`} target="_blank" rel="noreferrer">MIT</a>). Icônes <a href="https://phosphoricons.com" target="_blank" rel="noreferrer">Phosphor</a>, <a href="https://lucide-animated.com" target="_blank" rel="noreferrer">lucide-animated</a> et <a href="https://github.com/microsoft/fluentui-emoji" target="_blank" rel="noreferrer">Fluent Emoji</a> (MIT). Les démos tournent dans votre navigateur, sur des données publiques (citées) ou fictives (signalées).</p>
           </div>
         </div>
 

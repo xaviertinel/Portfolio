@@ -2,6 +2,7 @@ import { useSearchParams } from 'react-router-dom'
 import { site } from '../data/site'
 import { OrgLogo } from '../components/Logos'
 import { Kwh } from '../game/Game'
+import { AnimatedIcon, useAnimHost } from '../components/AnimatedIcon'
 
 // ────────────────────────────────────────────────────────────────
 //  CV à la carte : trois profils, une seule source de vérité (site.ts).
@@ -58,7 +59,7 @@ export default function Cv() {
               <button key={k} type="button" className="seg__btn" aria-pressed={k === id} onClick={() => setParams({ profil: k }, { replace: true })}>{PROFILES[k].tab}</button>
             ))}
           </div>
-          <button type="button" className="btn btn--ink" onClick={() => window.print()}>Télécharger en PDF ↓</button>
+          <CvButton />
         </div>
       </div>
 
@@ -112,5 +113,14 @@ export default function Cv() {
         </div>
       </article>
     </div>
+  )
+}
+
+function CvButton() {
+  const { ref, host } = useAnimHost()
+  return (
+    <button type="button" className="btn btn--ink btn--ico" onClick={() => window.print()} {...host}>
+      Télécharger en PDF <AnimatedIcon kind="download" size={18} ctl={ref} />
+    </button>
   )
 }

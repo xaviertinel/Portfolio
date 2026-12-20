@@ -13,6 +13,7 @@ import { Counter, Magnetic, Marquee, Reveal, ScrubText, SplitTitle } from '../co
 import { ProjectThumb } from '../components/ProjectThumb'
 import { RESOURCE_LIST } from './Resources'
 import { GameBanner, Kwh } from '../game/Game'
+import { AnimatedIcon, useAnimHost } from '../components/AnimatedIcon'
 
 const CLIENTS: OrgKey[] = ['edf', 'enedis', 'cre', 'onee', 'edfps', 'bearingpoint']
 
@@ -47,7 +48,7 @@ function Hero() {
         </div>
         <p key={audience} className="hero__pitch swap">{h.line}</p>
         <div key={`c-${audience}`} className="hero__ctas swap">
-          <Magnetic><Link to={h.cta.to} className="btn btn--ink" data-cursor="Go">{h.cta.label} →</Link></Magnetic>
+          <Magnetic><HeroCta to={h.cta.to} label={h.cta.label} /></Magnetic>
           {'cv' in h.alt
             ? <Link className="btn btn--line" to="/cv">{h.alt.label} ↓</Link>
             : <Link className="btn btn--line" to={h.alt.to}>{h.alt.label}</Link>}
@@ -266,5 +267,14 @@ export default function Home() {
       <Paths />
       <FreeStuff />
     </>
+  )
+}
+
+function HeroCta({ to, label }: { to: string; label: string }) {
+  const { ref, host } = useAnimHost()
+  return (
+    <Link to={to} className="btn btn--ink btn--ico" data-cursor="Go" {...host}>
+      {label} <AnimatedIcon kind="arrow" size={18} ctl={ref} />
+    </Link>
   )
 }

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent as RPE } fr
 import { addEntry, listEntries, removeEntry, shared, type Entry, type Op } from '../lib/guestbook'
 import { Reveal, SplitTitle } from '../components/Motion'
 import { Kwh } from '../game/Game'
+import { Icon, type IconName } from '../components/Icon'
 
 const PW = 600, PH = 850
 type Tool = 'pen' | 'marker' | 'glow' | 'rainbow' | 'eraser' | 'text' | 'sticker' | 'image'
@@ -9,10 +10,10 @@ const COLORS = ['#1a1a1a', '#2546d4', '#e8b21a', '#1f8a4c', '#c8322b', '#8e44ad'
 const PAPERS = ['#f7f3e8', '#ffffff', '#e4e8f7', '#fdf1c7', '#e7f3ea', '#1d2233']
 const STICKERS = ['⚡', '💡', '🔋', '🌱', '☀️', '🌬️', '🌊', '⚛️', '❤️', '⭐', '🎉', '🐢', '🦊', '🌍', '📈', '☕']
 const FONTS = { hand: '"Segoe Print", "Bradley Hand", "Comic Sans MS", cursive', serif: 'Georgia, serif', mono: 'ui-monospace, Menlo, monospace' }
-const TOOLS: { id: Tool; label: string; icon: string }[] = [
-  { id: 'pen', label: 'Stylo', icon: '✎' }, { id: 'marker', label: 'Feutre', icon: '▮' }, { id: 'glow', label: 'Surligneur', icon: '▬' },
-  { id: 'rainbow', label: 'Arc-en-ciel', icon: '🌈' }, { id: 'eraser', label: 'Gomme', icon: '⌫' }, { id: 'text', label: 'Texte', icon: 'T' },
-  { id: 'sticker', label: 'Tampons', icon: '⚡' }, { id: 'image', label: 'Image', icon: '🖼' },
+const TOOLS: { id: Tool; label: string; icon: IconName }[] = [
+  { id: 'pen', label: 'Stylo', icon: 'pencil' }, { id: 'marker', label: 'Feutre', icon: 'pen' }, { id: 'glow', label: 'Surligneur', icon: 'marker' },
+  { id: 'rainbow', label: 'Arc-en-ciel', icon: 'rainbow' }, { id: 'eraser', label: 'Gomme', icon: 'eraser' }, { id: 'text', label: 'Texte', icon: 'text' },
+  { id: 'sticker', label: 'Tampons', icon: 'sticker' }, { id: 'image', label: 'Image', icon: 'photo' },
 ]
 
 const imgCache = new Map<string, HTMLImageElement>()
@@ -177,7 +178,7 @@ function Editor({ onSaved }: { onSaved: (e: Entry) => void }) {
         <div className="gb-row">
           {TOOLS.map((t) => (
             <button key={t.id} type="button" className="gb-tool" aria-pressed={tool === t.id} title={t.label} onClick={() => setTool(t.id)}>
-              <span aria-hidden="true">{t.icon}</span><small>{t.label}</small>
+              <Icon name={t.icon} size={20} weight="regular" /><small>{t.label}</small>
             </button>
           ))}
         </div>

@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { Icon } from '../design-system/Icon'
-import type { IconName } from '../design-system/icons'
+import { Icon, type IconName } from '../components/Icon'
 
 type T = 'N' | 'S' | 'E' | 'H'
 const QUESTIONS: { q: string; a: [string, T][] }[] = [
@@ -29,7 +28,7 @@ export default function Quiz() {
     const r = RESULTS[order[0]]
     return (
       <div className="demo quiz">
-        <span className="quiz__badge"><Icon name={r.icon} size="lg" /></span>
+        <span className="quiz__badge"><Icon name={r.icon} size={24} weight="duotone" /></span>
         <p className="xt-eyebrow">Votre profil énergétique</p>
         <h2 className="xt-h2">{r.name}</h2>
         <p>{r.text}</p>

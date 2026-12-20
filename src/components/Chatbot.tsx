@@ -150,7 +150,7 @@ function ContactCard({ close }: { close: () => void }) {
       <span className="mono"><i className="ccard__live" aria-hidden="true" /> {site.status}</span>
       <b className="ccard__mail">{site.email}</b>
       <div className="ccard__row">
-        <button type="button" className="ccard__btn" onClick={() => navigator.clipboard?.writeText(site.email).then(() => setCopied(true))}>{copied ? 'Copié ✓' : 'Copier'}</button>
+        <button type="button" className="ccard__btn" onClick={() => navigator.clipboard?.writeText(site.email).then(() => setCopied(true))}>{copied ? 'Copié' : 'Copier'}</button>
         <Link to="/contact" className="ccard__btn" onClick={close}>Écrire</Link>
       </div>
     </div>

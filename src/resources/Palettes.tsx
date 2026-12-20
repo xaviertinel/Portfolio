@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { fmt, rng } from '../lib/util'
-import { PixelIcon } from '../components/PixelIcon'
+import { Icon } from '../components/Icon'
 import { scrollToEl } from '../lib/motion'
 import { LIBRARY, VISIONS, colorName, contrast, deltaE, fakeAI, hex2oklch, inkOn, oklch, simulate, type Palette, type Vision } from './color'
 
@@ -172,14 +172,14 @@ export default function Palettes() {
         <div className="cl-bar">
           <p className="cl-bar__hint mono">Appuyez sur <kbd>espace</kbd> pour générer une palette</p>
           <div className="cl-bar__tools">
-            <button type="button" className="cl-ib pxi-host" onClick={undo} disabled={!past.length} aria-label="Annuler" title="Annuler"><PixelIcon name="undo" size={18} /></button>
-            <button type="button" className="cl-ib pxi-host" onClick={redo} disabled={!future.length} aria-label="Rétablir" title="Rétablir"><PixelIcon name="redo" size={18} /></button>
+            <button type="button" className="cl-ib" onClick={undo} disabled={!past.length} aria-label="Annuler" title="Annuler"><Icon name="undo" size={18} weight="regular" /></button>
+            <button type="button" className="cl-ib" onClick={redo} disabled={!future.length} aria-label="Rétablir" title="Rétablir"><Icon name="redo" size={18} weight="regular" /></button>
             <span className="cl-bar__sep" />
-            <button type="button" className="cl-ib pxi-host" aria-pressed={panel === 'vision'} onClick={() => setPanel(panel === 'vision' ? '' : 'vision')} title="Daltonisme"><PixelIcon name="eye" size={18} /></button>
-            <button type="button" className="cl-ib pxi-host" aria-pressed={panel === 'adjust'} onClick={() => (panel === 'adjust' ? closeAdjust() : setPanel('adjust'))} title="Ajuster la palette"><PixelIcon name="layers" size={18} /></button>
+            <button type="button" className="cl-ib" aria-pressed={panel === 'vision'} onClick={() => setPanel(panel === 'vision' ? '' : 'vision')} title="Daltonisme"><Icon name="eye" size={18} weight="regular" /></button>
+            <button type="button" className="cl-ib" aria-pressed={panel === 'adjust'} onClick={() => (panel === 'adjust' ? closeAdjust() : setPanel('adjust'))} title="Ajuster la palette"><Icon name="layers" size={18} weight="regular" /></button>
             <span className="cl-bar__sep" />
-            <button type="button" className="cl-tb pxi-host" aria-pressed={panel === 'export'} onClick={() => setPanel(panel === 'export' ? '' : 'export')}><PixelIcon name="share" size={16} /> Exporter</button>
-            <button type="button" className="cl-tb cl-tb--go pxi-host" onClick={shuffle}><PixelIcon name="spark" size={16} /> Générer</button>
+            <button type="button" className="cl-tb" aria-pressed={panel === 'export'} onClick={() => setPanel(panel === 'export' ? '' : 'export')}><Icon name="share" size={18} weight="regular" /> Exporter</button>
+            <button type="button" className="cl-tb cl-tb--go" onClick={shuffle}><Icon name="spark" size={18} weight="regular" /> Générer</button>
           </div>
         </div>
         {panel === 'vision' && (
@@ -200,10 +200,10 @@ export default function Palettes() {
         )}
         {panel === 'export' && (
           <div className="cl-panel cl-panel--exp">
-            <button type="button" className="cl-tb pxi-host" onClick={() => copy(url)}><PixelIcon name="link" size={16} /> {copied === url ? 'Lien copié' : 'Copier le lien'}</button>
-            <button type="button" className="cl-tb pxi-host" onClick={() => copy(css)}><PixelIcon name="copy" size={16} /> {copied === css ? 'CSS copié' : 'Variables CSS'}</button>
-            <button type="button" className="cl-tb pxi-host" onClick={() => { const j = JSON.stringify(cols); copy(j) }}><PixelIcon name="db" size={16} /> JSON</button>
-            <button type="button" className="cl-tb pxi-host" onClick={() => { const t = cols.map((c) => c.slice(1).toUpperCase()).join(', '); copy(t) }}><PixelIcon name="doc" size={16} /> Liste hexa</button>
+            <button type="button" className="cl-tb" onClick={() => copy(url)}><Icon name="link" size={18} weight="regular" /> {copied === url ? 'Lien copié' : 'Copier le lien'}</button>
+            <button type="button" className="cl-tb" onClick={() => copy(css)}><Icon name="copy" size={18} weight="regular" /> {copied === css ? 'CSS copié' : 'Variables CSS'}</button>
+            <button type="button" className="cl-tb" onClick={() => { const j = JSON.stringify(cols); copy(j) }}><Icon name="db" size={18} weight="regular" /> JSON</button>
+            <button type="button" className="cl-tb" onClick={() => { const t = cols.map((c) => c.slice(1).toUpperCase()).join(', '); copy(t) }}><Icon name="doc" size={18} weight="regular" /> Liste hexa</button>
           </div>
         )}
 
@@ -213,7 +213,7 @@ export default function Palettes() {
             return (
               <div key={i} className={`cl-col${dragI === i ? ' is-drag' : ''}${shades === i ? ' is-shades' : ''}`} style={{ background: v, color: ink } as CSSProperties}
                 onDragOver={(e) => { e.preventDefault() }} onDrop={() => { move(dragI, i); setDragI(-1) }}>
-                {i > 0 && cols.length < 10 && <button type="button" className="cl-add" onClick={() => addAt(i)} title="Ajouter une couleur ici"><PixelIcon name="plus" size={14} /></button>}
+                {i > 0 && cols.length < 10 && <button type="button" className="cl-add" onClick={() => addAt(i)} title="Ajouter une couleur ici"><Icon name="plus" size={18} weight="regular" /></button>}
                 {shades === i ? (
                   <div className="cl-shades">
                     {shadesOf(c).map((sh) => (
@@ -226,13 +226,13 @@ export default function Palettes() {
                 ) : (
                   <>
                     <div className="cl-tools">
-                      {cols.length > 2 && <button type="button" className="pxi-host" onClick={() => remove(i)} title="Retirer"><PixelIcon name="close" size={18} /></button>}
-                      <button type="button" className="pxi-host" onClick={() => setShades(i)} title="Voir les teintes"><PixelIcon name="shades" size={18} /></button>
-                      <span className="pxi-host cl-drag" draggable onDragStart={() => setDragI(i)} onDragEnd={() => setDragI(-1)} title="Glisser pour déplacer"><PixelIcon name="drag" size={18} /></span>
-                      <button type="button" className="pxi-host" onClick={() => copy(c.toUpperCase())} title="Copier le code"><PixelIcon name={copied === c.toUpperCase() ? 'check' : 'copy'} size={18} /></button>
-                      <span className="pxi-host cl-info" title={`Contraste : ${fmt(contrast(c, '#ffffff'), 1)} sur blanc, ${fmt(contrast(c, '#111111'), 1)} sur noir`}><PixelIcon name="info" size={18} /></span>
-                      <button type="button" className={`pxi-host${locks[i] ? ' is-on' : ''}`} aria-pressed={locks[i]} onClick={() => setLocks((l) => l.map((x, j) => (j === i ? !x : x)))} title={locks[i] ? 'Déverrouiller' : 'Verrouiller'}>
-                        <PixelIcon name={locks[i] ? 'lock' : 'unlock'} size={18} />
+                      {cols.length > 2 && <button type="button" onClick={() => remove(i)} title="Retirer"><Icon name="close" size={18} weight="regular" /></button>}
+                      <button type="button" onClick={() => setShades(i)} title="Voir les teintes"><Icon name="shades" size={18} weight="regular" /></button>
+                      <span className="cl-drag" draggable onDragStart={() => setDragI(i)} onDragEnd={() => setDragI(-1)} title="Glisser pour déplacer"><Icon name="drag" size={18} weight="regular" /></span>
+                      <button type="button" onClick={() => copy(c.toUpperCase())} title="Copier le code"><Icon name={copied === c.toUpperCase() ? 'check' : 'copy'} size={18} weight="regular" /></button>
+                      <span className="cl-info" title={`Contraste : ${fmt(contrast(c, '#ffffff'), 1)} sur blanc, ${fmt(contrast(c, '#111111'), 1)} sur noir`}><Icon name="info" size={18} weight="regular" /></span>
+                      <button type="button" className={locks[i] ? 'is-on' : undefined} aria-pressed={locks[i]} onClick={() => setLocks((l) => l.map((x, j) => (j === i ? !x : x)))} title={locks[i] ? 'Déverrouiller' : 'Verrouiller'}>
+                        <Icon name={locks[i] ? 'lock' : 'unlock'} size={18} weight="regular" />
                       </button>
                     </div>
                     <label className="cl-hex" title="Modifier la couleur">
@@ -258,7 +258,7 @@ export default function Palettes() {
           <span className="mono">Générateur · décrivez une ambiance</span>
           <input value={prompt} onChange={(e) => setPrompt(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && ask()} placeholder="ex. : énergie élégante, mer calme, tableau de bord accessible…" />
         </label>
-        <button type="button" className="btn btn--ink pxi-host" onClick={ask}><PixelIcon name="spark" size={16} /> Générer</button>
+        <button type="button" className="btn btn--ink" onClick={ask}><Icon name="spark" size={18} weight="regular" /> Générer</button>
         {thinking.length > 0 && <ol className="ai-box__log mono">{thinking.map((t, i) => <li key={i}>{t}</li>)}</ol>}
         <p className="ai-box__note">Pas de vraie IA ici : un tirage, différent à chaque visite, parmi {fmt(lib.length)} palettes réfléchies (harmonies OKLCH et références nommées).</p>
       </div>

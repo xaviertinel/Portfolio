@@ -1,4 +1,4 @@
-import type { IconName } from '../design-system/icons'
+import type { IconName } from '../components/Icon'
 
 export type ArticleMeta = { slug: string; title: string; kind: string; minutes: number; summary: string; icon: IconName }
 

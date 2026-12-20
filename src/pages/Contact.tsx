@@ -5,6 +5,7 @@ import { CopyEmail } from '../components/Footer'
 import { useParisTime } from '../components/Header'
 import { Magnetic, Reveal, SplitTitle } from '../components/Motion'
 import { Kwh } from '../game/Game'
+import { Fluent } from '../components/Fluent'
 
 type Topic = 'recrutement' | 'mission' | 'autre'
 const TOPICS: { id: Topic; label: string; prompt: string }[] = [
@@ -39,7 +40,10 @@ export default function Contact() {
         <Kwh id="contact" style={{ top: 0, right: '4%' }} />
         <div className="page__head">
           <p className="mono label">Réponse sous 48 h · Paris, {time}</p>
-          <SplitTitle className="page__title" delay={0.5}>Écrivez-moi.</SplitTitle>
+          <div className="contact__hello">
+            <SplitTitle className="page__title" delay={0.5}>Écrivez-moi.</SplitTitle>
+            <Fluent name="wave" size={72} className="contact__wave" />
+          </div>
         </div>
         <div className="contact__grid">
           <Reveal delay={0.6}>

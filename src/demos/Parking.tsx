@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { fmt, rng } from '../lib/util'
 import { LAW_INFO, convert, density, draw, moments, type Law, type LawType } from '../lib/laws'
 import { reduced } from '../lib/motion'
-import { PixelIcon, type IconName } from '../components/PixelIcon'
+import { Icon, type IconName } from '../components/Icon'
 import { Tile } from './ui'
 
 // ────────────────────────────────────────────────────────────────
@@ -264,16 +264,16 @@ export default function Parking() {
           <Plan sel={sel} hot={hot} onPick={pick} onHot={setHot} />
           <div className="pk__list" role="group" aria-label="Éléments du chantier">
             {ITEMS.map((i) => (
-              <button key={i.id} type="button" className={`pk__chip pxi-host${sel === i.id ? ' is-sel' : ''}`} onClick={() => pick(i.id)}
+              <button key={i.id} type="button" className={`pk__chip${sel === i.id ? ' is-sel' : ''}`} onClick={() => pick(i.id)}
                 onMouseEnter={() => setHot(i.id)} onMouseLeave={() => setHot(null)}>
-                <PixelIcon name={i.icon} size={14} /> {i.name}
+                <Icon name={i.icon} size={18} weight="regular" /> {i.name}
               </button>
             ))}
           </div>
         </div>
 
         <aside className="pk__side" aria-live="polite">
-          <p className="mono pk__k"><PixelIcon name={item.icon} size={14} /> Élément sélectionné</p>
+          <p className="mono pk__k"><Icon name={item.icon} size={18} weight="regular" /> Élément sélectionné</p>
           <h4>{item.name}</h4>
           <p className="pk__what">{item.what}</p>
           <p className="mono pk__formula">coût = {item.q} × {item.u}</p>
@@ -294,7 +294,7 @@ export default function Parking() {
 
       <div className="pk__sim">
         <div className="pk__simhead">
-          <button type="button" className="btn btn--ink pk__go pxi-host" onClick={play}><PixelIcon name="dice" size={16} /> Lancer la simulation</button>
+          <button type="button" className="btn btn--ink pk__go" onClick={play}><Icon name="dice" size={18} weight="regular" /> Lancer la simulation</button>
           <div className="seg" role="group" aria-label="Nombre de tirages">
             {[1000, 5000, 20000].map((v) => <button key={v} type="button" className="seg__btn" aria-pressed={n === v} onClick={() => setN(v)}>{fmt(v)} tirages</button>)}
           </div>

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { clamp, fmt, gauss, path, rng } from '../lib/util'
 import { breuschPagan, durbinWatson, fmtP, pTxt, jarqueBera, mean, normInv, ols, sd, vif } from '../lib/stats'
 import { Seg, Tile } from './ui'
+import { Icon } from '../components/Icon'
 
 // ────────────────────────────────────────────────────────────────
 //  Expliquer la consommation d'eau par la météo et le prix.
@@ -95,7 +96,7 @@ export default function Regression() {
           })}</tbody>
         </table>
       </div>
-      <div className="st-chips">{checks.map((c) => <span key={c.t} className={`st-chip ${c.ok ? 'is-ok' : 'is-ko'}`}>{c.ok ? '✓' : '!'} {c.t}</span>)}</div>
+      <div className="st-chips">{checks.map((c) => <span key={c.t} className={`st-chip ${c.ok ? 'is-ok' : 'is-ko'}`}><Icon name={c.ok ? 'check' : 'warn'} size={16} weight="regular" /> {c.t}</span>)}</div>
       <div className="rg__diag">
         <ResidFitted fitted={m.fitted} resid={m.resid} />
         <QQ resid={m.resid} />

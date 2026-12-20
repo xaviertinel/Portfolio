@@ -1,7 +1,7 @@
 import { lazy, Suspense, type ReactNode } from 'react'
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom'
 import { Reveal, SplitTitle } from '../components/Motion'
-import { PixelIcon, type IconName } from '../components/PixelIcon'
+import { Icon, type IconName } from '../components/Icon'
 import { Figure, type FigureName } from '../components/Figure'
 import { Kwh } from '../game/Game'
 
@@ -53,7 +53,7 @@ export default function Resources() {
 
       <Reveal className="shell rgal" stagger={0.05}>
         {RESOURCE_LIST.map((r, i) => (
-          <Link key={r.id} to={`/ressources/${r.id}`} className="rgal__tile pxi-host">
+          <Link key={r.id} to={`/ressources/${r.id}`} className="rgal__tile">
             <span className="rgal__top">
               <span className="mono rgal__n">{String(i + 1).padStart(2, '0')}</span>
               <span className="mono rgal__tag">{r.tag}</span>
@@ -61,7 +61,7 @@ export default function Resources() {
             <Figure name={r.fig} label={`Illustration : ${r.title}`} className="rgal__fig" />
             <span className="rgal__t">{r.title}</span>
             <span className="rgal__note">{r.note}</span>
-            <span className="rgal__go mono">Ouvrir <PixelIcon name="arrow" size={14} /></span>
+            <span className="rgal__go mono">Ouvrir <Icon name="arrow" size={18} /></span>
           </Link>
         ))}
       </Reveal>
@@ -80,7 +80,7 @@ export function ResourceDetail() {
   return (
     <div className="page resources rdet">
       <section className="shell">
-        <Link to="/ressources" className="rdet__back mono pxi-host"><PixelIcon name="grid" size={14} /> Toutes les ressources</Link>
+        <Link to="/ressources" className="rdet__back mono"><Icon name="grid" size={18} /> Toutes les ressources</Link>
         <header className="rdet__head">
           <Figure name={r.fig} label={`Illustration : ${r.title}`} className="rdet__fig" intensity={0.8} />
           <div>
@@ -93,8 +93,8 @@ export function ResourceDetail() {
           <Suspense fallback={<p className="mono tool__load">Chargement…</p>}>{r.node()}</Suspense>
         </div>
         <nav className="rdet__nav" aria-label="Autres ressources">
-          <Link to={`/ressources/${prev.id}`} className="rdet__pn pxi-host"><span className="mono">← Précédent</span><b>{prev.title}</b></Link>
-          <Link to={`/ressources/${next.id}`} className="rdet__pn rdet__pn--next pxi-host"><span className="mono">Suivant →</span><b>{next.title}</b></Link>
+          <Link to={`/ressources/${prev.id}`} className="rdet__pn"><span className="mono">← Précédent</span><b>{prev.title}</b></Link>
+          <Link to={`/ressources/${next.id}`} className="rdet__pn rdet__pn--next"><span className="mono">Suivant →</span><b>{next.title}</b></Link>
         </nav>
       </section>
     </div>

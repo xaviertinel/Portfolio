@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { PixelIcon } from '../components/PixelIcon'
+import { Icon } from '../components/Icon'
 import { fmt, gauss, rng } from '../lib/util'
 import { boxStats, mean, quantile, sd, tInv } from '../lib/stats'
 import { onTabsKeyDown, tabProps } from '../lib/a11y'
@@ -42,8 +42,8 @@ export default function Sampling() {
     <div className="demo">
       <div className="st-tabs" role="tablist" aria-label="Volets de la démo échantillonnage" onKeyDown={onTabsKeyDown}>
         {([['vars', '1 · Types de variables', 'grid'], ['desc', '2 · Position et dispersion', 'bars'], ['samp', '3 · Population et échantillon', 'scatter']] as const).map(([id, l, ic]) => (
-          <button key={id} type="button" {...tabProps(`sa-${id}`, tab === id, 'sa-panel')} className="st-tab pxi-host" onClick={() => setTab(id)}>
-            <PixelIcon name={ic} size={16} /> {l}
+          <button key={id} type="button" {...tabProps(`sa-${id}`, tab === id, 'sa-panel')} className="st-tab" onClick={() => setTab(id)}>
+            <Icon name={ic} size={18} weight="regular" /> {l}
           </button>
         ))}
       </div>

@@ -297,23 +297,12 @@ html.is-night .chat { z-index: 168; }
 html.is-night .chat-bot { z-index: 169; }
 html.is-night .menu { z-index: 154; }
 
-/* ════════ Icônes en points, animées au survol ════════ */
-.pxi { display: inline-block; flex: none; color: currentColor; overflow: visible; vertical-align: middle; }
-.pxi rect { fill: currentColor; transform-box: fill-box; transform-origin: center; transition: fill 0.25s, opacity 0.25s; }
-.pxi rect.is-dim { opacity: 0.28; }
-.pxi-host:hover .pxi rect, .pxi:hover rect, .pxi-host:focus-visible .pxi rect, .pxi-host.is-on .pxi rect { animation: pxi-pop 0.55s var(--d) both cubic-bezier(.3, 1.6, .5, 1); }
-.pxi-host:hover .pxi--scan rect, .pxi--scan:hover rect { animation-name: pxi-scan; }
-.pxi-host:hover .pxi--wave rect, .pxi--wave:hover rect { animation-name: pxi-wave; }
-.pxi-host:hover .pxi rect.is-dim, .pxi:hover rect.is-dim { fill: var(--gold); }
-@keyframes pxi-pop { 0% { transform: scale(0); } 60% { transform: scale(1.35); } 100% { transform: scale(1); } }
-@keyframes pxi-scan { 0% { opacity: 0.1; transform: translateY(-0.6px); } 100% { opacity: 1; transform: none; } }
-@keyframes pxi-wave { 0%, 100% { transform: none; } 40% { transform: scale(0.35); } }
-@media (prefers-reduced-motion: reduce) { .pxi rect { animation: none !important; } }
-
-/* Badge carré qui accueille une icône */
-.pxi-tile { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; background: var(--blue-tint); color: var(--blue); flex: none; }
-.pxi-host:hover .pxi-tile { background: var(--blue); color: #fff; }
-.pxi-host:hover .pxi-tile .pxi rect.is-dim { fill: var(--gold); opacity: 0.9; }
+/* ════════ Icônes Phosphor : couleur héritée, pas d'animation hors accents ════════ */
+.ico { display: inline-block; flex: none; vertical-align: middle; transition: color .2s; }
+/* Accents : icônes animées (lucide-animated) et emojis Fluent, rares par principe */
+.anim-ico { display: inline-flex; flex: none; align-items: center; }
+.anim-ico svg { display: block; stroke-width: 1.5; }
+.fluent { display: inline-block; flex: none; vertical-align: middle; object-fit: contain; }
 
 /* Menu : icônes et grille sur mobile */
 .menu__ico { display: none; }

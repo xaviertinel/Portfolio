@@ -6,7 +6,7 @@ import { Faq } from '../components/Faq'
 import { Magnetic, Reveal, SplitTitle } from '../components/Motion'
 import { Kwh } from '../game/Game'
 import { scrollToEl } from '../lib/motion'
-import { PixelIcon, type IconName } from '../components/PixelIcon'
+import { Icon, type IconName } from '../components/Icon'
 import { Figure, type FigureName } from '../components/Figure'
 
 /** Portes d'entrée par besoin : chaque besoin mène à un format et à une démo. */
@@ -31,7 +31,7 @@ function Needs() {
         const o = site.offers.find((x) => x.id === n.offer)!
         const ex = getProject(n.project)
         return (
-          <div key={n.need} className="need pxi-host">
+          <div key={n.need} className="need">
             <Figure name={n.fig} label={`Illustration : ${n.need}`} className="need__fig" />
             <p className="need__t"><span>J’ai besoin</span>{n.need}</p>
             <div className="need__go">
@@ -136,7 +136,7 @@ function Estimator() {
         <div className="btn-row">
           <a className="btn btn--signal" href={mailto} data-cursor="Envoyer">Envoyer ce brief →</a>
           <button type="button" className="btn btn--line" onClick={() => { navigator.clipboard?.writeText(brief); setCopied(true); setTimeout(() => setCopied(false), 1600) }}>
-            {copied ? 'Copié ✓' : 'Copier le brief'}
+            {copied ? 'Copié' : 'Copier le brief'}
           </button>
         </div>
         <p className="mono est__note">Estimation indicative. La proposition ferme arrive sous 48 h après un appel de 30 minutes.</p>
@@ -192,7 +192,7 @@ export default function Services() {
             return (
               <Reveal key={o.id} className="offer" id={`offre-${o.id}`}>
                 <div className="offer__head">
-                  <span className="offer__ico pxi-host"><PixelIcon name={OFFER_ICON[o.id]} size={26} /></span>
+                  <span className="offer__ico"><Icon name={OFFER_ICON[o.id]} size={24} weight="duotone" /></span>
                   <h3 className="offer__t">{o.title}</h3>
                   <span className="pill pill--big">{o.duration}</span>
                 </div>
@@ -226,8 +226,8 @@ export default function Services() {
         </div>
         <Reveal as="ol" className="frise" stagger={0.12}>
           {site.process.map((s, i) => (
-            <li key={s.n} className="frise__step pxi-host">
-              <span className="frise__dot"><PixelIcon name={STEP_ICON[i]} size={22} /></span>
+            <li key={s.n} className="frise__step">
+              <span className="frise__dot"><Icon name={STEP_ICON[i]} size={22} weight="duotone" /></span>
               <span className="pill">{s.time}</span>
               <h3>{s.title}</h3>
               <p>{s.text}</p>
@@ -239,8 +239,8 @@ export default function Services() {
       <section className="shell promises">
         <Reveal className="promises__grid" stagger={0.08}>
           {site.promises.map((p, i) => (
-            <div key={p.title} className="promise pxi-host">
-              <PixelIcon name={PROMISE_ICON[i]} size={28} className="promise__ico" fx="wave" />
+            <div key={p.title} className="promise">
+              <Icon name={PROMISE_ICON[i]} size={24} weight="duotone" className="promise__ico" />
               <h3>{p.title}</h3>
               <p>{p.text}</p>
             </div>

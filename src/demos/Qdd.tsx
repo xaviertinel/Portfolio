@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { PixelIcon, type IconName } from '../components/PixelIcon'
+import { Icon, type IconName } from '../components/Icon'
 import { clamp, fmt, gauss, rng } from '../lib/util'
 import { boxStats, cronbach, mean, median, pearson, sd, skewness } from '../lib/stats'
 import { Seg, Tile } from './ui'
@@ -197,10 +197,10 @@ export default function Qdd() {
       <ol className="qd__steps" aria-label="Les 9 étapes du protocole">
         {STEPS.map((s, i) => (
           <li key={s.id}>
-            <button type="button" className={`qd__step pxi-host${i === cur ? ' is-cur' : ''}${i < done ? ' is-done' : ''}`}
+            <button type="button" className={`qd__step${i === cur ? ' is-cur' : ''}${i < done ? ' is-done' : ''}`}
               aria-current={i === cur ? 'step' : undefined} disabled={i > done} onClick={() => setCur(i)}>
-              <span className="qd__n mono">{i < done ? '✓' : i + 1}</span>
-              <PixelIcon name={s.icon} size={16} />
+              <span className="qd__n mono">{i < done ? <Icon name="check" size={14} weight="bold" /> : i + 1}</span>
+              <Icon name={s.icon} size={18} weight="regular" />
               <span className="qd__st">{s.t}</span>
             </button>
           </li>
@@ -256,7 +256,7 @@ function Backup({ raw, applied }: { raw: Row[]; applied: boolean }) {
   const fp = useMemo(() => fingerprint(raw), [raw])
   const File = ({ name, lock, ghost }: { name: string; lock?: boolean; ghost?: boolean }) => (
     <div className={`qd__file${ghost ? ' is-ghost' : ''}`}>
-      <p className="mono qd__fname pxi-host"><PixelIcon name={lock ? 'lock' : 'doc'} size={14} /> {name}</p>
+      <p className="mono qd__fname"><Icon name={lock ? 'lock' : 'doc'} size={18} weight="regular" /> {name}</p>
       <dl>
         <div><dt>Statut</dt><dd>{ghost ? 'à créer' : lock ? 'lecture seule' : 'modifiable'}</dd></div>
         <div><dt>Lignes</dt><dd>{ghost ? '·' : fmt(raw.length)}</dd></div>
@@ -675,7 +675,7 @@ function Journal({ st, done, miss, unit, raw }: { st: Row[][]; done: number; mis
   ]
   return (
     <aside className="qd__log" aria-label="Journal de nettoyage">
-      <p className="mono qd__k pxi-host"><PixelIcon name="doc" size={14} /> journal_nettoyage.log</p>
+      <p className="mono qd__k"><Icon name="doc" size={18} weight="regular" /> journal_nettoyage.log</p>
       {done === 0 ? <p className="qd__note">Vide pour l’instant. Chaque étape appliquée y laisse une ligne.</p>
         : <ol>{lines.slice(0, done).map((l, i) => <li key={i}><span className="mono">{String(i + 1).padStart(2, '0')}</span> {l}</li>)}</ol>}
       {done === 9 && <p className="qd__fin">Fichier prêt : {fmt(st[9].length)} projets, aucune valeur hors plage, aucune cellule vide, {colsAt(9).length} colonnes.</p>}

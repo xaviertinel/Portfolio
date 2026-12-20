@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { PixelIcon } from '../components/PixelIcon'
+import { Icon } from '../components/Icon'
 import { clamp, fmt, gauss, rng } from '../lib/util'
 import {
   anova, fmtP, kruskal, kurtosis, levene, mannWhitney, mean, pTxt, normCdf, normInv, normPdf, pairwiseBonferroni,
@@ -23,8 +23,8 @@ export default function Tests() {
     <div className="demo">
       <div className="st-tabs" role="tablist" aria-label="Volets de la démo tests statistiques" onKeyDown={onTabsKeyDown}>
         {([['err', '1 · Hypothèses, erreurs, puissance', 'target'], ['means', '2 · Comparer des moyennes', 'bars'], ['rel', '3 · Mesurer un lien', 'scatter']] as const).map(([id, l, ic]) => (
-          <button key={id} type="button" {...tabProps(`ts-${id}`, tab === id, 'ts-panel')} className="st-tab pxi-host" onClick={() => setTab(id)}>
-            <PixelIcon name={ic} size={16} /> {l}
+          <button key={id} type="button" {...tabProps(`ts-${id}`, tab === id, 'ts-panel')} className="st-tab" onClick={() => setTab(id)}>
+            <Icon name={ic} size={18} weight="regular" /> {l}
           </button>
         ))}
       </div>

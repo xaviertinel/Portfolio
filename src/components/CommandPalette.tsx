@@ -8,6 +8,7 @@ import { norm } from '../lib/util'
 import { useGame } from '../game/Game'
 import { NAV } from './Header'
 import { useModal } from '../lib/a11y'
+import { Fluent } from './Fluent'
 
 const EVT = 'xt:palette'
 export const openPalette = () => window.dispatchEvent(new Event(EVT))
@@ -107,7 +108,7 @@ export function CommandPalette() {
           </div>
         ) : (
           <ul ref={listRef} id="pal-list" className="palette__list" role="listbox" aria-label="Résultats">
-            {list.length === 0 && <li role="none" className="palette__empty">Rien trouvé. Essayez « Python », « EDF » ou « disponible ».</li>}
+            {list.length === 0 && <li role="none" className="palette__empty"><Fluent name="search" size={44} /><span>Rien trouvé. Essayez « Python », « EDF » ou « disponible ».</span></li>}
             {list.map((i, k) => {
               const head = i.group !== lastGroup ? (lastGroup = i.group) : null
               return (

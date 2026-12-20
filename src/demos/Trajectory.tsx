@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { fmt, path, scale } from '../lib/util'
-import { PixelIcon, type IconName } from '../components/PixelIcon'
+import { Icon, type IconName } from '../components/Icon'
 import { H, M, Plot, Range, Seg, Tile, W, ticks } from './ui'
 import { onTabsKeyDown, tabProps } from '../lib/a11y'
 
@@ -100,7 +100,7 @@ function Acv() {
   return (
     <div className="cb__acv">
       <div className="cb__acvl">
-        <p className="mono cb__k"><PixelIcon name="phone" size={14} /> Cycle de vie d’un ordinateur portable</p>
+        <p className="mono cb__k"><Icon name="phone" size={18} weight="regular" /> Cycle de vie d’un ordinateur portable</p>
         <div className="cb__stack" aria-label="Répartition du cycle de vie">
           {stages.map((s) => <span key={s.n} className={s.c} style={{ flex: s.v }}><b>{fmt(s.v)} kg</b><em>{s.n}</em></span>)}
         </div>
@@ -151,8 +151,8 @@ export default function Trajectory() {
     <div className="demo cb">
       <div className="cb__tabs" role="tablist" aria-label="Volets de la démo carbone" onKeyDown={onTabsKeyDown}>
         {([['bilan', '1 · Bilan carbone', 'bars'], ['acv', '2 · ACV d’un objet', 'recycle'], ['traj', '3 · Trajectoire', 'trend'], ['best', '4 · Ce que font les meilleurs', 'check']] as const).map(([id, l, ic]) => (
-          <button key={id} type="button" {...tabProps(`cb-${id}`, tab === id, 'cb-panel')} className="cb__tab pxi-host" onClick={() => setTab(id)}>
-            <PixelIcon name={ic} size={16} /> {l}
+          <button key={id} type="button" {...tabProps(`cb-${id}`, tab === id, 'cb-panel')} className="cb__tab" onClick={() => setTab(id)}>
+            <Icon name={ic} size={18} weight="regular" /> {l}
           </button>
         ))}
       </div>
@@ -161,7 +161,7 @@ export default function Trajectory() {
       {tab === 'bilan' && (
         <div className="cb__bilan">
           <div className="cb__form">
-            <p className="mono cb__k"><PixelIcon name="factory" size={14} /> Décrivez votre entreprise</p>
+            <p className="mono cb__k"><Icon name="factory" size={18} weight="regular" /> Décrivez votre entreprise</p>
             <Range label="Salariés" value={p.staff} min={10} max={2000} step={10} onChange={set('staff')} />
             <Range label="Surface de bureaux" value={p.m2} min={200} max={40000} step={100} unit=" m²" onChange={set('m2')} />
             <Seg label="Chauffage" value={p.heat} onChange={set('heat')} options={[{ id: 'gaz', label: 'Gaz' }, { id: 'elec', label: 'Électrique' }, { id: 'reseau', label: 'Réseau de chaleur' }]} />
@@ -199,10 +199,10 @@ export default function Trajectory() {
       {tab === 'traj' && (
         <div className="cb__traj">
           <div className="cb__levers">
-            <p className="mono cb__k"><PixelIcon name="target" size={14} /> Activez des leviers, classés par tonnes évitées chez vous</p>
+            <p className="mono cb__k"><Icon name="target" size={18} weight="regular" /> Activez des leviers, classés par tonnes évitées chez vous</p>
             {gains.map(({ l, g }) => (
-              <button key={l.id} type="button" className="cb__lever pxi-host" aria-pressed={on.has(l.id)} onClick={() => toggle(l.id)}>
-                <PixelIcon name={l.icon} size={18} />
+              <button key={l.id} type="button" className="cb__lever" aria-pressed={on.has(l.id)} onClick={() => toggle(l.id)}>
+                <Icon name={l.icon} size={20} weight="duotone" />
                 <span><b>{l.name}</b><small>{l.practice}</small></span>
                 <em className="mono">−{fmt(g)} t</em>
               </button>
@@ -231,8 +231,8 @@ export default function Trajectory() {
           <p className="cb__lead">En notant la démarche RSE de plus de 100 entreprises, les mêmes pratiques revenaient chez les mieux classées. Les voici, regroupées par thème.</p>
           <div className="cb__grid">
             {PRACTICES.map((c) => (
-              <div key={c.theme} className="cb__card pxi-host">
-                <p className="cb__theme"><PixelIcon name={c.icon} size={20} fx="wave" /> {c.theme}</p>
+              <div key={c.theme} className="cb__card">
+                <p className="cb__theme"><Icon name={c.icon} size={22} weight="duotone" /> {c.theme}</p>
                 <ul>{c.items.map((i) => <li key={i}>{i}</li>)}</ul>
               </div>
             ))}

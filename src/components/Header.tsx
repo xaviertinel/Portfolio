@@ -7,7 +7,7 @@ import { openPalette } from './CommandPalette'
 import { Scramble } from './Motion'
 import { PlayButton } from '../game/Game'
 import { LangSwitch, useT } from '../lib/i18n'
-import { PixelIcon, type IconName } from './PixelIcon'
+import { Icon, type IconName } from './Icon'
 
 export const NAV: { to: string; label: string; hint: string; icon: IconName }[] = [
   { to: '/projets', label: 'Projets', hint: '11 démos interactives, données publiques ou fictives', icon: 'grid' },
@@ -57,15 +57,15 @@ function Menu({ open, close }: { open: boolean; close: () => void }) {
   return (
     <div ref={ref} className="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden={!open} {...(!open && { inert: '' })} data-lenis-prevent>
       <nav aria-label="Menu" className="menu__nav">
-        <NavLink to="/" end className="menu__row pxi-host" onClick={close} tabIndex={open ? 0 : -1}>
+        <NavLink to="/" end className="menu__row" onClick={close} tabIndex={open ? 0 : -1}>
           <span className="menu__n mono">00</span>
-          <PixelIcon name="home" className="menu__ico" />
+          <Icon name="home" className="menu__ico" />
           <span className="menu__mask"><span className="menu__link">{t('Accueil')}</span></span>
         </NavLink>
         {NAV.map((n, i) => (
-          <NavLink key={n.to} to={n.to} className="menu__row pxi-host" onClick={close} tabIndex={open ? 0 : -1}>
+          <NavLink key={n.to} to={n.to} className="menu__row" onClick={close} tabIndex={open ? 0 : -1}>
             <span className="menu__n mono">{String(i + 1).padStart(2, '0')}</span>
-            <PixelIcon name={n.icon} className="menu__ico" fx={i % 2 ? 'wave' : 'pop'} />
+            <Icon name={n.icon} className="menu__ico" />
             <span className="menu__mask"><span className="menu__link">{t(n.label)}</span></span>
             <span className="menu__hint mono">{t(n.hint)}</span>
           </NavLink>

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { fmt, norm } from '../lib/util'
 import { reduced } from '../lib/motion'
 import { Range, Tile } from './ui'
-import { PixelIcon } from '../components/PixelIcon'
+import { Icon } from '../components/Icon'
 import { onTabsKeyDown, tabProps } from '../lib/a11y'
 
 // ────────────────────────────────────────────────────────────────
@@ -259,7 +259,7 @@ export default function Matching() {
 
       <div className="mx__grid" role="tabpanel" id="mx-panel" aria-labelledby={`tab-mx-${sel}`}>
         <section className={`mx__card mx__photo${stage >= 1 ? ' is-in' : ''}`}>
-          <p className="mono mx__k"><PixelIcon name="camera" size={14} /> 01 · Photo prise sur le site</p>
+          <p className="mono mx__k"><Icon name="camera" size={18} weight="regular" /> 01 · Photo prise sur le site</p>
           <figure className={`mx__img${stage === 1 ? ' is-scan' : ''}${stage >= 2 ? ' is-found' : ''}`}>
             <img src={P.photo.src} alt={`Photo : ${P.detect}`} />
             <span className="mx__beam" aria-hidden="true" />
@@ -276,7 +276,7 @@ export default function Matching() {
         </section>
 
         <section className={`mx__card${stage >= 2 ? ' is-in' : ''}`}>
-          <p className="mono mx__k"><PixelIcon name="scan" size={14} /> 02 · Lecture de la plaque signalétique</p>
+          <p className="mono mx__k"><Icon name="scan" size={18} weight="regular" /> 02 · Lecture de la plaque signalétique</p>
           <div className="plate" aria-label="Plaque signalétique">
             <span className="plate__screw" /><span className="plate__screw" /><span className="plate__screw" /><span className="plate__screw" />
             {P.plate.map((l, i) => <span key={P.id + i} className="plate__l mx__type" style={{ animationDelay: `${i * 0.25}s` }}>{l}</span>)}
@@ -291,7 +291,7 @@ export default function Matching() {
         </section>
 
         <section className={`mx__card${stage >= 3 ? ' is-in' : ''}`}>
-          <p className="mono mx__k"><PixelIcon name="globe" size={14} /> 03 · Référentiel en ligne · Wikidata</p>
+          <p className="mono mx__k"><Icon name="globe" size={18} weight="regular" /> 03 · Référentiel en ligne · Wikidata</p>
           <div className="mx__ref">
             {ref.status === 'load' ? <p className="mono">Interrogation de Wikidata…</p> : (
               <>
@@ -307,7 +307,7 @@ export default function Matching() {
         </section>
 
         <section className={`mx__card mx__wide${stage >= 4 ? ' is-in' : ''}`}>
-          <p className="mono mx__k"><PixelIcon name="link" size={14} /> 04 · Rapprochement flou avec SAP · cliquez un candidat</p>
+          <p className="mono mx__k"><Icon name="link" size={18} weight="regular" /> 04 · Rapprochement flou avec SAP · cliquez un candidat</p>
           <div className="mx__match">
             <div className="mx__cands">
               {cur.cands.slice(0, 4).map((c, i) => (
@@ -357,13 +357,13 @@ export default function Matching() {
         </section>
 
         <section className={`mx__card mx__wide${stage >= 5 ? ' is-in' : ''}`}>
-          <p className="mono mx__k"><PixelIcon name="cart" size={14} /> 05 · Remplacer la pièce</p>
+          <p className="mono mx__k"><Icon name="cart" size={18} weight="regular" /> 05 · Remplacer la pièce</p>
           <div className="mx__shop">
             <p>Désignation à commander : <b>{P.designation}</b> · {P.attrs.map(([k, v]) => `${k.toLowerCase()} ${v}`).join(', ')}</p>
             <div className="mx__shops">
               {shops.map((s) => (
-                <a key={s.n} className="mx__shopbtn pxi-host" href={s.u} target="_blank" rel="noreferrer">
-                  <PixelIcon name="cart" size={16} /> {s.n} ↗
+                <a key={s.n} className="mx__shopbtn" href={s.u} target="_blank" rel="noreferrer">
+                  <Icon name="cart" size={18} weight="regular" /> {s.n} ↗
                 </a>
               ))}
             </div>

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { aiAvailable, askAI } from '../lib/ai'
+import { Icon } from '../components/Icon'
 
 // Améliorateur de prompt. Version locale : une grille de bonnes pratiques
 // (rôle, contexte, tâche, format, contraintes, exemples, critères de réussite)
@@ -77,7 +78,7 @@ export default function PromptImprover() {
       <div className="prompt__score">
         <div className="prompt__gauge" style={{ ['--v' as string]: `${score}%` }}><b>{score}</b><span>/100</span></div>
         <ul className="prompt__checks">
-          {res.map((r) => <li key={r.id} className={r.ok ? 'is-ok' : 'is-ko'}><span aria-hidden="true">{r.ok ? '✓' : '○'}</span><b>{r.label}</b>{!r.ok && <small>{r.tip}</small>}</li>)}
+          {res.map((r) => <li key={r.id} className={r.ok ? 'is-ok' : 'is-ko'}><Icon name={r.ok ? 'check' : 'plus'} size={18} weight="regular" /><b>{r.label}</b>{!r.ok && <small>{r.tip}</small>}</li>)}
         </ul>
       </div>
       <div className="prompt__out">
