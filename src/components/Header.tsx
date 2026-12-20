@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { site } from '../data/site'
 import { gsap, ScrollTrigger, lockScroll, reduced, useGSAP } from '../lib/motion'
+import { useModal } from '../lib/a11y'
 import { openPalette } from './CommandPalette'
 import { Scramble } from './Motion'
 import { PlayButton } from '../game/Game'
@@ -50,13 +51,11 @@ function Menu({ open, close }: { open: boolean; close: () => void }) {
     else tl.current.timeScale(1.6).reverse()
     lockScroll(open)
   }, [open])
-  useEffect(() => {
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && close()
-    window.addEventListener('keydown', esc)
-    return () => window.removeEventListener('keydown', esc)
-  }, [close])
+  // Menu plein écran = fenêtre modale : focus dedans, Échap ferme, page derrière inerte,
+  // focus rendu au bouton du menu à la fermeture.
+  useModal(open, ref, close, { keep: '.header__burger' })
   return (
-    <div ref={ref} className="menu" id="menu" aria-hidden={!open} data-lenis-prevent>
+    <div ref={ref} className="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden={!open} {...(!open && { inert: '' })} data-lenis-prevent>
       <nav aria-label="Menu" className="menu__nav">
         <NavLink to="/" end className="menu__row pxi-host" onClick={close} tabIndex={open ? 0 : -1}>
           <span className="menu__n mono">00</span>

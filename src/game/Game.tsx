@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { Link, useNavigate } from 'react-router-dom'
 import { projects } from '../data/projects'
 import { setNight } from '../lib/night'
+import { useModal } from '../lib/a11y'
 
 // ────────────────────────────────────────────────────────────────
 //  BLACK-OUT. La fréquence du réseau chute : à 49,00 Hz, c'est le
@@ -278,6 +279,9 @@ export function GameHud() {
   const g = useGame()
   const [hintTo, setHintTo] = useState<string | null>(null)
   const heat = useHeat(g.status === 'play', g.found.length)
+  // Fin de partie = fenêtre modale : focus sur « Rejouer », Échap rallume le site.
+  const end = useRef<HTMLDivElement>(null)
+  useModal(g.status === 'won' || g.status === 'lost', end, g.stop)
   if (g.status === 'off') return null
   const heatLabel = heat === null ? 'Glacial : aucun poste sur cette page' : HEAT.find((h) => heat >= h.min)!.t
   const pct = Math.max(0, Math.min(1, (g.freq - FLOOR) / (TOP - FLOOR)))
@@ -322,7 +326,7 @@ export function GameHud() {
       </div>
 
       {(g.status === 'won' || g.status === 'lost') && (
-        <div className="endgame" role="dialog" aria-modal="true" aria-labelledby="end-title">
+        <div ref={end} className="endgame" role="dialog" aria-modal="true" aria-labelledby="end-title">
           <div className="endgame__card">
             <p className="mono">{g.status === 'won' ? 'Réseau rétabli' : 'Délestage à 49,00 Hz'}</p>
             <h2 id="end-title" className="display-m">{g.status === 'won' ? 'La lumière revient.' : 'Black-out.'}</h2>
@@ -331,7 +335,7 @@ export function GameHud() {
               : `${g.found.length} postes rétablis sur ${GOAL}. Votre grade : ${rank}. Le réseau a besoin de vous, réessayez.`}</p>
             <p className="endgame__fact"><span className="mono">Le saviez-vous ?</span> {FACTS[(g.found.length + 3) % FACTS.length]}</p>
             <div className="btn-row">
-              <button type="button" className="btn btn--ink" onClick={g.reset}>Rejouer</button>
+              <button type="button" className="btn btn--ink" data-autofocus onClick={g.reset}>Rejouer</button>
               <button type="button" className="btn btn--line" onClick={g.stop}>Rallumer le site</button>
               {g.status === 'won' && <Link to="/contact?sujet=jeu" className="btn btn--line" onClick={g.stop}>Me le dire</Link>}
             </div>

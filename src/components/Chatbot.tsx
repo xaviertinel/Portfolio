@@ -162,6 +162,8 @@ export function Chatbot() {
   const [q, setQ] = useState('')
   const [busy, setBusy] = useState(false)
   const list = useRef<HTMLDivElement>(null)
+  const btn = useRef<HTMLButtonElement>(null)
+  const field = useRef<HTMLInputElement>(null)
   const stage = useRef<HTMLSpanElement>(null)
   const bot = useRef<AvatarController | null>(null)
   const calm = useRef(0)
@@ -186,6 +188,8 @@ export function Chatbot() {
   const openRef = useRef(open)
   useEffect(() => {
     openRef.current = open
+    // À l'ouverture, le focus va dans le champ de question (après l'animation).
+    if (open) window.setTimeout(() => field.current?.focus({ preventScroll: true }), 320)
     const b = bot.current
     if (!b) return
     if (open) {
@@ -201,7 +205,12 @@ export function Chatbot() {
 
   useEffect(() => { list.current?.scrollTo({ top: list.current.scrollHeight, behavior: 'smooth' }) }, [msgs, busy])
   useEffect(() => {
-    const k = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    // Panneau non modal : Échap ferme et rend le focus au bouton qui l'a ouvert.
+    const k = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || !openRef.current) return
+      setOpen(false)
+      btn.current?.focus({ preventScroll: true })
+    }
     window.addEventListener('keydown', k)
     return () => window.removeEventListener('keydown', k)
   }, [])
@@ -239,6 +248,7 @@ export function Chatbot() {
   return (
     <>
       <button
+        ref={btn}
         type="button"
         className={`chat-bot${open ? ' is-open' : ''}`}
         onClick={() => (open ? react('laughing', 1600, 'spin') : setOpen(true))}
@@ -251,11 +261,11 @@ export function Chatbot() {
         <span ref={stage} className="chat-bot__stage" aria-hidden="true" />
         {!open && <span className="chat-bot__hint">{t('Une question ?')}</span>}
       </button>
-      <section id="chat" className={`chat${open ? ' is-open' : ''}`} aria-label="Assistant" aria-hidden={!open} data-lenis-prevent>
+      <section id="chat" className={`chat${open ? ' is-open' : ''}`} aria-label="Assistant" aria-hidden={!open} {...(!open && { inert: '' })} data-lenis-prevent>
         <header className="chat__head">
           <strong>Strobi</strong>
           <span className="mono">Assistant · {aiAvailable() ? 'IA' : 'réponses du site'}</span>
-          <button type="button" className="chat__close" onClick={() => setOpen(false)} aria-label="Fermer" tabIndex={open ? 0 : -1}>×</button>
+          <button type="button" className="chat__close" onClick={() => { setOpen(false); btn.current?.focus({ preventScroll: true }) }} aria-label="Fermer l’assistant" tabIndex={open ? 0 : -1}><span aria-hidden="true">×</span></button>
         </header>
         <div ref={list} className="chat__list" aria-live="polite">
           {msgs.map((m, i) => (
@@ -270,7 +280,7 @@ export function Chatbot() {
           {SUGGEST.map((s) => <button key={s} type="button" className="chip" onClick={() => send(s)} tabIndex={open ? 0 : -1}>{s}</button>)}
         </div>
         <form className="chat__form" onSubmit={submit}>
-          <input value={q} onChange={(e) => { setQ(e.target.value); if (!busy && bot.current?.getState().state !== 'listening') react('listening', 0) }} placeholder="Votre question…" aria-label="Votre question" maxLength={400} tabIndex={open ? 0 : -1} />
+          <input ref={field} value={q} onChange={(e) => { setQ(e.target.value); if (!busy && bot.current?.getState().state !== 'listening') react('listening', 0) }} placeholder="Votre question…" aria-label="Votre question" maxLength={400} tabIndex={open ? 0 : -1} />
           <button type="submit" className="btn btn--ink btn--sm" tabIndex={open ? 0 : -1}>Envoyer</button>
         </form>
       </section>

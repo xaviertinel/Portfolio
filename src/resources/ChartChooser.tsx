@@ -1,6 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { FR_H, FR_W, REGIONS } from '../data/franceRegions'
 import { gauss, rng } from '../lib/util'
+import { onTabsKeyDown, tabProps } from '../lib/a11y'
 
 // ────────────────────────────────────────────────────────────────
 //  « Quel visuel choisir ? »
@@ -606,12 +607,13 @@ export default function ChartChooser() {
         <p className="cc-msg__h">Qui va lire ? Que doit-il savoir ou décider ? Si le message ne tient pas en une phrase, aucun graphique ne le sauvera. Il s’affichera en titre des exemples.</p>
       </div>
 
-      <div className="cc-tabs" role="tablist" aria-label="Mode">
+      <div className="cc-tabs" role="tablist" aria-label="Mode" onKeyDown={onTabsKeyDown}>
         {([['guide', 'Guidez-moi'], ['cat', `Catalogue · ${CHARTS.length}`], ['atelier', 'Atelier : désencombrer']] as const).map(([k, l]) => (
-          <button key={k} type="button" role="tab" aria-selected={mode === k} onClick={() => setMode(k)}>{l}</button>
+          <button key={k} type="button" {...tabProps(`cc-${k}`, mode === k, 'cc-panel')} onClick={() => setMode(k)}>{l}</button>
         ))}
       </div>
 
+      <div className="tabpanel" role="tabpanel" id="cc-panel" aria-labelledby={`tab-cc-${mode}`}>
       {mode === 'guide' && (
         <>
           <ol className="cc__steps">
@@ -656,6 +658,7 @@ export default function ChartChooser() {
       )}
 
       {mode === 'atelier' && <Atelier />}
+      </div>
 
       <p className="cc__src">Fiches rédigées avec mes mots, d’après ma pratique et le <a href="https://www.storytellingwithdata.com/chart-guide" target="_blank" rel="noreferrer">guide des graphiques de Storytelling with Data</a> (Cole Nussbaumer Knaflic et son équipe), qui reste la référence à lire. Exemples : données publiques RTE et ODRÉ, ou fictives.</p>
     </div>

@@ -6,6 +6,7 @@ import { Flag } from '../components/Flag'
 import { Magnetic, Reveal, SplitTitle } from '../components/Motion'
 import { Kwh } from '../game/Game'
 import { Faq } from '../components/Faq'
+import { onTabsKeyDown, tabProps } from '../lib/a11y'
 
 
 export default function Recruiters() {
@@ -69,10 +70,10 @@ export default function Recruiters() {
           <SplitTitle as="h2" id="xp-title" className="display" onScroll>Six terrains, une méthode.</SplitTitle>
         </div>
         <div className="xp">
-          <ul className="xp__list" role="tablist" aria-label="Expériences">
+          <ul className="xp__list" role="tablist" aria-label="Expériences" aria-orientation="vertical" onKeyDown={onTabsKeyDown}>
             {site.experience.map((e, i) => (
-              <li key={e.title + e.org}>
-                <button type="button" role="tab" aria-selected={exp === i} className="xp__tab" onClick={() => setExp(i)} onPointerEnter={() => setExp(i)}>
+              <li key={e.title + e.org} role="none">
+                <button type="button" {...tabProps(`xp-${i}`, exp === i, 'xp-panel')} className="xp__tab" onClick={() => setExp(i)} onPointerEnter={() => setExp(i)}>
                   <span className="mono xp__date">{e.date}</span>
                   <span className="xp__org">{e.org}</span>
                   {e.current && <span className="mono xp__now">en cours</span>}
@@ -80,7 +81,7 @@ export default function Recruiters() {
               </li>
             ))}
           </ul>
-          <div className="xp__panel" role="tabpanel" key={exp}>
+          <div className="xp__panel" role="tabpanel" id="xp-panel" aria-labelledby={`tab-xp-${exp}`} key={exp}>
             {(() => {
               const e = site.experience[exp]
               return (

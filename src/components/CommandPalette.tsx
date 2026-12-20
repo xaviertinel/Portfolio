@@ -7,6 +7,7 @@ import { lockScroll } from '../lib/motion'
 import { norm } from '../lib/util'
 import { useGame } from '../game/Game'
 import { NAV } from './Header'
+import { useModal } from '../lib/a11y'
 
 const EVT = 'xt:palette'
 export const openPalette = () => window.dispatchEvent(new Event(EVT))
@@ -30,6 +31,8 @@ export function CommandPalette() {
   const [answer, setAnswer] = useState<Item | null>(null)
   const [toast, setToast] = useState('')
   const input = useRef<HTMLInputElement>(null)
+  const box = useRef<HTMLDivElement>(null)
+  const listRef = useRef<HTMLUListElement>(null)
   const nav = useNavigate()
   const game = useGame()
 
@@ -45,8 +48,12 @@ export function CommandPalette() {
   }, [])
   useEffect(() => {
     lockScroll(open)
-    if (open) { setQ(''); setSel(0); setAnswer(null); setTimeout(() => input.current?.focus(), 30) }
+    if (open) { setQ(''); setSel(0); setAnswer(null) }
   }, [open])
+  // Modèle « dialog » : focus sur le champ, Tab piégé, page inerte, focus rendu à la fermeture.
+  useModal(open, box, () => setOpen(false))
+  // L'option active reste visible quand on la parcourt au clavier.
+  useEffect(() => { listRef.current?.querySelector(`#pal-opt-${sel}`)?.scrollIntoView({ block: 'nearest' }) }, [sel])
 
   const go = (to: string) => () => { nav(to); setOpen(false) }
   const items = useMemo<Item[]>(() => [
@@ -73,36 +80,40 @@ export function CommandPalette() {
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowDown') { e.preventDefault(); setSel((s) => Math.min(list.length - 1, s + 1)) }
     if (e.key === 'ArrowUp') { e.preventDefault(); setSel((s) => Math.max(0, s - 1)) }
+    if (e.key === 'Home' && e.ctrlKey) { e.preventDefault(); setSel(0) }
+    if (e.key === 'End' && e.ctrlKey) { e.preventDefault(); setSel(list.length - 1) }
     if (e.key === 'Enter' && list[sel]) run(list[sel])
   }
 
   if (!open) return null
   let lastGroup = ''
   return (
-    <div className="palette" role="dialog" aria-modal="true" aria-label="Recherche et questions" onClick={() => setOpen(false)}>
+    <div ref={box} className="palette" role="dialog" aria-modal="true" aria-label="Recherche et questions" onClick={() => setOpen(false)}>
       <div className="palette__box" onClick={(e) => e.stopPropagation()} data-lenis-prevent>
         <div className="palette__bar">
           <span className="mono palette__prompt">›</span>
           <input ref={input} className="palette__input" value={q} placeholder="Chercher un projet, une page, poser une question…"
-            onChange={(e) => { setQ(e.target.value); setSel(0); setAnswer(null) }} onKeyDown={onKey} aria-label="Rechercher" />
-          <kbd className="mono">ESC</kbd>
+            onChange={(e) => { setQ(e.target.value); setSel(0); setAnswer(null) }} onKeyDown={onKey} aria-label="Rechercher"
+            data-autofocus role="combobox" aria-autocomplete="list" aria-expanded={!answer} aria-controls="pal-list"
+            aria-activedescendant={!answer && list[sel] ? `pal-opt-${sel}` : undefined} />
+          <kbd className="mono" aria-hidden="true">ESC</kbd>
         </div>
         {answer ? (
           <div className="palette__answer">
             <p className="mono palette__group">Réponse</p>
             <p className="palette__q">{answer.label}</p>
             <p>{answer.answer}</p>
-            <button type="button" className="btn btn--line btn--sm" onClick={() => setAnswer(null)}>← Retour</button>
+            <button type="button" className="btn btn--line btn--sm" autoFocus onClick={() => { setAnswer(null); input.current?.focus() }}>← Retour</button>
           </div>
         ) : (
-          <ul className="palette__list" role="listbox">
-            {list.length === 0 && <li className="palette__empty">Rien trouvé. Essayez « Python », « EDF » ou « disponible ».</li>}
+          <ul ref={listRef} id="pal-list" className="palette__list" role="listbox" aria-label="Résultats">
+            {list.length === 0 && <li role="none" className="palette__empty">Rien trouvé. Essayez « Python », « EDF » ou « disponible ».</li>}
             {list.map((i, k) => {
               const head = i.group !== lastGroup ? (lastGroup = i.group) : null
               return (
-                <li key={i.id}>
-                  {head && <p className="mono palette__group">{head}</p>}
-                  <button type="button" role="option" aria-selected={k === sel} className="palette__item"
+                <li key={i.id} role="none">
+                  {head && <p className="mono palette__group" aria-hidden="true">{head}</p>}
+                  <button type="button" role="option" id={`pal-opt-${k}`} tabIndex={-1} aria-selected={k === sel} className="palette__item"
                     onMouseEnter={() => setSel(k)} onClick={() => run(i)}>
                     <span>{i.label}</span>
                     {i.hint && <span className="mono palette__hint">{i.hint}</span>}

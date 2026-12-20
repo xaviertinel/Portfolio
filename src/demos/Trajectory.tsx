@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { fmt, path, scale } from '../lib/util'
 import { PixelIcon, type IconName } from '../components/PixelIcon'
 import { H, M, Plot, Range, Seg, Tile, W, ticks } from './ui'
+import { onTabsKeyDown, tabProps } from '../lib/a11y'
 
 // ────────────────────────────────────────────────────────────────
 //  Bilan carbone, ACV et trajectoire pour votre entreprise.
@@ -148,14 +149,15 @@ export default function Trajectory() {
 
   return (
     <div className="demo cb">
-      <div className="cb__tabs" role="tablist">
+      <div className="cb__tabs" role="tablist" aria-label="Volets de la démo carbone" onKeyDown={onTabsKeyDown}>
         {([['bilan', '1 · Bilan carbone', 'bars'], ['acv', '2 · ACV d’un objet', 'recycle'], ['traj', '3 · Trajectoire', 'trend'], ['best', '4 · Ce que font les meilleurs', 'check']] as const).map(([id, l, ic]) => (
-          <button key={id} type="button" role="tab" aria-selected={tab === id} className="cb__tab pxi-host" onClick={() => setTab(id)}>
+          <button key={id} type="button" {...tabProps(`cb-${id}`, tab === id, 'cb-panel')} className="cb__tab pxi-host" onClick={() => setTab(id)}>
             <PixelIcon name={ic} size={16} /> {l}
           </button>
         ))}
       </div>
 
+      <div className="tabpanel" role="tabpanel" id="cb-panel" aria-labelledby={`tab-cb-${tab}`}>
       {tab === 'bilan' && (
         <div className="cb__bilan">
           <div className="cb__form">
@@ -238,6 +240,7 @@ export default function Trajectory() {
           <button type="button" className="btn btn--ink" onClick={() => setTab('traj')}>Tester ces leviers sur votre entreprise →</button>
         </div>
       )}
+      </div>
     </div>
   )
 }

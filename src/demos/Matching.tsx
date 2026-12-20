@@ -3,6 +3,7 @@ import { fmt, norm } from '../lib/util'
 import { reduced } from '../lib/motion'
 import { Range, Tile } from './ui'
 import { PixelIcon } from '../components/PixelIcon'
+import { onTabsKeyDown, tabProps } from '../lib/a11y'
 
 // ────────────────────────────────────────────────────────────────
 //  Rapprochement inventaire physique ↔ SAP, de la photo à la commande.
@@ -239,11 +240,11 @@ export default function Matching() {
 
   return (
     <div className="demo mx">
-      <div className="mx__pick" role="tablist" aria-label="Pièce de l'inventaire physique">
+      <div className="mx__pick" role="tablist" aria-label="Pièce de l'inventaire physique" onKeyDown={onTabsKeyDown}>
         {PHYS.map((p) => {
           const d = decide(all.find((x) => x.p.id === p.id)!.cands[0].total)
           return (
-            <button key={p.id} type="button" role="tab" aria-selected={sel === p.id} className={`mx__thumb is-${d}`} onClick={() => setSel(p.id)} title={p.label}>
+            <button key={p.id} type="button" {...tabProps(`mx-${p.id}`, sel === p.id, 'mx-panel')} className={`mx__thumb is-${d}`} onClick={() => setSel(p.id)} title={p.label}>
               <img src={p.photo.src} alt="" loading="lazy" />
               <span className="mono">{p.id}</span>
             </button>
@@ -256,7 +257,7 @@ export default function Matching() {
         <li className="mx__replay"><button type="button" className="chip" onClick={run}>Rejouer</button></li>
       </ol>
 
-      <div className="mx__grid">
+      <div className="mx__grid" role="tabpanel" id="mx-panel" aria-labelledby={`tab-mx-${sel}`}>
         <section className={`mx__card mx__photo${stage >= 1 ? ' is-in' : ''}`}>
           <p className="mono mx__k"><PixelIcon name="camera" size={14} /> 01 · Photo prise sur le site</p>
           <figure className={`mx__img${stage === 1 ? ' is-scan' : ''}${stage >= 2 ? ' is-found' : ''}`}>

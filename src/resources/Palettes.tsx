@@ -172,8 +172,8 @@ export default function Palettes() {
         <div className="cl-bar">
           <p className="cl-bar__hint mono">Appuyez sur <kbd>espace</kbd> pour générer une palette</p>
           <div className="cl-bar__tools">
-            <button type="button" className="cl-ib pxi-host" onClick={undo} disabled={!past.length} title="Annuler"><PixelIcon name="undo" size={18} /></button>
-            <button type="button" className="cl-ib pxi-host" onClick={redo} disabled={!future.length} title="Rétablir"><PixelIcon name="redo" size={18} /></button>
+            <button type="button" className="cl-ib pxi-host" onClick={undo} disabled={!past.length} aria-label="Annuler" title="Annuler"><PixelIcon name="undo" size={18} /></button>
+            <button type="button" className="cl-ib pxi-host" onClick={redo} disabled={!future.length} aria-label="Rétablir" title="Rétablir"><PixelIcon name="redo" size={18} /></button>
             <span className="cl-bar__sep" />
             <button type="button" className="cl-ib pxi-host" aria-pressed={panel === 'vision'} onClick={() => setPanel(panel === 'vision' ? '' : 'vision')} title="Daltonisme"><PixelIcon name="eye" size={18} /></button>
             <button type="button" className="cl-ib pxi-host" aria-pressed={panel === 'adjust'} onClick={() => (panel === 'adjust' ? closeAdjust() : setPanel('adjust'))} title="Ajuster la palette"><PixelIcon name="layers" size={18} /></button>
