@@ -6,7 +6,7 @@ import { onTabsKeyDown, tabProps } from '../lib/a11y'
 // ────────────────────────────────────────────────────────────────
 //  « Quel visuel choisir ? »
 //  Deux entrées : un parcours guidé (trois questions) et un catalogue
-//  de 28 graphiques, chacun avec ses usages, ses pièges et ses
+//  de 32 graphiques, chacun avec ses usages, ses pièges et ses
 //  réglages. Le contenu est rédigé avec mes mots, à partir de ma
 //  pratique et de la méthode Storytelling with Data
 //  (storytellingwithdata.com/chart-guide), qui reste la référence.
@@ -14,7 +14,7 @@ import { onTabsKeyDown, tabProps } from '../lib/a11y'
 
 type Goal = 'compare' | 'time' | 'part' | 'dist' | 'rel' | 'target' | 'geo' | 'flow'
 type Ex = 'hbar' | 'group' | 'dot' | 'line' | 'small' | 'slope' | 'area' | 'stack100' | 'treemap' | 'waterfall' | 'hist' | 'box' | 'scatter' | 'bubble' | 'heat' | 'diverge' | 'bullet' | 'choro' | 'symbol' | 'sankey' | 'table' | 'kpi'
-  | 'pie' | 'waffle' | 'unit' | 'gantt' | 'flow' | 'spider'
+  | 'pie' | 'waffle' | 'unit' | 'gantt' | 'flow' | 'spider' | 'swarm' | 'bump' | 'stream' | 'alluvial'
 
 type Fam = 'comparer' | 'evolution' | 'composition' | 'distribution' | 'relation' | 'ecart' | 'geo' | 'process'
 const FAMS: { id: Fam | 'all'; label: string }[] = [
@@ -172,6 +172,27 @@ const CHARTS: Chart[] = [
     avoid: 'Comparer précisément, ou plus de deux séries superposées.',
     tips: ['Des barres ou des points font presque toujours mieux.', 'Si vous le gardez : axes dans un ordre logique, deux séries au plus.'],
     alt: ['dot', 'group', 'small'] },
+  // Quatre formes popularisées par RAWGraphs, utiles quand les classiques ne suffisent plus.
+  { id: 'swarm', name: 'Essaim (beeswarm)', fam: 'distribution', tier: 2,
+    use: 'Voir chaque individu d’une distribution : un point par site, par client, par mesure, poussé de côté pour ne pas en cacher d’autres.',
+    avoid: 'Des dizaines de milliers de points : passez à l’histogramme ou à la densité.',
+    tips: ['L’axe de valeur est le seul qui compte : l’épaisseur montre la densité.', 'Colorez le groupe à comparer, le reste en gris.', 'Nommez directement les points extrêmes.'],
+    alt: ['hist', 'box', 'dot'] },
+  { id: 'bump', name: 'Classement (bump chart)', fam: 'evolution', tier: 2,
+    use: 'Suivre un rang dans le temps : qui passe devant qui, d’une année à l’autre.',
+    avoid: 'Quand l’écart entre valeurs compte : deux rangs voisins peuvent cacher un gouffre.',
+    tips: ['Une ou deux lignes en couleur, les autres en gris.', 'Les noms à droite, au bout des lignes, pas de légende.', 'Montrez la valeur au survol ou dans un tableau à côté.'],
+    alt: ['slope', 'line'] },
+  { id: 'stream', name: 'Flux empilé (streamgraph)', fam: 'composition', tier: 3,
+    use: 'Raconter l’ampleur et le rythme de plusieurs séries au fil du temps, quand l’allure globale compte plus que les valeurs.',
+    avoid: 'Lire une valeur précise ou comparer deux couches : la base ondule, rien n’est aligné.',
+    tips: ['Peu de couches, triées par date d’apparition.', 'Étiquetez dans les couches, à leur point le plus large.', 'Gardez une version en aires empilées ou en petits multiples pour l’analyse.'],
+    alt: ['area', 'small', 'line'] },
+  { id: 'alluvial', name: 'Alluvial', fam: 'process', tier: 3,
+    use: 'Suivre des effectifs qui changent de catégorie d’une étape à l’autre : offres, statuts, segments de clientèle.',
+    avoid: 'Plus de quatre étapes ou de six catégories : les rubans deviennent illisibles.',
+    tips: ['Même ordre de catégories à chaque étape.', 'Colorez selon l’origine pour suivre un groupe.', 'Survolez ou sélectionnez un groupe pour isoler son parcours.'],
+    alt: ['sankey', 'stack100', 'slope'] },
 ]
 const byId = (id: Ex) => CHARTS.find((c) => c.id === id)!
 
@@ -251,6 +272,10 @@ function Thumb({ id }: { id: Ex }) {
     case 'sankey': b = <><path d="M8,8 C30,8 30,14 52,14 L52,26 C30,26 30,20 8,20 Z" className={A} opacity={0.5} /><path d="M8,22 C30,22 30,30 52,30 L52,38 C30,38 30,32 8,32 Z" className={G} opacity={0.6} /></>; break
     case 'gantt': b = <><rect x={6} y={8} width={18} height={6} className={G} /><rect x={16} y={18} width={20} height={6} className={G} /><rect x={30} y={28} width={16} height={6} className={A} /><line x1={38} x2={38} y1={4} y2={40} className="cct__k" /></>; break
     case 'flow': b = <><rect x={4} y={16} width={14} height={10} rx={2} className={G} /><polygon points="30,12 38,21 30,30 22,21" className={A} /><rect x={42} y={16} width={14} height={10} rx={2} className={G} /><line x1={18} x2={22} y1={21} y2={21} className="cct__l" /><line x1={38} x2={42} y1={21} y2={21} className="cct__l" /></>; break
+    case 'swarm': b = <>{[[10, 24], [16, 20], [16, 28], [22, 24], [22, 16], [22, 32], [28, 20], [28, 28], [34, 24], [34, 16], [40, 24], [46, 22], [52, 26]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={2.6} className={i === 4 || i === 9 ? A : G} />)}</>; break
+    case 'bump': b = <><polyline points="6,30 22,22 38,14 54,8" className="cct__sa" /><polyline points="6,8 22,14 38,22 54,22" className="cct__s" /><polyline points="6,20 22,30 38,30 54,32" className="cct__s" /></>; break
+    case 'stream': b = <><path d="M4,22 C14,14 24,18 34,10 C44,6 50,14 56,16 L56,26 C50,24 44,30 34,30 C24,30 14,26 4,26 Z" className={A} opacity={0.7} /><path d="M4,26 C14,26 24,30 34,30 C44,30 50,24 56,26 L56,34 C50,36 44,40 34,40 C24,38 14,32 4,30 Z" className={G} /></>; break
+    case 'alluvial': b = <><rect x={6} y={6} width={4} height={14} className={A} /><rect x={6} y={24} width={4} height={14} className={G} /><rect x={50} y={6} width={4} height={20} className={G} /><rect x={50} y={30} width={4} height={8} className={G} /><path d="M10,6 C30,6 30,6 50,6 L50,16 C30,16 30,20 10,20 Z" className={A} opacity={0.5} /><path d="M10,24 C30,24 30,16 50,16 L50,26 C30,26 30,38 10,38 Z" className={G} opacity={0.5} /></>; break
     case 'spider': b = <><polygon points="30,6 46,16 42,36 18,36 14,16" className="cct__e" /><polygon points="30,12 40,18 36,30 22,32 20,18" className={A} opacity={0.6} /></>; break
   }
   return <svg viewBox="0 0 60 44" className="cct" aria-hidden="true">{b}</svg>
@@ -445,6 +470,76 @@ function Example({ ex, seed }: { ex: Ex; seed: number }) {
       <path d="M110,100 L150,100 M260,100 L300,100 M390,100 L430,100 M205,130 L205,175 L300,175 M390,175 L475,175 L475,125" fill="none" stroke="#6b7280" strokeWidth={1.5} markerEnd="url(#cc-arr)" />
       <defs><marker id="cc-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#6b7280" /></marker></defs>
       <text x={272} y={94} className="cc__val">oui</text><text x={210} y={160} className="cc__val">non</text></>
+  } else if (ex === 'swarm') {
+    // Essaim : chaque point est poussé verticalement jusqu'à ne plus en chevaucher aucun.
+    const groups = [0, 1, 2].map((g) => Array.from({ length: 46 }, () => 50 + g * 9 + gauss(r) * 14))
+    const R = 4.2, x0 = 70, sx = 3.7
+    body = <>{[20, 40, 60, 80, 100].map((t) => <text key={t} x={x0 + t * sx} y={VH - 4} textAnchor="middle" className="cc__val">{t} {t === 100 ? 'min' : ''}</text>)}{groups.map((vs, g) => {
+      const cy = 45 + g * 72, placed: [number, number][] = []
+      const pts = [...vs].sort((a, b) => a - b).map((v) => {
+        const x = x0 + v * sx
+        let dy = 0
+        for (let k = 0; k < 60; k++) {
+          dy = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (R * 0.9)
+          if (placed.every(([px, py]) => (px - x) ** 2 + (py - (cy + dy)) ** 2 >= (2 * R) ** 2)) break
+        }
+        placed.push([x, cy + dy])
+        return [x, cy + dy] as const
+      })
+      return <g key={g}><text x={x0 - 12} y={cy + 4} textAnchor="end" className="cc__lbl">{CATS[g]}</text>
+        {pts.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={R - 0.6} fill={g === hl ? blue : grey} />)}</g>
+    })}</>
+    ctl = <>{[0, 1, 2].map((g) => <button key={g} type="button" className="chip" aria-pressed={hl === g} onClick={() => setHl(g)}>{CATS[g]}</button>)}<span className="mono cc__hint">Délai de réponse par site, données fictives</span></>
+  } else if (ex === 'bump') {
+    // Classement : le rang seul, ou la valeur réelle pour voir ce que le rang cache.
+    const yrs = ['2020', '2021', '2022', '2023', '2024', '2025']
+    const v = CATS.slice(0, 5).map((_, k) => yrs.map((_, i) => k === 4 ? 30 + i * 9 : 46 + k * 4 + Math.sin(i * 0.9 + k * 1.7) * 9))
+    const rank = yrs.map((_, i) => [...v.keys()].sort((a, b) => v[b][i] - v[a][i]))
+    const X = (i: number) => 60 + i * 76
+    const Y = (k: number, i: number) => sorted ? 24 + rank[i].indexOf(k) * 44 : VH - 20 - (v[k][i] - 20) * 2.3
+    body = <>{yrs.map((y, i) => <text key={y} x={X(i)} y={VH - 2} textAnchor="middle" className="cc__lbl">{y}</text>)}
+      {v.map((_, k) => { const on = k === 4; const pts = yrs.map((_, i) => `${X(i)},${Y(k, i)}`).join(' '); return <g key={k}>
+        <polyline points={pts} fill="none" stroke={on ? blue : grey} strokeWidth={on ? 4 : 2.5} strokeLinejoin="round" />
+        {yrs.map((_, i) => <circle key={i} cx={X(i)} cy={Y(k, i)} r={on ? 6 : 4} fill={on ? blue : grey} />)}
+        <text x={X(5) + 12} y={Y(k, 5) + 4} className="cc__lbl" fill={on ? blue : undefined}>{CATS[k]}</text></g> })}</>
+    ctl = <><button type="button" className="chip" aria-pressed={sorted} onClick={() => setSorted(true)}>Rangs</button><button type="button" className="chip" aria-pressed={!sorted} onClick={() => setSorted(false)}>Valeurs</button><span className="mono cc__hint">Ventes par région, données fictives</span></>
+  } else if (ex === 'stream') {
+    // Flux empilé : base centrée (ondule) ou base à zéro (aires empilées classiques).
+    const n = 48, names = ['Web', 'Téléphone', 'Agence', 'Courrier']
+    const layers = [0, 1, 2, 3].map((k) => Array.from({ length: n }, (_, i) => Math.max(1, 12 + 11 * Math.sin(i / 6.5 + k * 1.3) + (k === 0 ? i * 0.45 : 0) - (k === 3 ? i * 0.15 : 0))))
+    const tot = Array.from({ length: n }, (_, i) => layers.reduce((a, l) => a + l[i], 0))
+    const max = Math.max(...tot), sy = (VH - 40) / max, X = (i: number) => 20 + i * ((VW - 40) / (n - 1))
+    let acc = tot.map((t) => (sorted ? (max - t) / 2 : 0))
+    const cols = [blue, gold, '#8a93a0', '#c7ccd2']
+    body = layers.map((l, k) => {
+      const lo = acc, hi = acc.map((a, i) => a + l[i]); acc = hi
+      const pts = hi.map((y, i) => `${X(i)},${VH - 20 - y * sy}`).concat(lo.map((y, i) => `${X(i)},${VH - 20 - y * sy}`).reverse())
+      // Étiquette directe, au point où la couche est la plus épaisse.
+      const w = l.indexOf(Math.max(...l)), mid = VH - 20 - ((lo[w] + hi[w]) / 2) * sy
+      return <g key={k}><polygon points={pts.join(' ')} fill={cols[k]} opacity={0.85} />
+        <text x={X(Math.min(n - 6, Math.max(4, w)))} y={mid + 4} textAnchor="middle" className="cc__lbl" style={{ fill: k === 0 ? '#fff' : '#2b2c30' }}>{names[k]}</text></g>
+    })
+    ctl = <><button type="button" className="chip" aria-pressed={sorted} onClick={() => setSorted(true)}>Base centrée</button><button type="button" className="chip" aria-pressed={!sorted} onClick={() => setSorted(false)}>Base à zéro</button><span className="mono cc__hint">Demandes par canal, données fictives</span></>
+  } else if (ex === 'alluvial') {
+    // Alluvial : effectifs par offre sur trois années, rubans colorés par offre de départ.
+    const st = ['2023', '2024', '2025'], cat = ['Essentiel', 'Confort', 'Premium']
+    const F = [[[50, 14, 6], [8, 30, 4], [2, 4, 22]], [[42, 12, 6], [8, 34, 6], [2, 6, 24]]] // F[étape][de][vers], totaux conservés
+    const cols = [blue, gold, '#8a93a0']
+    const size = (s: number) => s === 0 ? F[0].map((row) => row.reduce((a, b) => a + b, 0)) : F[s - 1][0].map((_, j) => F[s - 1].reduce((a, row) => a + row[j], 0))
+    const k = (VH - 40) / 140, gap = 10, X = (s: number) => 70 + s * 190
+    const top = (s: number) => { const sz = size(s); let y = 10; return sz.map((v) => { const t = y; y += v * k + gap; return t }) }
+    body = <>{[0, 1].map((s) => {
+      const t0 = top(s), t1 = top(s + 1), o0 = size(s).map(() => 0), o1 = size(s + 1).map(() => 0)
+      return F[s].map((row, a) => row.map((f, b) => {
+        const h = f * k, y1 = t0[a] + o0[a], y2 = t1[b] + o1[b]; o0[a] += h; o1[b] += h
+        // Couleur : l'offre d'où part le ruban ; le choix d'une offre isole ses rubans.
+        const c = cols[a]
+        const on = hl === a || hl > 2
+        return <path key={`${s}${a}${b}`} d={`M${X(s) + 8},${y1} C${X(s) + 95},${y1} ${X(s + 1) - 95},${y2} ${X(s + 1)},${y2} L${X(s + 1)},${y2 + h} C${X(s + 1) - 95},${y2 + h} ${X(s) + 95},${y1 + h} ${X(s) + 8},${y1 + h} Z`} fill={c} opacity={on ? 0.55 : 0.12} />
+      }))
+    })}
+    {st.map((y, s) => <g key={y}>{size(s).map((v, j) => <g key={j}><rect x={X(s)} y={top(s)[j]} width={8} height={v * k} fill="#2b2c30" />{s === 0 && <text x={X(s) - 6} y={top(s)[j] + (v * k) / 2 + 4} textAnchor="end" className="cc__lbl">{cat[j]}</text>}{s === 2 && <text x={X(s) + 14} y={top(s)[j] + (v * k) / 2 + 4} className="cc__lbl">{cat[j]} · {v}</text>}</g>)}<text x={X(s) + 4} y={VH - 2} textAnchor="middle" className="cc__lbl">{y}</text></g>)}</>
+    ctl = <>{cat.map((c, j) => <button key={c} type="button" className="chip" aria-pressed={hl === j} onClick={() => setHl(j)}>{c}</button>)}<button type="button" className="chip" aria-pressed={hl > 2} onClick={() => setHl(9)}>Tout</button><span className="mono cc__hint">Clients par offre, données fictives</span></>
   } else if (ex === 'spider') {
     const ax = ['Sûreté', 'Coût', 'Délai', 'Qualité', 'Moral', 'Stock']
     const A = [80, 55, 62, 74, 48, 70], Bv = [72, 68, 50, 66, 60, 58]
@@ -515,12 +610,13 @@ const STEPS = [
   { id: 'color', label: 'Une seule couleur, pour le message', why: 'Le gris met en contexte, la couleur désigne.' },
   { id: 'labels', label: 'Étiqueter directement', why: 'Plus d’allers-retours vers un axe ou une légende.' },
   { id: 'title', label: 'Un titre qui dit la conclusion', why: 'Le lecteur sait quoi chercher avant de regarder.' },
+  { id: 'context', label: 'Dire quoi, où, quand, et d’où ça vient', why: 'Une ligne de contexte sous le titre, la source et l’auteur en pied : le graphique tient debout même partagé seul.' },
 ] as const
 type StepId = typeof STEPS[number]['id']
 const RAINBOW = ['#4472c4', '#ed7d31', '#a5a5a5', '#ffc000', '#5b9bd5', '#70ad47']
 
 function Atelier() {
-  const [on, setOn] = useState<Record<StepId, boolean>>({ clean: false, sort: false, color: false, labels: false, title: false })
+  const [on, setOn] = useState<Record<StepId, boolean>>({ clean: false, sort: false, color: false, labels: false, title: false, context: false })
   const n = Object.values(on).filter(Boolean).length
   const data = on.sort ? [...AT].sort((a, b) => b.v - a.v) : AT
   const W = 520, H = 250, left = on.labels ? 120 : 110, x = (v: number) => left + (v / 22) * (W - left - 50)
@@ -538,16 +634,18 @@ function Atelier() {
           </li>
         ))}
         <li className="cc-at__ctl">
-          <button type="button" className="chip" onClick={() => setOn({ clean: true, sort: true, color: true, labels: true, title: true })}>Tout appliquer</button>
-          <button type="button" className="chip" onClick={() => setOn({ clean: false, sort: false, color: false, labels: false, title: false })}>Revenir au départ</button>
+          <button type="button" className="chip" onClick={() => setOn({ clean: true, sort: true, color: true, labels: true, title: true, context: true })}>Tout appliquer</button>
+          <button type="button" className="chip" onClick={() => setOn({ clean: false, sort: false, color: false, labels: false, title: false, context: false })}>Revenir au départ</button>
         </li>
       </ol>
       <figure className={`cc-at__fig${on.clean ? '' : ' is-raw'}`}>
-        <p className="mono cc-at__count">{n} / 5 réflexes appliqués</p>
+        <p className="mono cc-at__count">{n} / {STEPS.length} réflexes appliqués</p>
         {on.title
           ? <p className="cc-at__title">Le magasin Ouest met <b>deux fois plus de temps</b> que les autres à réapprovisionner</p>
           : <p className="cc-at__title is-raw">Délai moyen de réapprovisionnement par magasin (jours)</p>}
-        <svg viewBox={`0 0 ${W} ${H}`} className="cc__svg" role="img" aria-label="Graphique en cours de désencombrement">
+        {on.context && <p className="cc-at__sub">Délai moyen entre la commande et la mise en rayon, en jours, pour les 6 magasins du réseau, de janvier à juin.</p>}
+        <svg viewBox={`0 0 ${W} ${H}`} className="cc__svg" role="img"
+          aria-label={on.context ? `Barres horizontales : le magasin Ouest met ${worst.v.toLocaleString('fr-FR')} jours à réapprovisionner, les cinq autres entre 7 et 12 jours.` : 'Graphique en cours de désencombrement'}>
           {!on.clean && <rect x={0} y={0} width={W} height={H} fill="#f2f2f2" stroke="#bfbfbf" />}
           {!on.clean && [0, 5, 10, 15, 20].map((t) => <line key={t} x1={x(t)} x2={x(t)} y1={10} y2={H - 26} stroke="#d0d0d0" />)}
           {!on.labels && [0, 5, 10, 15, 20].map((t) => <text key={t} x={x(t)} y={H - 10} textAnchor="middle" className="cc__val">{t}</text>)}
@@ -569,7 +667,7 @@ function Atelier() {
             </g>
           )}
         </svg>
-        <figcaption className="mono">Données fictives</figcaption>
+        <figcaption className="mono">{on.context ? 'Source : outil de gestion des stocks, données fictives · Graphique : Xavier Tinel' : 'Données fictives'}</figcaption>
       </figure>
     </div>
   )

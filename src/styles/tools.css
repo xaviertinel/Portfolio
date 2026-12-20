@@ -736,3 +736,4 @@ html.is-night .grid-now__chart .plot__line { stroke: var(--blue-2); }
   .ds__states { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 }
 @media (max-width: 560px) { .diag__opts { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); } }
+.cc-at__sub { font-size: 0.82rem; color: var(--fg-m); margin: -6px 0 12px; line-height: 1.4; max-width: 60ch; }
