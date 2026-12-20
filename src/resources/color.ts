@@ -42,7 +42,7 @@ export function oklch(L: number, C: number, H: number) {
 
 export const luminance = (h: string) => { const [r, g, b] = hex2rgb(h).map(lin); return 0.2126 * r + 0.7152 * g + 0.0722 * b }
 export const contrast = (a: string, b: string) => { const [x, y] = [luminance(a), luminance(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05) }
-export const inkOn = (bg: string) => (contrast(bg, '#111111') >= contrast(bg, '#ffffff') ? '#111111' : '#ffffff')
+export const inkOn = (bg: string) => (contrast(bg, '#2b2c30') >= contrast(bg, '#ffffff') ? '#2b2c30' : '#ffffff')
 
 /** Simulation des déficiences de la vision des couleurs (Viénot, Brettel, Mollon 1999). */
 export type Vision = 'normal' | 'protan' | 'deutan' | 'tritan' | 'achro'

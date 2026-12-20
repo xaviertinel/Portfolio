@@ -196,14 +196,14 @@ export default function ModelChooser() {
           <ol className="cc__steps">
             <li>
               <p className="cc__q">Que voulez-vous prédire ?</p>
-              <div className="cc__opts">
+              <div className="cc__opts" style={{ ['--n' as string]: TASKS.length }}>
                 {TASKS.map((t) => <button key={t.id} type="button" className="cc__opt" aria-pressed={a.task === t.id} onClick={() => setA({ task: t.id })}><b>{t.label}</b><small>{t.hint}</small></button>)}
               </div>
             </li>
             {qs.map((q, i) => (i === 0 || a[qs[i - 1].id]) && (
               <li key={q.id}>
                 <p className="cc__q">{q.q}</p>
-                <div className="cc__opts cc__opts--sm">
+                <div className="cc__opts cc__opts--sm" style={{ ['--n' as string]: q.opts.length }}>
                   {q.opts.map((o) => <button key={o.id} type="button" className="chip" aria-pressed={a[q.id] === o.id} onClick={() => setA((x) => ({ ...x, [q.id]: o.id }))}>{o.label}</button>)}
                 </div>
               </li>

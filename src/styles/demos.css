@@ -136,7 +136,7 @@ html:not(.is-night) .ba__stage { background: #fff; }
 .match__dl { margin-top: 12px; }
 .match__dl > div { display: grid; grid-template-columns: 120px 1fr; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); font-size: var(--fs-small); }
 .match__dl dt { color: var(--fg-m); }
-.match__raw { padding: 10px 12px; background: #0d0d0c; color: #e8e5dc; text-transform: none; font-size: 0.85rem; border-radius: 4px; }
+.match__raw { padding: 10px 12px; background: var(--ink); color: #e8e5dc; text-transform: none; font-size: 0.85rem; border-radius: 4px; }
 .match__toks { display: flex; flex-wrap: wrap; gap: 6px; }
 .tok { display: inline-flex; flex-direction: column; padding: 4px 10px; border-radius: 4px; background: var(--paper-2); font: 0.8rem var(--mono); }
 .tok small { font-family: var(--sans); font-size: 0.7rem; color: var(--fg-m); }
@@ -195,7 +195,7 @@ html.is-night .tok--acro { color: var(--blue-2); }
 
 /* ───────── Flottes (Enedis) ───────── */
 .tai { display: flex; flex-direction: column; gap: 18px; }
-.tai__formula { padding: 12px 16px; background: #0d0d0c; color: var(--gold-2); text-transform: none; font-size: 0.8rem; border-radius: 4px; }
+.tai__formula { padding: 12px 16px; background: var(--ink); color: var(--gold-2); text-transform: none; font-size: 0.8rem; border-radius: 4px; }
 .rex__cats { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
 .rex__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
 .rex__card { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 16px 16px 44px; background: var(--paper-2); border-top: 3px solid var(--fg-m); }
@@ -208,7 +208,7 @@ html.is-night .tok--acro { color: var(--blue-2); }
 .rex__card.is-abandonne { border-color: var(--bad); }
 .rex__card.is-abandonne .rex__v { background: var(--bad); color: #fff; }
 .rex__card.is-encours, .rex__card.is-aconsolider { border-color: var(--gold); }
-.rex__card.is-encours .rex__v, .rex__card.is-aconsolider .rex__v { background: var(--gold); color: #0d0d0c; }
+.rex__card.is-encours .rex__v, .rex__card.is-aconsolider .rex__v { background: var(--gold); color: var(--ink); }
 .usage > .mono { color: var(--fg-m); margin-bottom: 12px; }
 .usage__hist { position: relative; display: flex; align-items: flex-end; gap: 2px; height: 170px; margin-bottom: 30px; }
 .usage__hist span { flex: 1; background: var(--fg); opacity: 0.18; border-radius: 2px 2px 0 0; transition: background 0.2s, opacity 0.2s; }
@@ -217,11 +217,11 @@ html.is-night .tok--acro { color: var(--blue-2); }
 .usage__cut b { position: absolute; bottom: 0; left: 6px; font: 600 0.72rem var(--mono); white-space: nowrap; }
 .usage__res { font-size: var(--fs-lead); letter-spacing: -0.02em; line-height: 1.35; }
 .usage__res b { color: var(--hot); }
-.offer-band { display: grid; grid-template-columns: 1fr auto; gap: 18px 30px; align-items: center; margin-top: 10px; padding: clamp(20px, 3vw, 32px); background: #0d0d0c; color: #f1efe9; border-radius: 4px; }
+.offer-band { display: grid; grid-template-columns: 1fr auto; gap: 18px 30px; align-items: center; margin-top: 10px; padding: clamp(20px, 3vw, 32px); background: var(--ink); color: #f1efe9; border-radius: 4px; }
 .offer-band .mono { color: var(--gold); }
 .offer-band h4, .offer-band h3 { font-size: clamp(1.3rem, 2.2vw, 1.8rem); letter-spacing: -0.04em; font-weight: 500; margin: 6px 0 8px; }
 .offer-band p:not(.mono) { color: #c9c6bd; font-size: var(--fs-small); max-width: 62ch; }
-.offer-band .btn { background: var(--gold); color: #0d0d0c; }
+.offer-band .btn { background: var(--gold); color: var(--ink); }
 .offer-band .btn::before { background: #f1efe9; }
 @media (max-width: 720px) { .offer-band { grid-template-columns: 1fr; } }
 
@@ -243,11 +243,11 @@ html.is-night .tok--acro { color: var(--blue-2); }
 .park__line { stroke: #f1efe9; stroke-width: 1.5; }
 .park__car { fill: #a7abb1; stroke: rgba(0, 0, 0, 0.25); }
 .park__spot.is-on .park__car { fill: #c9d3f7; }
-.park__borne { fill: var(--gold); stroke: #0d0d0c; stroke-width: 1; }
+.park__borne { fill: var(--gold); stroke: var(--ink); stroke-width: 1; }
 .park__bolt { font-size: 15px; pointer-events: none; }
 .park__cable { fill: none; stroke: var(--gold); stroke-width: 2; stroke-dasharray: 6 3; animation: cable 1s linear infinite; }
 @keyframes cable { to { stroke-dashoffset: -9; } }
-.park__tgbt rect { fill: #0d0d0c; stroke: var(--gold); stroke-width: 2; }
+.park__tgbt rect { fill: var(--ink); stroke: var(--gold); stroke-width: 2; }
 .park__tgbt text { font: 700 11px var(--mono); fill: var(--gold); }
 .park__res { display: grid; grid-template-columns: 3fr 2fr; gap: clamp(18px, 3vw, 36px); margin-top: 14px; }
 .park__hist { display: flex; align-items: flex-end; gap: 1px; height: 180px; position: relative; flex-wrap: wrap; align-content: flex-end; }
@@ -420,7 +420,7 @@ html.is-night .tok--acro { color: var(--blue-2); }
 .wd__fit { fill: none; stroke: var(--blue); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; transition: d .35s var(--ease); }
 .wd__hist { fill: none; stroke: var(--fg); stroke-width: 1.2; opacity: .45; }
 .wd__truth { fill: none; stroke: var(--gold); stroke-width: 2; }
-.wd__pos { fill: var(--gold); stroke: var(--ink, #111); stroke-width: .8; }
+.wd__pos { fill: var(--gold); stroke: var(--ink); stroke-width: .8; }
 .wd__neg { fill: var(--fg); opacity: .28; }
 .wd__zone { fill: var(--bad); opacity: .08; }
 .wd__zonet { fill: var(--bad); }

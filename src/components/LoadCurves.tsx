@@ -16,7 +16,7 @@ export function LoadCurves() {
   useEffect(() => {
     const cv = ref.current!
     const ctx = cv.getContext('2d')!
-    let paper = '#f1efe9', ink = '#0d0d0c', signal = '#e8b21a'
+    let paper = '#f1efe9', ink = '#2b2c30', signal = '#e8b21a'
     const readColors = () => {
       const css = getComputedStyle(document.documentElement)
       paper = css.getPropertyValue('--paper').trim() || paper

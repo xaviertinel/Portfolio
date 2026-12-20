@@ -42,7 +42,7 @@ export default function Comparator() {
       <input type="range" className="cmp__slider" min={-3} max={11} step={0.05} value={log} aria-label="Échelle logarithmique"
         onChange={(e) => { const k = 10 ** +e.target.value; const unit = k >= 1e9 ? 'TWh' : k >= 1e6 ? 'GWh' : k >= 1e3 ? 'MWh' : k >= 1 ? 'kWh' : 'Wh'; const f = UNITS.find((x) => x.id === unit)!.k; setU(unit); setV(fmt(k / f, k / f < 10 ? 2 : 0)) }} />
       <p className="mono cmp__scale"><span>1 Wh</span><span>1 kWh</span><span>1 MWh</span><span>1 GWh</span><span>100 TWh</span></p>
-      <ul className="cmp__grid">
+      <ul className="cmp__grid" style={{ ['--n' as string]: Math.ceil(EQ.length / Math.ceil(EQ.length / 6)) }}>
         {EQ.map((e) => {
           const x = kwh / e.kwh
           const dim = x < 0.01 || x > 1e10

@@ -371,11 +371,11 @@ function Example({ ex, seed }: { ex: Ex; seed: number }) {
   } else if (ex === 'diverge') {
     body = vals.map((x, i) => { const d = x.v - 55; return <g key={x.n}><text x={160} y={24 + i * 31} textAnchor="end" className="cc__lbl">{x.n}</text>
       <rect x={d >= 0 ? 300 : 300 + d * 3} y={10 + i * 31} width={Math.abs(d) * 3} height={20} fill={d >= 0 ? good : bad} /><text x={d >= 0 ? 306 + d * 3 : 294 + d * 3} y={24 + i * 31} textAnchor={d >= 0 ? 'start' : 'end'} className="cc__val">{d > 0 ? '+' : ''}{d}</text></g> })
-    body = <>{body}<line x1={300} x2={300} y1={4} y2={VH - 4} stroke="#14161a" /></>
+    body = <>{body}<line x1={300} x2={300} y1={4} y2={VH - 4} stroke="#2b2c30" /></>
   } else if (ex === 'bullet') {
     body = vals.slice(0, 4).map((x, i) => { const y = 20 + i * 52; return <g key={x.n}><text x={80} y={y + 18} textAnchor="end" className="cc__lbl">{x.n}</text>
       <rect x={90} y={y} width={400} height={28} fill="#eceef1" /><rect x={90} y={y} width={240} height={28} fill="#dfe2e6" />
-      <rect x={90} y={y + 9} width={x.v * 4} height={10} fill={x.v >= 60 ? blue : bad} /><line x1={90 + 60 * 4} x2={90 + 60 * 4} y1={y + 3} y2={y + 25} stroke="#14161a" strokeWidth={3} /></g> })
+      <rect x={90} y={y + 9} width={x.v * 4} height={10} fill={x.v >= 60 ? blue : bad} /><line x1={90 + 60 * 4} x2={90 + 60 * 4} y1={y + 3} y2={y + 25} stroke="#2b2c30" strokeWidth={3} /></g> })
   } else if (ex === 'kpi') {
     body = <g><text x={VW / 2} y={100} textAnchor="middle" className="cc__big">92,4 %</text><text x={VW / 2} y={140} textAnchor="middle" className="cc__lbl">Disponibilité du parc, novembre</text><text x={VW / 2} y={175} textAnchor="middle" className="cc__val" fill={good}>▲ +1,8 pt vs cible de 90,6 %</text></g>
   } else if (ex === 'choro' || ex === 'symbol') {
@@ -403,7 +403,7 @@ function Example({ ex, seed }: { ex: Ex; seed: number }) {
       const parts = [shareCons, shareExp].map((pv, j) => { const hh = pv * k; const y1 = y + (j ? shareCons * k : 0); const y2 = yd0[j] + offs[j]; offs[j] += hh
         return <path key={j} d={`M110,${y1} C260,${y1} 260,${y2} 410,${y2} L410,${y2 + hh} C260,${y2 + hh} 260,${y1 + hh} 110,${y1 + hh} Z`} fill={s.c} opacity={0.35} /> })
       return <g key={s.n}><rect x={100} y={y} width={10} height={h} fill={s.c} /><text x={94} y={y + h / 2 + 4} textAnchor="end" className="cc__lbl">{s.n}</text>{parts}</g>
-    })}{dst.map((d, j) => { const h = d.v * k; const y = j ? yd0[1] : yd; return <g key={d.n}><rect x={410} y={y} width={10} height={h} fill="#14161a" /><text x={426} y={y + h / 2 + 4} className="cc__lbl">{d.n}</text></g> })}</>
+    })}{dst.map((d, j) => { const h = d.v * k; const y = j ? yd0[1] : yd; return <g key={d.n}><rect x={410} y={y} width={10} height={h} fill="#2b2c30" /><text x={426} y={y + h / 2 + 4} className="cc__lbl">{d.n}</text></g> })}</>
     ctl = <span className="mono cc__hint">Électricité française 2024, TWh, ordres de grandeur (RTE)</span>
   } else if (ex === 'table') {
     return (
@@ -575,6 +575,13 @@ function Atelier() {
 }
 
 /* ─────────── Composant principal ─────────── */
+/** Nombre de colonnes pour des rangées pleines : 10 au plus, sans orpheline en bout de grille. */
+function cols(n: number) {
+  if (n <= 10) return Math.max(1, n)
+  for (let c = 10; c >= 5; c--) if (n % c === 0) return c
+  return Math.ceil(n / Math.ceil(n / 10))
+}
+
 export default function ChartChooser() {
   const [mode, setMode] = useState<'guide' | 'cat' | 'atelier'>('guide')
   const [goal, setGoal] = useState<Goal | null>(null)
@@ -610,14 +617,14 @@ export default function ChartChooser() {
           <ol className="cc__steps">
             <li>
               <p className="cc__q">Que voulez-vous montrer ?</p>
-              <div className="cc__opts">
+              <div className="cc__opts" style={{ ['--n' as string]: GOALS.length }}>
                 {GOALS.map((g) => <button key={g.id} type="button" className="cc__opt" aria-pressed={goal === g.id} onClick={() => { setGoal(g.id); setAns({}) }}><b>{g.label}</b><small>{g.hint}</small></button>)}
               </div>
             </li>
             {qs.map((q, i) => (i === 0 || ans[qs[i - 1].id]) && (
               <li key={q.id}>
                 <p className="cc__q">{q.q}</p>
-                <div className="cc__opts cc__opts--sm">
+                <div className="cc__opts cc__opts--sm" style={{ ['--n' as string]: q.opts.length }}>
                   {q.opts.map((o) => <button key={o.id} type="button" className="chip" aria-pressed={ans[q.id] === o.id} onClick={() => setAns((a) => ({ ...a, [q.id]: o.id }))}>{o.label}</button>)}
                 </div>
               </li>
@@ -636,7 +643,7 @@ export default function ChartChooser() {
             <div className="cc-cat__fams">{FAMS.map((f) => <button key={f.id} type="button" className="chip" aria-pressed={fam === f.id} onClick={() => setFam(f.id)}>{f.label}</button>)}</div>
             <ul className="cc-cat__legend">{([1, 2, 3, 4] as Tier[]).map((t) => <li key={t}><TierMeter t={t} /></li>)}</ul>
           </div>
-          <div className="cc-cat">
+          <div className="cc-cat" style={{ ['--n' as string]: cols(list.length) }}>
             {list.map((c) => (
               <button key={c.id} type="button" className={`cc-card cc-card--t${c.tier}`} aria-pressed={sel === c.id} onClick={() => setSel(c.id)}>
                 <Thumb id={c.id} />

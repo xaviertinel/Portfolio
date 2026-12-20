@@ -30,7 +30,7 @@ function system(primary: string, accent: string, safe: boolean) {
       { n: 'Neutre, contexte', c: '#9aa0a6' },
     ],
     ui: [
-      { n: 'Texte', c: '#14161a' }, { n: 'Texte secondaire', c: '#5b6770' }, { n: 'Grille', c: '#e3e5e8' },
+      { n: 'Texte', c: '#2b2c30' }, { n: 'Texte secondaire', c: '#5b6770' }, { n: 'Grille', c: '#e3e5e8' },
       { n: 'Fond', c: '#ffffff' }, { n: 'Accent (le message)', c: accent }, { n: 'Principale', c: primary },
     ],
   }
@@ -275,7 +275,7 @@ export default function Palettes() {
           <p className="mono">États</p>
           <div className="ds__states">{sys.states.map((s) => <span key={s.n}><i style={{ background: S(s.c) }} />{s.n}</span>)}</div>
           <p className="mono">Interface</p>
-          <div className="ds__states">{sys.ui.map((s) => <span key={s.n}><i style={{ background: S(s.c) }} />{s.n} <small className="mono">{s.c}</small></span>)}</div>
+          <div className="ds__states" style={{ ['--n' as string]: 3 }}>{sys.ui.map((s) => <span key={s.n}><i style={{ background: S(s.c) }} />{s.n} <small className="mono">{s.c}</small></span>)}</div>
         </div>
 
         <div className="ds__preview" style={{ ['--p' as string]: S(cols[2] ?? cols[0]), ['--a' as string]: S(cols[1]) }}>
@@ -286,7 +286,7 @@ export default function Palettes() {
               <rect key={i} x={20 + i * 38} width={26} y={v > 0 ? 60 - v * 2 : 60} height={Math.abs(v) * 2} rx={2}
                 fill={S(v > 0 ? sys.div[5] : sys.div[1])} />
             ))}
-            <line x1={10} x2={290} y1={60} y2={60} stroke="#14161a" strokeWidth={1} />
+            <line x1={10} x2={290} y1={60} y2={60} stroke="#2b2c30" strokeWidth={1} />
           </svg>
           <svg viewBox="0 0 300 90" className="dsp__chart" aria-label="Exemple de courbes">
             {[0, 1, 2].map((k) => (
@@ -314,7 +314,7 @@ export default function Palettes() {
       </div>
 
       <h4 className="pals__h" id="pal-refs">Références nommées</h4>
-      <div className="refs">
+      <div className="refs" style={{ ['--n' as string]: Math.ceil(NAMED.length / Math.ceil(NAMED.length / 7)) }}>
         {NAMED.map((p) => (
           <button key={p.name} type="button" className="ref" onClick={() => apply(p)} data-cursor="Charger">
             <span className="ref__sw">{p.colors.map((c, i) => <i key={i} style={{ background: S(c) }} />)}</span>

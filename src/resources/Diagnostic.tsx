@@ -66,7 +66,7 @@ export default function Diagnostic() {
         {Q.map((q) => (
           <div key={q.id} className="diag__q">
             <p className="mono">{q.q}</p>
-            <div className="diag__opts">
+            <div className="diag__opts" style={{ ['--n' as string]: q.opts.length }}>
               {q.opts.map((o) => <button key={o.id} type="button" className="chip" aria-pressed={a[q.id] === o.id} onClick={() => setA((x) => ({ ...x, [q.id]: o.id }))}>{o.label}</button>)}
             </div>
           </div>
