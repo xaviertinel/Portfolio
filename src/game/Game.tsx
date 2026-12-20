@@ -18,7 +18,7 @@ export const POSTES: { id: string; to: string; where: string }[] = [
   { id: 'home-methode', to: '/', where: 'Accueil, dans la méthode' },
   { id: 'home-articles', to: '/', where: 'Accueil, vers les articles' },
   { id: 'projets', to: '/projets', where: 'Liste des projets' },
-  { id: 'recruteurs', to: '/recruteurs', where: 'Page recruteurs' },
+  { id: 'recruteurs', to: '/a-propos', where: 'À propos, près du titre' },
   { id: 'missions', to: '/missions', where: 'Page missions' },
   { id: 'a-propos', to: '/a-propos', where: 'À propos' },
   { id: 'starter-pack', to: '/a-propos', where: 'À propos, dans le starter pack' },

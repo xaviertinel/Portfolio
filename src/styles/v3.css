@@ -408,3 +408,4 @@ html.is-night .menu { z-index: 154; }
 .rdet__fig { width: clamp(150px, 18vw, 240px); --hairline-plate: var(--paper); }
 @media (max-width: 720px) { .need__fig, .rgal__fig { width: 60%; } .need, .rgal__tile { min-height: 0; } }
 .rgal__tile, .need { background-image: none; }
+.chat__send { width: 40px; padding: 0; justify-content: center; flex: none; }

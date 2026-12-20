@@ -189,7 +189,7 @@ function Method() {
 function Paths() {
   return (
     <section className="paths" aria-label="Deux parcours">
-      <Link to="/recruteurs" className="paths__half" data-cursor="Parcours">
+      <Link to="/a-propos" className="paths__half" data-cursor="Parcours">
         <span className="mono">Vous recrutez</span>
         <span className="paths__big">Le parcours,<br />le CV, les preuves.</span>
         <span className="paths__arrow" aria-hidden="true">→</span>

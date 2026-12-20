@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect } from 'react'
-import { Routes, Route, useLocation } from 'react-router-dom'
+import { Routes, Route, useLocation, Navigate } from 'react-router-dom'
 import { Header } from './components/Header'
 import { Footer } from './components/Footer'
 import { Cursor } from './components/Cursor'
@@ -17,7 +17,6 @@ import { articles } from './data/articles'
 import Home from './pages/Home'
 import Work from './pages/Work'
 import ProjectDetail from './pages/ProjectDetail'
-import Recruiters from './pages/Recruiters'
 import Services from './pages/Services'
 import Resources, { RESOURCE_LIST, ResourceDetail } from './pages/Resources'
 import Articles, { ArticleDetail } from './pages/Articles'
@@ -29,7 +28,7 @@ import Library from './pages/Library'
 import Guestbook from './pages/Guestbook'
 
 const LABELS: Record<string, string> = {
-  '': 'Accueil', projets: 'Projets', recruteurs: 'Recruteurs', missions: 'Missions', ressources: 'Ressources',
+  '': 'Accueil', projets: 'Projets', missions: 'Missions', ressources: 'Ressources',
   articles: 'Articles', 'a-propos': 'À propos', contact: 'Contact', cv: 'CV', bibliotheque: 'Bibliothèque', 'livre-d-or': 'Livre d’or',
 }
 
@@ -68,7 +67,7 @@ export default function App() {
             <Route path="/" element={<Home />} />
             <Route path="/projets" element={<Work />} />
             <Route path="/projets/:slug" element={<ProjectDetail />} />
-            <Route path="/recruteurs" element={<Recruiters />} />
+            <Route path="/recruteurs" element={<Navigate to="/a-propos" replace />} />
             <Route path="/missions" element={<Services />} />
             <Route path="/ressources" element={<Resources />} />
             <Route path="/ressources/:id" element={<ResourceDetail />} />

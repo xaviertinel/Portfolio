@@ -1,13 +1,23 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useRef, useState, type ReactNode } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { site } from '../data/site'
 import { Flag } from '../components/Flag'
 import { starterPack } from '../data/starterpack'
-import { Reveal, SplitTitle } from '../components/Motion'
+import { OrgLogo, ToolRow } from '../components/Logos'
+import { Icon } from '../components/Icon'
+import { Magnetic, Reveal, SplitTitle } from '../components/Motion'
+import { Faq } from '../components/Faq'
 import { Kwh } from '../game/Game'
 import { packUrl } from '../lib/assets'
+import { onTabsKeyDown, tabProps } from '../lib/a11y'
 
-function StarterPack() {
+// ────────────────────────────────────────────────────────────────
+//  À propos : une seule page pour tout le monde, recruteurs compris.
+//  Écran 1 : l'essentiel. Puis le parcours, les objets, les
+//  compétences, la formation, les engagements et les questions.
+// ────────────────────────────────────────────────────────────────
+
+function StarterPack({ head }: { head: ReactNode }) {
   const [id, setId] = useState(starterPack[0].id)
   const item = starterPack.find((s) => s.id === id)!
   const index = starterPack.indexOf(item)
@@ -18,24 +28,32 @@ function StarterPack() {
         <img src={packUrl} alt="Neuf objets posés à plat : casque de chantier, voiture électrique miniature, clavier, sceau-cylindre, sabre laser, ceinture de judo, livre, tesseract et lapin en peluche." />
         {starterPack.map((s, i) => (
           <button key={s.id} type="button" className="pack__dot" aria-pressed={s.id === id} aria-label={s.name}
-            style={{ left: `${s.x}%`, top: `${s.y}%` }} onClick={() => setId(s.id)} data-cursor={s.name.replace(/^(Le|La|Les|L’) /, '')}>
+            style={{ left: `${s.x}%`, top: `${s.y}%` }} onClick={() => setId(s.id)} onPointerEnter={() => setId(s.id)} data-cursor={s.tag}>
             {i + 1}
           </button>
         ))}
         <Kwh id="starter-pack" style={{ left: '33%', top: '88%' }} />
       </div>
       <div className="pack__panel" aria-live="polite">
-        <div key={item.id} className="swap">
-          <p className="mono pack__num">{String(index + 1).padStart(2, '0')} / {String(starterPack.length).padStart(2, '0')}</p>
+        {head}
+        <ul className="pack__tags" aria-label="Les neuf objets">
+          {starterPack.map((s) => (
+            <li key={s.id}>
+              <button type="button" className="pack__tag" aria-pressed={s.id === id} onClick={() => setId(s.id)}>
+                <Icon name={s.icon} size={16} weight="duotone" />{s.tag}
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div key={item.id} className="swap pack__card">
+          <p className="mono pack__num">{String(index + 1).padStart(2, '0')} / {String(starterPack.length).padStart(2, '0')} · {item.tag}</p>
           <h3 className="pack__t">{item.name}</h3>
-          <p className="mono label">L'objet</p>
-          <p>{item.what}</p>
-          <p className="mono label">Pourquoi il me représente</p>
-          <p>{item.why}</p>
+          <p className="pack__what">{item.what}</p>
+          <p className="pack__why">{item.why}</p>
         </div>
-        <div className="btn-row">
-          <button type="button" className="btn btn--line btn--sm" onClick={() => go(-1)}>← Précédent</button>
-          <button type="button" className="btn btn--line btn--sm" onClick={() => go(1)}>Suivant →</button>
+        <div className="pack__nav">
+          <button type="button" onClick={() => go(-1)} aria-label="Objet précédent">←</button>
+          <button type="button" onClick={() => go(1)} aria-label="Objet suivant">→</button>
         </div>
       </div>
     </div>
@@ -43,54 +61,196 @@ function StarterPack() {
 }
 
 export default function About() {
+  const [exp, setExp] = useState(0)
+  const navigate = useNavigate()
+  const touch = useRef(false)
+  // Clic sur une expérience : ouvre son projet s'il en a un. Au doigt,
+  // le premier toucher affiche le détail, le second ouvre le projet.
+  const openXp = (i: number) => {
+    const p = (site.experience[i] as { project?: string }).project
+    if (!p || (touch.current && exp !== i)) { setExp(i); return }
+    navigate(`/projets/${p}`)
+  }
+  const subject = encodeURIComponent('Échange autour d’un poste')
+
   return (
     <div className="page about">
-      <section className="shell rel">
+      {/* Écran 1 : l'essentiel */}
+      <section className="shell about__hero rel">
+        <Kwh id="recruteurs" style={{ top: 10, right: '30%' }} />
+        <div className="about__id">
+          <p className="mono label">À propos · lecture : 2 minutes</p>
+          <SplitTitle className="about__name" delay={0.4}>{site.name}</SplitTitle>
+          <p className="about__role">{site.role}</p>
+          <Reveal delay={0.6}><p className="about__lead">{site.about[0]}</p></Reveal>
+          <Reveal as="dl" className="about__facts" delay={0.7}>
+            <div><dt className="mono">Expérience</dt><dd>5 ans, dont 4 en conseil</dd></div>
+            <div><dt className="mono">Base</dt><dd>{site.city}, mobile</dd></div>
+            <div><dt className="mono">Langues</dt><dd className="flags">{site.languages.map((l) => <Flag key={l.name} id={l.flag} size={18} />)}</dd></div>
+            <div><dt className="mono">Formation</dt><dd className="about__schools"><OrgLogo id="centralesupelec" size={24} className="is-color" /><OrgLogo id="sorbonne" size={22} className="is-color" /></dd></div>
+          </Reveal>
+          <Reveal className="btn-row" delay={0.8}>
+            <Magnetic><Link className="btn btn--ink" to="/cv" data-cursor="CV">Mon CV ↓</Link></Magnetic>
+            <a className="btn btn--line" href={`mailto:${site.email}?subject=${subject}`}>Proposer un échange</a>
+          </Reveal>
+        </div>
+
+        <div className="about__pitch">
+          <p className="mono label">En 30 secondes</p>
+          <ul className="pitch">
+            {site.pitch.map((p, i) => (
+              <li key={p.title}>
+                <span className="mono pitch__n">{String(i + 1).padStart(2, '0')}</span>
+                <div><h2 className="pitch__t">{p.title}</h2><p>{p.text}</p></div>
+              </li>
+            ))}
+          </ul>
+          <div className="looking">
+            <p className="mono label">Postes visés</p>
+            <ul className="chips chips--static">{site.looking.map((l) => <li key={l} className="chip">{l}</li>)}</ul>
+          </div>
+        </div>
+      </section>
+
+      {/* Parcours */}
+      <section className="shell about__sec" aria-labelledby="xp-title">
+        <div className="section-head">
+          <p className="mono label">(01) Parcours</p>
+          <SplitTitle as="h2" id="xp-title" className="display" onScroll>Six terrains, une méthode.</SplitTitle>
+        </div>
+        <div className="xp">
+          <ul className="xp__list" role="tablist" aria-label="Expériences" aria-orientation="vertical" onKeyDown={onTabsKeyDown}>
+            {site.experience.map((e, i) => (
+              <li key={e.title + e.org} role="none">
+                <button type="button" {...tabProps(`xp-${i}`, exp === i, 'xp-panel')} className={`xp__tab${'project' in e && e.project ? ' has-project' : ''}`}
+                  data-cursor={'project' in e && e.project ? 'Projet' : undefined}
+                  onPointerDown={(ev) => { touch.current = ev.pointerType === 'touch' }}
+                  onClick={() => openXp(i)} onPointerEnter={(ev) => { if (ev.pointerType !== 'touch') setExp(i) }}>
+                  <span className="mono xp__date">{e.date}</span>
+                  <span className="xp__org">{e.org}</span>
+                  {e.current && <span className="mono xp__now">en cours</span>}
+                  {'project' in e && e.project && <span className="xp__go" aria-hidden="true">→</span>}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <div className="xp__panel" role="tabpanel" id="xp-panel" aria-labelledby={`tab-xp-${exp}`} key={exp}>
+            {(() => {
+              const e = site.experience[exp]
+              return (
+                <div className="swap">
+                  <OrgLogo id={e.logo} size={34} className="is-color" />
+                  <h3 className="xp__title">{'project' in e && e.project ? <Link to={`/projets/${e.project}`}>{e.title}</Link> : e.title}</h3>
+                  <p className="mono xp__place">{e.org} · {e.place} · {e.date}</p>
+                  <ul className="ticks">{e.points.map((p) => <li key={p}>{p}</li>)}</ul>
+                  {'project' in e && e.project && (
+                    <Link to={`/projets/${e.project}`} className="link-arrow">Voir le projet et sa démo →</Link>
+                  )}
+                </div>
+              )
+            })()}
+          </div>
+        </div>
+      </section>
+
+      {/* Les objets */}
+      <section className="shell about__sec about__pack">
+        <StarterPack head={
+          <div className="pack__head">
+            <p className="mono label">(02) En neuf objets</p>
+            <SplitTitle as="h2" className="display" onScroll>Ce qui me résume.</SplitTitle>
+          </div>
+        } />
+      </section>
+
+      {/* Compétences et outils */}
+      <section className="shell about__sec rel" aria-labelledby="skills-title">
         <Kwh id="a-propos" style={{ top: 0, right: '6%' }} />
-        <div className="page__head">
-          <p className="mono label">{site.role}</p>
-          <SplitTitle className="page__title" delay={0.5}>À propos</SplitTitle>
+        <div className="section-head">
+          <p className="mono label">(03) Compétences</p>
+          <SplitTitle as="h2" id="skills-title" className="display" onScroll>Ce que je sais faire.</SplitTitle>
         </div>
-        <div className="about__grid">
-          <Reveal className="about__text" stagger={0.1} delay={0.6}>
-            {site.about.map((para, i) => <p key={i} className={i === 0 ? 'about__lead' : ''}>{para}</p>)}
-            <div className="btn-row">
-              <Link className="btn btn--ink" to="/cv">Télécharger le CV ↓</Link>
-              <Link className="btn btn--line" to="/recruteurs">Le parcours détaillé</Link>
+        <div className="skills">
+          {site.skills.map((s) => (
+            <div key={s.label} className="skill">
+              <div className="skill__head">
+                <h3>{s.label}</h3>
+                <span className="skill__meter" aria-label={`Niveau ${s.level} sur 5`}>
+                  {[1, 2, 3, 4, 5].map((n) => <span key={n} className={n <= s.level ? 'is-on' : ''} />)}
+                </span>
+              </div>
+              <p className="mono skill__items">{s.items.join(' · ')}</p>
             </div>
-          </Reveal>
-          <Reveal as="aside" className="about__facts" stagger={0.06} delay={0.8}>
-            <div><p className="mono label">Basé à</p><p>{site.city}</p></div>
-            <div><p className="mono label">Langues</p><p className="flags">{site.languages.map((l) => <span key={l.name}><Flag id={l.flag} size={14} /> {l.name}</span>)}</p></div>
-            <div><p className="mono label">Formation</p><p>CentraleSupélec, Sorbonne Université</p></div>
-            <div><p className="mono label">Aujourd'hui</p><p>Consultant chez BearingPoint</p></div>
-          </Reveal>
+          ))}
+        </div>
+        <div className="stack">
+          <p className="mono label">Outils du quotidien</p>
+          <ToolRow ids={site.stack} />
         </div>
       </section>
 
-      <section className="shell about__pack">
-        <div className="section-head">
-          <p className="mono label">(01) Starter pack</p>
-          <SplitTitle as="h2" className="display" onScroll>Neuf objets pour me résumer.</SplitTitle>
-          <p className="section-head__lede">Cliquez sur un numéro : chaque objet a sa raison d'être là.</p>
+      {/* Formation, langues, certifications */}
+      <section className="shell about__sec recruit__edu">
+        <div>
+          <p className="mono label">(04) Formation</p>
+          {site.education.map((e) => (
+            <div key={e.org} className="edu">
+              <OrgLogo id={e.logo} size={30} className="is-color" />
+              <div>
+                <p className="edu__t">{e.title}</p>
+                <p className="mono edu__m">{e.org}{e.date && ` · ${e.date}`}</p>
+                {e.note && <p className="edu__n">{e.note}</p>}
+              </div>
+            </div>
+          ))}
+          <p className="mono label" style={{ marginTop: 40 }}>Langues</p>
+          <ul className="certs">
+            {site.languages.map((l) => <li key={l.name} className="cert"><span className="cert__logo"><Flag id={l.flag} size={24} /></span><span>{l.name}</span><span className="mono">{l.level}</span></li>)}
+          </ul>
         </div>
-        <Reveal><StarterPack /></Reveal>
+        <div>
+          <p className="mono label">Certifications</p>
+          <ul className="certs">
+            {site.certifications.map((c) => (
+              <li key={c.name} className="cert">
+                <span className="cert__logo"><OrgLogo id={c.logo} size={26} className="is-color" target="site" /></span>
+                <span>{c.name}</span><span className="mono">{c.org}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
-      <section className="shell about__passions">
+      {/* En dehors des missions */}
+      <section className="shell about__sec about__passions">
         <div className="section-head">
-          <p className="mono label">(02) En dehors des missions</p>
-          <SplitTitle as="h2" className="display" onScroll>Ce qui me fait tenir.</SplitTitle>
+          <p className="mono label">(05) En dehors des missions</p>
+          <SplitTitle as="h2" className="display" onScroll>Engagements et passions.</SplitTitle>
         </div>
-        <Reveal className="passions" stagger={0.08}>
-          {site.passions.map((p, i) => (
+        <div className="passions">
+          {site.engagement.slice(0, 2).map((g) => (
+            <div key={g.name} className="passion">
+              <span className="mono">{g.role}</span>
+              <h3>{g.name}</h3>
+              <p>{g.text}</p>
+            </div>
+          ))}
+          {site.passions.slice(1, 3).map((p) => (
             <div key={p.name} className="passion">
-              <span className="mono">{String(i + 1).padStart(2, '0')}</span>
+              <span className="mono">Passion</span>
               <h3>{p.name}</h3>
               <p>{p.text}</p>
             </div>
           ))}
-        </Reveal>
+        </div>
+      </section>
+
+      <section className="shell about__sec recruit__faq">
+        <div className="section-head">
+          <p className="mono label">(06) Questions fréquentes</p>
+          <SplitTitle as="h2" className="display" onScroll>Les réponses avant l'entretien.</SplitTitle>
+        </div>
+        <Faq items={site.recruiterFaq} />
       </section>
     </div>
   )

@@ -29,7 +29,7 @@ export const site = {
     recruteur: {
       kicker: 'Pour les recruteurs',
       line: "Ingénieur Centrale, consultant et data scientist : je parle aussi bien aux opérateurs de terrain qu'au comité de direction.",
-      cta: { label: 'Voir le parcours', to: '/recruteurs' },
+      cta: { label: 'Voir le parcours', to: '/a-propos' },
       alt: { label: 'Télécharger le CV', cv: true },
     },
     client: {

@@ -13,11 +13,10 @@ import { Icon, type IconName } from './Icon'
 
 export const NAV: { to: string; label: string; hint: string; icon: IconName }[] = [
   { to: '/projets', label: 'Projets', hint: '11 démos interactives, données publiques ou fictives', icon: 'grid' },
-  { to: '/recruteurs', label: 'Recruteurs', hint: 'Parcours, CV, compétences', icon: 'case' },
+  { to: '/a-propos', label: 'À propos', hint: 'Parcours, objets, compétences, CV', icon: 'user' },
   { to: '/missions', label: 'Missions', hint: 'Offres pour les entreprises', icon: 'target' },
   { to: '/ressources', label: 'Ressources', hint: 'Outils gratuits', icon: 'tools' },
   { to: '/articles', label: 'Articles', hint: 'Énergie et vivant', icon: 'doc' },
-  { to: '/a-propos', label: 'À propos', hint: 'Parcours, engagements, passions', icon: 'user' },
   { to: '/bibliotheque', label: 'Bibliothèque', hint: '31 livres commentés', icon: 'books' },
   { to: '/livre-d-or', label: 'Livre d’or', hint: 'Dessinez, écrivez, laissez une trace', icon: 'pen' },
   { to: '/cv', label: 'CV', hint: 'Le parcours en une page, en PDF', icon: 'share' },

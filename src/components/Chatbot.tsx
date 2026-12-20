@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { Dictation } from './Dictation'
+import { Icon } from './Icon'
 import { Link } from 'react-router-dom'
 import { site } from '../data/site'
 import { projects } from '../data/projects'
@@ -31,7 +33,7 @@ const CONTEXT = () => [
   `Engagements : ${site.engagement.map((g) => `${g.name}, ${g.role}`).join(' ; ')}.`,
   `Projets : ${projects.map((p) => `${p.short} (${p.client}) : ${p.tagline}`).join(' | ')}`,
   `Offres : ${site.offers.map((o) => `${o.title} (${o.duration}) : ${o.pitch}`).join(' | ')}`,
-  `Pages : /projets, /recruteurs, /missions, /ressources, /articles, /bibliotheque, /livre-d-or, /cv (profils énergie, transport, data), /contact.`,
+  `Pages : /projets, /a-propos, /missions, /ressources, /articles, /bibliotheque, /livre-d-or, /cv, /contact.`,
 ].join('\n')
 
 type Intent = { k: string[]; a: () => ReactNode; raw: string; card?: Card }
@@ -49,7 +51,7 @@ const INTENTS: Intent[] = [
   { k: ['bonjour', 'salut', 'hello', 'hola', 'coucou'], raw: 'salut', a: () => <>Bonjour ! Je connais le parcours, les projets et les offres de Xavier. Que cherchez-vous ?</> },
   { k: ['dispo', 'disponible', 'disponibilite', 'available', 'libre', 'quand'], raw: 'dispo', card: { t: 'contact' }, a: () => <>Le plus simple : {L('/contact', 'lui écrire')}, réponse sous 48 h.</> },
   { k: ['cv', 'resume', 'curriculum', 'telecharger', 'pdf'], raw: 'cv', card: { t: 'cv' }, a: () => <>Le CV existe en trois versions : {L('/cv?profil=energie', 'énergie')}, {L('/cv?profil=transport', 'transport')} et {L('/cv?profil=data', 'data et IA')}. Choisissez, puis « Télécharger en PDF ».</> },
-  { k: ['experience', 'parcours', 'carriere', 'missions', 'clients', 'travaille'], raw: 'parcours', a: () => <>Cinq ans d’expérience : data scientist R&D chez EDF Renouvelables, puis consultant chez BearingPoint depuis 2022, avec onze missions pour EDF, Enedis, la CRE et la DGEC, SNCF Réseau, l’aéroport de La Réunion, Île-de-France Mobilités et l’ONEE. Le détail : {L('/recruteurs', 'page recruteurs')}.</> },
+  { k: ['experience', 'parcours', 'carriere', 'missions', 'clients', 'travaille'], raw: 'parcours', a: () => <>Cinq ans d’expérience : data scientist R&D chez EDF Renouvelables, puis consultant chez BearingPoint depuis 2022, avec onze missions pour EDF, Enedis, la CRE et la DGEC, SNCF Réseau, l’aéroport de La Réunion, Île-de-France Mobilités et l’ONEE. Le détail : {L('/a-propos', 'page recruteurs')}.</> },
   { k: ['competence', 'skills', 'python', 'sql', 'power', 'stack', 'outils', 'technique'], raw: 'competences', card: { t: 'skills' }, a: () => <>Python (pandas, scikit-learn, LightGBM), SQL, Power BI, Tableau, statistiques, Monte Carlo, économétrie, fuzzy matching, et beaucoup de datavisualisation selon Storytelling with Data.</> },
   { k: ['nucleaire', 'cnpe', 'edf', 'centrale', 'maintenance'], raw: 'cnpe', card: { t: 'project', slug: 'edf-maintenance-cnpe' }, a: () => <>Pour EDF, Xavier construit la vision stratégique de la maintenance des 18 centrales nucléaires : 50+ indicateurs définis avec le terrain et un tableau de bord Power BI. {L('/projets/edf-maintenance-cnpe', 'Voir la démo')}.</> },
   { k: ['enedis', 'flotte', 'vehicule', 'electrique', 'taxe', 'tai', 'cir', 'camion', 'poids'], raw: 'flotte', card: { t: 'project', slug: 'enedis-veille-mobilite' }, a: () => <>Trois ans de recherche (CIR) pour Enedis sur l’électrification des flottes, 60+ expérimentations analysées. La démo calcule la taxe annuelle incitative de votre flotte : {L('/projets/enedis-veille-mobilite', 'essayer')}.</> },
@@ -281,7 +283,8 @@ export function Chatbot() {
         </div>
         <form className="chat__form" onSubmit={submit}>
           <input ref={field} value={q} onChange={(e) => { setQ(e.target.value); if (!busy && bot.current?.getState().state !== 'listening') react('listening', 0) }} placeholder="Votre question…" aria-label="Votre question" maxLength={400} tabIndex={open ? 0 : -1} />
-          <button type="submit" className="btn btn--ink btn--sm" tabIndex={open ? 0 : -1}>Envoyer</button>
+          {open && <Dictation compact value={q} onText={setQ} onStart={() => { if (!busy) react('listening', 0) }} />}
+          <button type="submit" className="btn btn--ink btn--sm chat__send" aria-label="Envoyer" tabIndex={open ? 0 : -1}><Icon name="arrow" size={18} weight="bold" /></button>
         </form>
       </section>
     </>

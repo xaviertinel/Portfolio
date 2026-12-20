@@ -5,6 +5,8 @@ import { CopyEmail } from '../components/Footer'
 import { Magnetic, Reveal, SplitTitle } from '../components/Motion'
 import { Kwh } from '../game/Game'
 import { Fluent } from '../components/Fluent'
+import { Dictation, canDictate } from '../components/Dictation'
+import { Icon } from '../components/Icon'
 
 type Topic = 'recrutement' | 'mission' | 'autre'
 const TOPICS: { id: Topic; label: string; prompt: string }[] = [
@@ -13,7 +15,7 @@ const TOPICS: { id: Topic; label: string; prompt: string }[] = [
   { id: 'autre', label: 'Autre chose', prompt: 'Une question sur un article, un outil, MathWare…' },
 ]
 
-/** Formulaire sans serveur : il prépare un e-mail dans votre messagerie. */
+/** Formulaire sans serveur : il prépare un e-mail dans votre messagerie. Tout tient sur un écran. */
 export default function Contact() {
   const [params] = useSearchParams()
   const raw = params.get('sujet') ?? ''
@@ -34,45 +36,54 @@ export default function Contact() {
 
   return (
     <div className="page contact">
-      <section className="shell rel">
+      <section className="shell rel contact__screen">
         <Kwh id="contact" style={{ top: 0, right: '4%' }} />
-        <div className="page__head">
-          <p className="mono label">Réponse sous 48 h</p>
+        <div className="contact__intro">
           <div className="contact__hello">
-            <SplitTitle className="page__title" delay={0.5}>Écrivez-moi.</SplitTitle>
-            <Fluent name="wave" size={72} className="contact__wave" />
+            <SplitTitle className="contact__title" delay={0.4}>Écrivez-moi.</SplitTitle>
+            <Fluent name="wave" size={64} className="contact__wave" />
           </div>
-        </div>
-        <div className="contact__grid">
-          <Reveal delay={0.6}>
-          <form className="contact__form" onSubmit={submit}>
-            <fieldset className="est__field">
-              <legend className="mono">Vous m'écrivez pour</legend>
-              <div className="est__opts">
-                {TOPICS.map((o) => (
-                  <button key={o.id} type="button" className="est__opt" aria-pressed={topic === o.id} onClick={() => setTopic(o.id)}>{o.label}</button>
-                ))}
-              </div>
-            </fieldset>
-            <div className="contact__row">
-              <label className="ctl"><span>Votre nom</span><input className="field" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" required /></label>
-              <label className="ctl"><span>Organisation</span><input className="field" value={org} onChange={(e) => setOrg(e.target.value)} autoComplete="organization" /></label>
-            </div>
-            <label className="ctl"><span>Message</span>
-              <textarea className="field field--area" rows={6} value={msg} onChange={(e) => setMsg(e.target.value)} placeholder={t.prompt} required data-lenis-prevent />
-            </label>
-            <div className="btn-row">
-              <Magnetic><button type="submit" className="btn btn--signal" data-cursor="Envoyer">Préparer l'e-mail →</button></Magnetic>
-              <span className="mono contact__hint">Le message s'ouvre dans votre messagerie : rien ne transite par ce site.</span>
-            </div>
-          </form>
+          <Reveal as="ul" className="contact__promise" stagger={0.06} delay={0.6}>
+            <li><Icon name="clock" size={18} weight="duotone" /> Réponse sous 48 h</li>
+            {canDictate() && <li><Icon name="mic" size={18} weight="duotone" /> Vous pouvez dicter : français, espagnol ou anglais</li>}
+            <li><Icon name="lock" size={18} weight="duotone" /> L’e-mail part de votre messagerie, rien ne transite par ce site</li>
           </Reveal>
-          <Reveal as="aside" className="contact__side" stagger={0.08} delay={0.7}>
-            <div>
-              <p className="mono label">Directement</p>
+        </div>
+
+        <div className="contact__grid">
+          <Reveal delay={0.5}>
+            <form className="contact__form" onSubmit={submit}>
+              <fieldset className="est__field">
+                <legend className="mono">1 · Vous m'écrivez pour</legend>
+                <div className="est__opts">
+                  {TOPICS.map((o) => (
+                    <button key={o.id} type="button" className="est__opt" aria-pressed={topic === o.id} onClick={() => setTopic(o.id)}>{o.label}</button>
+                  ))}
+                </div>
+              </fieldset>
+              <div className="contact__msg">
+                <div className="contact__msghead">
+                  <span className="mono">2 · Votre message</span>
+                  <Dictation value={msg} onText={setMsg} />
+                </div>
+                <textarea className="field field--area" rows={5} value={msg} onChange={(e) => setMsg(e.target.value)} placeholder={t.prompt} required aria-label="Message" data-lenis-prevent />
+              </div>
+              <div className="contact__row">
+                <label className="ctl"><span className="mono">3 · Votre nom</span><input className="field" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" required /></label>
+                <label className="ctl"><span className="mono">Organisation</span><input className="field" value={org} onChange={(e) => setOrg(e.target.value)} autoComplete="organization" /></label>
+              </div>
+              <div className="btn-row">
+                <Magnetic><button type="submit" className="btn btn--signal" data-cursor="Envoyer">Préparer l'e-mail →</button></Magnetic>
+              </div>
+            </form>
+          </Reveal>
+
+          <Reveal as="aside" className="contact__side" stagger={0.08} delay={0.6}>
+            <div className="contact__card">
+              <p className="mono label">Plus court encore</p>
               <CopyEmail className="copy--light" />
             </div>
-            <div>
+            <div className="contact__card">
               <p className="mono label">Ailleurs</p>
               <ul className="rows">
                 {site.links.map((l) => (
