@@ -74,6 +74,8 @@ export const site = {
     },
   ],
 
+  /** Accroche de la page À propos, mots-clés en gras. */
+  lead: "Je travaille là où la **stratégie** rencontre la **donnée**. Depuis 2022, 11 missions de conseil pour 7 grands acteurs de l’**énergie** et du **transport**, après un poste de **data scientist** R&D chez EDF Renouvelables.",
   about: [
     "Je travaille là où la stratégie rencontre la donnée. Depuis 2022, chez BearingPoint, j'ai mené onze missions pour sept grands acteurs de l'énergie et du transport : production nucléaire, réseau de distribution, régulation, ferroviaire, aérien, transport francilien, et un opérateur national au Maroc.",
     "Avant le conseil, j'étais data scientist R&D chez EDF Renouvelables, à prédire la production des parcs éoliens. Aujourd'hui, je conduis pour Enedis un programme de recherche de trois ans sur l'électrification des flottes, et je construis pour EDF la vision stratégique de la maintenance du parc nucléaire.",
@@ -97,7 +99,7 @@ export const site = {
   ],
 
   /** Postes recherchés (à valider) */
-  looking: ['Data Scientist énergie', 'Consultant senior stratégie et data', 'Lead data, mobilité électrique', 'Responsable analytique, transition énergétique'],
+  looking: ['Data Scientist énergie', 'Consultant stratégie et data', 'Lead data, mobilité électrique', 'Responsable analytique, transition énergétique'],
 
   recruiterFaq: [
     { q: 'Quel type de poste recherchez-vous ?', a: "Un rôle où la donnée sert directement une décision : data science appliquée à l'énergie, conseil en stratégie et data, ou pilotage de la performance dans une entreprise du secteur." },

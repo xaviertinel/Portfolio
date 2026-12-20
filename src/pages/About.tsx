@@ -7,6 +7,8 @@ import { OrgLogo, ToolRow } from '../components/Logos'
 import { Icon } from '../components/Icon'
 import { Magnetic, Reveal, SplitTitle } from '../components/Motion'
 import { Faq } from '../components/Faq'
+import { Pitch } from '../components/Pitch'
+import { Rich } from '../components/Rich'
 import { Kwh } from '../game/Game'
 import { packUrl } from '../lib/assets'
 import { onTabsKeyDown, tabProps } from '../lib/a11y'
@@ -82,7 +84,7 @@ export default function About() {
           <p className="mono label">À propos · lecture : 2 minutes</p>
           <SplitTitle className="about__name" delay={0.4}>{site.name}</SplitTitle>
           <p className="about__role">{site.role}</p>
-          <Reveal delay={0.6}><p className="about__lead">{site.about[0]}</p></Reveal>
+          <Reveal delay={0.6}><p className="about__lead"><Rich text={site.lead} /></p></Reveal>
           <Reveal as="dl" className="about__facts" delay={0.7}>
             <div><dt className="mono">Expérience</dt><dd>5 ans, dont 4 en conseil</dd></div>
             <div><dt className="mono">Base</dt><dd>{site.city}, mobile</dd></div>
@@ -95,21 +97,7 @@ export default function About() {
           </Reveal>
         </div>
 
-        <div className="about__pitch">
-          <p className="mono label">En 30 secondes</p>
-          <ul className="pitch">
-            {site.pitch.map((p, i) => (
-              <li key={p.title}>
-                <span className="mono pitch__n">{String(i + 1).padStart(2, '0')}</span>
-                <div><h2 className="pitch__t">{p.title}</h2><p>{p.text}</p></div>
-              </li>
-            ))}
-          </ul>
-          <div className="looking">
-            <p className="mono label">Postes visés</p>
-            <ul className="chips chips--static">{site.looking.map((l) => <li key={l} className="chip">{l}</li>)}</ul>
-          </div>
-        </div>
+        <Pitch />
       </section>
 
       {/* Parcours */}
@@ -117,6 +105,22 @@ export default function About() {
         <div className="section-head">
           <p className="mono label">(01) Parcours</p>
           <SplitTitle as="h2" id="xp-title" className="display" onScroll>Six terrains, une méthode.</SplitTitle>
+        </div>
+        <div className="xpm" aria-label="Parcours, du plus récent au plus ancien">
+          <p className="xpm__hint mono" aria-hidden="true">Faites glisser <span>→</span></p>
+          <ol className="xpm__track">
+            {site.experience.map((e) => (
+              <li key={e.title + e.org} className="xpm__card">
+                <p className="xpm__date mono"><i aria-hidden="true" />{e.date}{e.current && <em> · en cours</em>}</p>
+                <div className="xpm__body">
+                  <OrgLogo id={e.logo} size={26} className="is-color" />
+                  <h3 className="xpm__title">{e.title}</h3>
+                  <ul className="xpm__pts">{e.points.slice(0, 3).map((p) => <li key={p}><Rich text={p} /></li>)}</ul>
+                  {'project' in e && e.project && <Link to={`/projets/${e.project}`} className="link-arrow">Le projet et sa démo →</Link>}
+                </div>
+              </li>
+            ))}
+          </ol>
         </div>
         <div className="xp">
           <ul className="xp__list" role="tablist" aria-label="Expériences" aria-orientation="vertical" onKeyDown={onTabsKeyDown}>
