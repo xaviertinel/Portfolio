@@ -7,7 +7,7 @@ import type { OrgKey } from '../data/tools'
 import { useAudience } from '../lib/audience'
 import { gsap, reduced, ScrollTrigger, useGSAP } from '../lib/motion'
 import { AudienceSwitch } from '../components/AudienceSwitch'
-import { LoadCurves } from '../components/LoadCurves'
+import { HeroAura } from '../components/HeroAura'
 import { OrgLogo } from '../components/Logos'
 import { Counter, Magnetic, Marquee, Reveal, ScrubText, SplitTitle } from '../components/Motion'
 import { ProjectThumb } from '../components/ProjectThumb'
@@ -22,6 +22,7 @@ function Hero() {
   const h = site.hero[audience]
   return (
     <section className="hero" aria-labelledby="hero-title">
+      <HeroAura />
       <div className="hero__meta shell mono">
         <span>Portfolio · édition 2026</span>
         <span className="hide-sm">Data · Stratégie · Énergie</span>
@@ -33,12 +34,10 @@ function Hero() {
         <SplitTitle as="span" className="hero__line hero__line--right" delay={0.65}>{site.last}</SplitTitle>
       </h1>
       <div className="hero__stage">
-        <LoadCurves />
         <Kwh id="home-hero" style={{ top: '30%', left: '62%' }} />
         <Reveal className="hero__card" delay={1}>
           <p className="mono hero__card-k">Ce que je fais</p>
           <p className="hero__role">{site.role}</p>
-          <p className="mono hero__card-n">Courbes : 32 jours de consommation, données synthétiques. Survolez-les.</p>
         </Reveal>
       </div>
       <div className="hero__bar shell">
