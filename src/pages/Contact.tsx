@@ -12,7 +12,7 @@ type Topic = 'recrutement' | 'mission' | 'autre'
 const TOPICS: { id: Topic; label: string; prompt: string }[] = [
   { id: 'recrutement', label: 'Un poste', prompt: 'Le poste, l’équipe, et ce qui vous a fait penser à moi.' },
   { id: 'mission', label: 'Une mission', prompt: 'La décision à prendre, vos données, votre échéance.' },
-  { id: 'autre', label: 'Autre chose', prompt: 'Une question sur un article, un outil, Tac au tac…' },
+  { id: 'autre', label: 'Autre chose', prompt: 'Une question sur un article, un outil, Mad Maths…' },
 ]
 
 /** Formulaire sans serveur : il prépare un e-mail dans votre messagerie. Tout tient sur un écran. */
