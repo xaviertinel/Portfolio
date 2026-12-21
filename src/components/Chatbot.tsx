@@ -218,6 +218,7 @@ export function Chatbot() {
       const hidden = Math.max(0, window.innerHeight - vv.height - vv.offsetTop)
       root.style.setProperty('--vvh', `${vv.height}px`)
       root.style.setProperty('--kb', `${hidden}px`)
+      root.style.setProperty('--vvt', `${vv.offsetTop}px`)
       const on = vv.height < window.innerHeight * 0.78
       setKb(on)
       if (on) window.setTimeout(() => list.current?.scrollTo({ top: list.current.scrollHeight }), 60)
@@ -225,7 +226,7 @@ export function Chatbot() {
     fit()
     vv.addEventListener('resize', fit)
     vv.addEventListener('scroll', fit)
-    return () => { vv.removeEventListener('resize', fit); vv.removeEventListener('scroll', fit); root.style.removeProperty('--vvh'); root.style.removeProperty('--kb'); setKb(false) }
+    return () => { vv.removeEventListener('resize', fit); vv.removeEventListener('scroll', fit); root.style.removeProperty('--vvh'); root.style.removeProperty('--kb'); root.style.removeProperty('--vvt'); setKb(false) }
   }, [open])
   useEffect(() => {
     // Panneau non modal : Échap ferme et rend le focus au bouton qui l'a ouvert.
@@ -284,7 +285,7 @@ export function Chatbot() {
         <span ref={stage} className="chat-bot__stage" aria-hidden="true" />
         {!open && <span className="chat-bot__hint">{t('Une question ?')}</span>}
       </button>
-      <section id="chat" className={`chat${open ? ' is-open' : ''}${kb ? ' is-kb' : ''}`} aria-label="Assistant" aria-hidden={!open} {...(!open && { inert: '' })} data-lenis-prevent>
+      <section id="chat" className={`chat${open ? ' is-open' : ''}${kb ? ' is-kb' : ''}${q.trim() ? ' has-q' : ''}`} aria-label="Assistant" aria-hidden={!open} {...(!open && { inert: '' })} data-lenis-prevent>
         <header className="chat__head">
           <strong>Bola</strong>
           <span className="mono">Assistant · {aiAvailable() ? 'IA' : 'réponses du site'}</span>
