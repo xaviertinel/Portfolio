@@ -213,14 +213,14 @@ export default function Traversee({ say, end }: GameProps) {
         const fy = yTop(hopRow)
         const lift = Math.sin(Math.PI * s.t) * 8
         const fx = (s.x + 1) * C
-        R(fx + 3, fy + 13, 10, 3, K.shadow)
+        R(fx + 4, fy + 13, 8, 3, K.shadow)
         if (s.dead > 0 && s.wet) {
           const k = (0.6 - s.dead) * 20
           R(fx + 8 - k, fy + 9, k * 2, 1, K.foam); R(fx + 8 - k / 2, fy + 6, k, 1, K.foam)
           return
         }
         if (s.dead > 0 && Math.floor(now / 90) % 2 === 0) return // il clignote après un choc
-        sprite(BUNNY_SMALL, BUNNY_PAL, fx + 2, fy - 4 - lift)
+        sprite(BUNNY_SMALL, BUNNY_PAL, fx + 3, fy - lift)
       }
       /** Un arbre de la forêt : sapin ou feuillu, selon la case. */
       const tree = (x: number, y: number, h: number) => {

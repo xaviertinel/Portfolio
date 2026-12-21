@@ -375,3 +375,21 @@ html.has-guide .chat-bot, html.has-guide .chat { display: none !important; }
 .wd__k { min-width: 0; height: clamp(50px, 7.6dvh, 60px); }
 .tv__cv { width: min(100%, calc((100dvh - 300px) * 144 / 192)); }
 .tv__cv { width: min(100%, calc((100dvh - 215px) * 144 / 192)); }
+/* Visite guidée : bulle et barre en dégradé bleu, bouton principal blanc. */
+.guide__card, .guide__mini { background: linear-gradient(150deg, #3557e6 0%, #2546d4 45%, #1b33a8 100%); color: #fff; box-shadow: 0 16px 40px -14px rgba(19, 35, 122, 0.7); }
+.guide__go, .guide__next { background: #fff; color: var(--blue); }
+.guide__alt, .guide__min, .guide__x { background: rgba(255, 255, 255, 0.16); }
+.guide__tag { color: rgba(255, 255, 255, 0.78); }
+.guide__dots span { background: rgba(255, 255, 255, 0.28); }
+.guide__dots .is-done { background: #aebcf5; }
+/* Icônes des jeux : fond un peu plus soutenu, bleu quand le jeu est réussi. */
+.arcade__lvlicon:has(svg) { background: #e4e1d8; }
+.arcade__lvl.is-won .arcade__lvlicon:has(svg) { background: #d6defa; box-shadow: inset 0 0 0 2px var(--blue); }
+/* Le mot tient dans l'écran : grille plus compacte, clavier calé en bas, sans barre de défilement. */
+.wd__grid { width: min(100%, 290px, 32dvh); }
+.arcade__body:has(.wd) .wd__grid { margin-block: auto; }
+.wd__k { height: clamp(46px, 6.8dvh, 58px); }
+.arcade__body:has(.wd) { scrollbar-width: none; }
+.arcade__body:has(.wd)::-webkit-scrollbar { display: none; }
+.arcade__body:has(.wd) .wd { flex: 1; }
+.arcade__body:has(.wd) .wd__kb { margin-top: auto; }

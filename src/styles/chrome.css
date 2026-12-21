@@ -417,3 +417,22 @@ html.has-cursor, html.has-cursor a, html.has-cursor button, html.has-cursor [rol
   background:
     radial-gradient(circle at var(--x) var(--y), #fff 0, #fffbea calc(6% + 10% * var(--glow, 1)), #ffe58f calc(18% + 22% * var(--glow, 1)), #fcc935 calc(40% + 30% * var(--glow, 1)), #f7b801 100%);
 }
+/* Le grand nom a disparu : la plage garde seule sa hauteur. */
+.footer__sea { padding-top: 0; height: clamp(230px, 34vw, 520px); }
+@media (max-width: 600px) { .footer__sea { padding-top: 0; height: 250px; } }
+/* Démarrage : un dégradé de bleus qui s'éclaire comme une ampoule qu'on allume. */
+.preloader {
+  overflow: hidden;
+  background: linear-gradient(165deg, #3557e6 0%, #2546d4 30%, #1b33a8 62%, #13237a 100%);
+}
+.preloader__glow {
+  position: absolute; left: 50%; top: 38%; width: 140vmax; height: 140vmax; translate: -50% -50%;
+  border-radius: 50%; pointer-events: none; opacity: 0;
+  background: radial-gradient(closest-side, rgba(255, 246, 214, 0.55), rgba(143, 162, 239, 0.28) 38%, transparent 70%);
+}
+.preloader__inner { position: relative; }
+.preloader__pct { color: rgba(255, 255, 255, 0.7); }
+.preloader__track { background: rgba(255, 255, 255, 0.22); }
+.preloader__bar { background: #fff; box-shadow: 0 0 12px rgba(255, 255, 255, 0.8); }
+.preloader__say { color: #fff; }
+.preloader__hz { color: rgba(255, 255, 255, 0.7); }

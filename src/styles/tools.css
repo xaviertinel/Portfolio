@@ -764,3 +764,24 @@ html.is-night .grid-now__chart .plot__line { stroke: var(--blue-2); }
 .ccw__bar { min-height: 24px; }
 .ccw__goals .cc__opt { min-height: 58px; padding: 10px 12px; gap: 2px; }
 .cc-msg { align-items: stretch; grid-template-columns: none; }
+/* Questionnaire : la question partage la ligne des points, cartes resserrées. */
+.ccw__bar .ccw__q { flex: 1; min-width: 0; }
+.ccw__bar:has(.ccw__q) { gap: 12px; }
+/* Réponse déjà choisie : lisible, en contour bleu, et cliquable à nouveau. */
+.ccw .cc__opt[aria-pressed='true'] { background: #fff; color: var(--fg); box-shadow: inset 0 0 0 2px var(--blue); }
+.ccw .cc__opt[aria-pressed='true'] small { color: var(--fg-m); opacity: 1; }
+@media (max-width: 760px) {
+  .ccw { gap: 10px; padding-top: 12px; }
+  .ccw__q { font-size: 1.3rem; }
+  .ccw__goals { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .ccw .ccw__goals .cc__opt { min-height: 0; padding: 9px 14px; gap: 2px; }
+  .ccw .cc__opt b, .ccw .cc__opt small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .ccw__opts { gap: 6px; }
+  .ccw__opts .cc__opt { min-height: 50px; }
+}
+/* Résultat du questionnaire sur téléphone : exemple et commandes centrés dans la fiche. */
+@media (max-width: 760px) {
+  .ccw--res .cc-fiche__ex { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .ccw--res .cc-fiche__ex .cc__ex { width: 100%; align-items: center; }
+  .ccw--res .cc-fiche__ex .cc__ctl { justify-content: center; }
+}

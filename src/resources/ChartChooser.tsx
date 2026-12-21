@@ -686,7 +686,7 @@ function cols(n: number) {
 function MsgField({ msg, setMsg }: { msg: string; setMsg: (v: string) => void }) {
   return (
     <label className="cc-msg">
-      <span className="mono">Votre message en une phrase (facultatif)</span>
+      <span className="mono">Votre message en une phrase (recommandé)</span>
       <input value={msg} onChange={(e) => setMsg(e.target.value)} maxLength={140} placeholder="Ex. : Le magasin Ouest met deux fois plus de temps à réapprovisionner" />
     </label>
   )
@@ -731,12 +731,11 @@ export default function ChartChooser() {
       {mode === 'guide' && !done && (
         <div className="ccw" key={step}>
           <div className="ccw__bar">
-            {step > 0 ? <button type="button" className="ccw__back mono" onClick={() => go(step - 1)}>← Retour</button> : <span />}
+            {step > 0 ? <button type="button" className="ccw__back mono" onClick={() => go(step - 1)}>← Retour</button> : <p className="ccw__q">Que voulez-vous montrer ?</p>}
             <span className="ccw__dots" aria-label={`Question ${step + 1} sur ${total}`}>{Array.from({ length: total }, (_, k) => <i key={k} className={k < step ? 'is-done' : k === step ? 'is-cur' : ''} />)}</span>
           </div>
           {step === 0 ? (
             <>
-              <p className="ccw__q">Que voulez-vous montrer ?</p>
               <div className="ccw__goals">
                 {GOALS.map((g) => <button key={g.id} type="button" className="cc__opt" aria-pressed={goal === g.id} onClick={() => { setGoal(g.id); setAns({}); go(1) }}><b>{g.label.replace(/^Montrer /, '').replace(/^./, (c) => c.toUpperCase())}</b><small>{g.hint}</small></button>)}
               </div>

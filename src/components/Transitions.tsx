@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { gsap, reduced } from '../lib/motion'
 
 /**
- * Écran de démarrage : « mise sous tension », compteur de 0 à 100.
+ * Écran de démarrage : la lumière s'allume, compteur de 0 à 100, puis « Bienvenue ».
  * Une seule fois par session, ignoré en mouvement réduit.
  */
 export function Preloader() {
@@ -16,6 +16,7 @@ export function Preloader() {
   })
   const [gone, setGone] = useState(!show)
   const num = useRef<HTMLSpanElement>(null)
+  const say = useRef<HTMLParagraphElement>(null)
 
   useEffect(() => {
     if (!show || !ref.current) return
@@ -26,6 +27,8 @@ export function Preloader() {
       onUpdate: () => { if (num.current) num.current.textContent = String(Math.round(o.v)).padStart(3, '0') },
     })
       .to('.preloader__bar', { scaleX: 1, duration: 1.1, ease: 'power2.inOut' }, 0)
+      .fromTo('.preloader__glow', { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 1.1, ease: 'power2.inOut' }, 0)
+      .add(() => { if (say.current) say.current.textContent = 'Bienvenue, bonne visite' })
       .to('.preloader__inner', { yPercent: -30, autoAlpha: 0, duration: 0.5, ease: 'power3.in' }, '+=0.1')
       .to(ref.current, { clipPath: 'inset(0 0 100% 0)', duration: 0.8, ease: 'expo.inOut' }, '-=0.2')
     return () => { tl.kill() }
@@ -34,11 +37,12 @@ export function Preloader() {
   if (gone) return null
   return (
     <div ref={ref} className="preloader" aria-hidden="true">
+      <span className="preloader__glow" />
       <div className="preloader__inner">
-        <p className="mono">Mise sous tension</p>
+        <p className="mono preloader__say" ref={say}>On allume la lumière</p>
         <p className="preloader__num"><span ref={num}>000</span><span className="preloader__pct">%</span></p>
         <span className="preloader__track"><span className="preloader__bar" /></span>
-        <p className="mono preloader__hz">50,00 Hz · réseau synchronisé</p>
+        <p className="mono preloader__hz">Data · IA · énergie</p>
       </div>
     </div>
   )

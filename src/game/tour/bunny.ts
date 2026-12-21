@@ -20,9 +20,9 @@ export const BUNNY_FACE = [
   '...ssssssssss...',
 ]
 
-/** De dos, tel qu'il saute dans le jeu (12 × 20). */
+/** De dos, tel qu’il saute dans le jeu (10 × 16, oreilles arrondies). */
 export const BUNNY_SMALL = [
-  '.....w.w....', '....ww.ww...', '....ww.ww...', '...wsw.wsw..', '...wsw.wsw..', '...wsw.wsw..', '...wswwwsw..',
-  '..wwwwwwww..', '.wwwwwwwwww.', '.wwwwwwwwww.', '.swwwwwwwws.', '..wwwwwwww..', '.wswwwwwwsw.', 'wwwsssssswww',
-  'wwwwwwwwwwww', 'wwwwttttwwww', 'swwttwwttwws', '.sstwwwwtss.', '...tswwst...', '.....ss.....',
+  '..ww..ww..', '.wsw..wsw.', '.wsw..wsw.', '.wsw..wsw.', '.wswwwwsw.',
+  '.wwwwwwww.', 'wwwwwwwwww', 'swwwwwwwws', '.wwwwwwww.', '.swwwwwws.',
+  'wwssssssww', 'wwwwwwwwww', 'wwwttttwww', 'swttwwttws', '.sstwwtss.', '..ssssss..',
 ]

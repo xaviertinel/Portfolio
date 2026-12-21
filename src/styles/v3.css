@@ -508,3 +508,34 @@ html.is-night .menu { z-index: 154; }
   .rdet .page__title--md { font-size: clamp(1.9rem, 9vw, 2.4rem); }
   .rdet .page__lede { font-size: 0.98rem; margin-top: 8px; }
 }
+
+/* Menu plein écran : dégradé de bleus, contours et accents blancs (plus de jaune sur le bleu). */
+.menu {
+  background:
+    radial-gradient(120% 70% at 100% 0%, rgba(111, 134, 232, 0.55) 0%, transparent 60%),
+    radial-gradient(90% 60% at 0% 100%, rgba(8, 18, 74, 0.7) 0%, transparent 65%),
+    linear-gradient(165deg, #3557e6 0%, #2546d4 30%, #1b33a8 62%, #13237a 100%);
+}
+.menu__row:hover .menu__link, .menu__row.active .menu__link { color: #fff; }
+.menu__foot a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 720px) {
+  .menu__row { border-color: rgba(255, 255, 255, 0.32); background: rgba(255, 255, 255, 0.04); }
+  .menu__row.active { background: rgba(255, 255, 255, 0.16); border-color: #fff; box-shadow: 0 8px 24px -12px rgba(8, 18, 74, 0.8); }
+  .menu__ico { color: #fff; }
+}
+.header.is-open .header__play { background: #fff; color: var(--blue); }
+.header.is-open .header__play svg, .header.is-open .header__play .ico { color: var(--blue); }
+.header.is-open .visit-btn { box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.85); color: #fff; }
+.header.is-open .visit-btn:hover { background: #fff; color: var(--blue); }
+
+/* Visite guidée : en bleu, contour et texte. */
+.visit-btn { box-shadow: inset 0 0 0 1.5px var(--blue); color: var(--blue); }
+.visit-btn:hover { background: var(--blue); color: #fff; }
+/* Fiche ressource sur téléphone : titre sur une ligne à côté de la figure, chapeau en pleine largeur. */
+@media (max-width: 560px) {
+  .rdet .rdet__head { grid-template-columns: minmax(0, 1fr) 64px; grid-template-areas: "t f" "l l"; column-gap: 8px; row-gap: 6px; align-items: center; margin-bottom: 14px; }
+  .rdet .rdet__head > div:first-child { display: contents; }
+  .rdet .rdet__head .page__title--md { grid-area: t; font-size: min(7vw, 2rem); max-width: none; }
+  .rdet .rdet__head .page__lede { grid-area: l; margin-top: 0; font-size: 0.95rem; line-height: 1.4; }
+  .rdet .rdet__head .rdet__fig { grid-area: f; width: 64px; }
+}

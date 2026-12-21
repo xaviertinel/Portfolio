@@ -76,7 +76,6 @@ export function Footer() {
       </div>
       <div className="footer__sea">
         <Waves />
-        <p className="footer__giant" aria-hidden="true">{site.first}<br />{site.last}</p>
       </div>
     </footer>
   )
