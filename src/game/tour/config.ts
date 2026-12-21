@@ -82,7 +82,7 @@ export const STEPS: Step[] = [
     intro: `Premier jeu. Faites glisser les blocs : deux pareils fusionnent. Atteignez ${CFG.fusion.goal} et je vous présente Xavier.`,
     to: '/a-propos', page: 'À propos', pageIcon: 'busts', anchor: 'objets', anchorLabel: 'Voir ses objets',
     arrive: 'Voici Xavier. Ingénieur Centrale, data scientist en R&D chez EDF Renouvelables, puis consultant en stratégie énergie depuis 2022. Plus bas, neuf objets racontent le reste : touchez-en un.',
-    visit: 'Bonjour, je suis Bola. Je vous présente Xavier en cinq pages. Ingénieur Centrale, data scientist en R&D chez EDF Renouvelables, puis consultant en stratégie énergie depuis 2022. Plus bas, neuf objets racontent le reste.',
+    visit: 'Hola ! Je suis Bola ! Je vous présente Xavier, ingénieur Centrale, data scientist en R&D chez EDF, puis consultant en stratégie énergie depuis 2022. Plus bas, neuf objets le présentent.',
   },
   {
     id: 'fioles', name: 'Fioles', icon: 'gear', endless: false,

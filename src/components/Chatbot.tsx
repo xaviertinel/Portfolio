@@ -49,7 +49,7 @@ const MOOD: Record<string, string> = {
 const L = (to: string, label: string) => <Link to={to}>{label}</Link>
 
 const INTENTS: Intent[] = [
-  { k: ['bonjour', 'salut', 'hello', 'hola', 'coucou'], raw: 'salut', a: () => <>Bonjour ! Je connais le parcours, les projets et les offres de Xavier. Que cherchez-vous ?</> },
+  { k: ['bonjour', 'salut', 'hello', 'hola', 'coucou'], raw: 'salut', a: () => <>Hola ! Je connais le parcours, les projets et les offres de Xavier. Que cherchez-vous ?</> },
   { k: ['dispo', 'disponible', 'disponibilite', 'available', 'libre', 'quand'], raw: 'dispo', card: { t: 'contact' }, a: () => <>Le plus simple : {L('/contact', 'lui écrire')}, réponse sous 48 h.</> },
   { k: ['cv', 'resume', 'curriculum', 'telecharger', 'pdf'], raw: 'cv', card: { t: 'cv' }, a: () => <>Le CV existe en trois versions : {L('/cv?profil=energie', 'énergie')}, {L('/cv?profil=transport', 'transport')} et {L('/cv?profil=data', 'data et IA')}. Choisissez, puis « Télécharger en PDF ».</> },
   { k: ['experience', 'parcours', 'carriere', 'missions', 'clients', 'travaille'], raw: 'parcours', a: () => <>Cinq ans d’expérience : data scientist R&D chez EDF Renouvelables, puis consultant chez BearingPoint depuis 2022, avec onze missions pour EDF, Enedis, la CRE et la DGEC, SNCF Réseau, l’aéroport de La Réunion, Île-de-France Mobilités et l’ONEE. Le détail : {L('/a-propos', 'page recruteurs')}.</> },
@@ -161,7 +161,7 @@ const SUGGEST = ['Est-il disponible ?', 'Télécharger le CV', 'Combien coûte u
 export function Chatbot() {
   const { t } = useT()
   const [open, setOpen] = useState(false)
-  const [msgs, setMsgs] = useState<Msg[]>([{ from: 'bot', raw: 'hello', text: <>Bonjour, je suis l’assistant de ce portfolio. Une question sur le parcours de Xavier, ses projets ou ses offres ?</> }])
+  const [msgs, setMsgs] = useState<Msg[]>([{ from: 'bot', raw: 'hello', text: <>Hola, je suis Bola ! L’assistant de ce portfolio. Une question sur le parcours de Xavier, ses projets ou ses offres ?</> }])
   const [q, setQ] = useState('')
   const [busy, setBusy] = useState(false)
   const list = useRef<HTMLDivElement>(null)

@@ -109,7 +109,7 @@ export const es: Record<string, string> = {
   "Une question ?": "¿Una pregunta?",
   "Assistant ·": "Asistente ·",
   "réponses du site": "respuestas del sitio",
-  "Bonjour, je suis l’assistant de ce portfolio. Une question sur le parcours de Xavier, ses projets ou ses offres ?": "Hola, soy el asistente de este portfolio. ¿Alguna pregunta sobre la trayectoria de Xavier, sus proyectos o sus servicios?",
+  "Hola, je suis Bola ! L’assistant de ce portfolio. Une question sur le parcours de Xavier, ses projets ou ses offres ?": "¡Hola, soy Bola! El asistente de este portfolio. ¿Alguna pregunta sobre la trayectoria de Xavier, sus proyectos o sus servicios?",
   "Est-il disponible ?": "¿Está disponible?",
   "Combien coûte une mission ?": "¿Cuánto cuesta una misión?",
   "Parlez-moi du projet Enedis": "Háblame del proyecto Enedis",

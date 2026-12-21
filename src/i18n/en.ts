@@ -106,7 +106,7 @@ export const en: Record<string, string> = {
   "Retour en haut ↑": "Back to top ↑",
   "Une question ?": "A question?",
   "réponses du site": "answers from the site",
-  "Bonjour, je suis l’assistant de ce portfolio. Une question sur le parcours de Xavier, ses projets ou ses offres ?": "Hello, I am this portfolio’s assistant. Any question about Xavier’s background, projects or services?",
+  "Hola, je suis Bola ! L’assistant de ce portfolio. Une question sur le parcours de Xavier, ses projets ou ses offres ?": "Hola, I am Bola! This portfolio’s assistant. Any question about Xavier’s background, projects or services?",
   "Est-il disponible ?": "Is he available?",
   "Combien coûte une mission ?": "How much does a mission cost?",
   "Parlez-moi du projet Enedis": "Tell me about the Enedis project",
