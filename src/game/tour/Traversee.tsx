@@ -34,12 +34,32 @@ const K = {
   gravel: '#8d847a', sleeper: '#6a4a33', rail: '#c9cdd4',
   water: '#5cc6ec', waterDeep: '#49b4dc', foam: '#b9ecfb', bank: '#9b6b43',
   log: '#9a5f3c', logTop: '#b9784e', logEnd: '#d39a6c',
-  lily: '#5fb34a', lilyTop: '#79cc5e', lotus: '#f3a6c2',
+  lily: '#4fae45', lilyTop: '#6fcc58', lilyEdge: '#2f7a2c', lilyVein: '#3d9438', lotus: '#ff8fb8', ink: 'rgba(28, 32, 48, 0.55)',
   trunk: '#7a4d2e', leaf: '#6fc04a', leafTop: '#8ed865',
   cone: '#f07a2b', white: '#f4f6f8', dark: '#23252b', glass: '#2c3e57', glassHi: '#5b7fa6', shadow: 'rgba(20,30,20,0.22)',
   frog: '#57c23e', frogTop: '#74dc58', frogDark: '#3c9a2a', eye: '#ffffff',
   bodies: [['#3d8fe0', '#5aa8f2'], ['#f2c230', '#ffd75a'], ['#e25541', '#f2735f'], ['#6b6f7a', '#8a8e99']],
 }
+
+
+// Petits sprites en pixels : une lettre = une couleur, un point = vide.
+const FROG = [
+  '..ooo....ooo..',
+  '.owwwo..owwwo.',
+  '.owwko..okwwo.',
+  'oowkkooookkwoo',
+  'olllllllllllgo',
+  'oplggggggggpgo',
+  'ogggdggggdgggo',
+  'oggggddddggggo',
+  'ogggyyyyyygggo',
+  'oggyyyyyyyyggo',
+  'odgoyyyyyyogdo',
+  'oddooooooooddo',
+  '.oo........oo.',
+]
+const FROG_C: Record<string, string> = { o: '#2c6a24', l: '#9ce672', g: '#74d14f', d: '#2c6a24', y: '#dff7b0', w: '#ffffff', k: '#1c2619', p: '#ff9db5' }
+const FROG_DEAD: Record<string, string> = { ...FROG_C, l: '#f0a090', g: '#e7735f', y: '#f6c9bd', o: '#8a2f24', d: '#8a2f24' }
 
 export default function Traversee({ say, end }: GameProps) {
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -64,6 +84,27 @@ export default function Traversee({ say, end }: GameProps) {
     const R = (x: number, y: number, w: number, h: number, c: string) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)) }
     /** Un voxel : emprise au sol (x, y, w, d), hauteur h. On voit le dessus et la face avant. */
     const vox = (x: number, y: number, w: number, d: number, h: number, top: string, side: string) => { R(x, y + d - h, w, h, side); R(x, y - h, w, d, top) }
+    /** Le même bloc, cerné d'un trait sombre : les objets se détachent du sol. */
+    const voxo = (x: number, y: number, w: number, d: number, h: number, top: string, side: string) => { R(x - 1, y - h - 1, w + 2, d + 2, K.ink); vox(x, y, w, d, h, top, side) }
+    const sprite = (rows: string[], pal: Record<string, string>, x: number, y: number) => rows.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] !== '.') R(x + i, y + j, 1, 1, pal[row[i]]) })
+    /** Un nénuphar vu de trois quarts : disque ovale, une encoche, des nervures. */
+    const lily = (x: number, y: number, flower: boolean) => {
+      const cx = 7, cy = 3.5, rx = 7.4, ry = 3.9
+      R(x + 1, y + 5, 13, 3, 'rgba(20, 60, 90, 0.3)') // reflet sombre sous la feuille
+      for (let j = 0; j < 8; j++) for (let i = 0; i < 15; i++) {
+        const u = (i - cx) / rx, v = (j - cy) / ry, r = u * u + v * v
+        if (r > 1) continue
+        const a = Math.atan2(v, u)
+        if (a > 0.15 && a < 0.75) continue // l'encoche, en V vers l'avant droit
+        R(x + i, y + j, 1, 1, r > 0.72 ? K.lilyEdge : v < -0.2 ? K.lilyTop : K.lily)
+      }
+      // Nervures qui partent du centre.
+      R(x + 3, y + 3, 4, 1, K.lilyVein); R(x + 8, y + 2, 4, 1, K.lilyVein); R(x + 5, y + 5, 2, 1, K.lilyVein)
+      if (flower) {
+        R(x + 4, y - 2, 5, 3, '#ffb3cf'); R(x + 5, y - 3, 3, 1, '#ffb3cf'); R(x + 3, y - 1, 1, 1, K.lotus); R(x + 9, y - 1, 1, 1, K.lotus)
+        R(x + 5, y, 3, 1, K.lotus); R(x + 6, y - 2, 1, 1, '#fff3a8')
+      }
+    }
 
     const die = (why: string, wet = false) => {
       const s = st.current
@@ -117,38 +158,42 @@ export default function Traversee({ say, end }: GameProps) {
       const front = dir > 0 ? x + w : x
       const wheel = (wx: number) => R(wx, y + 13, 3, 2, K.dark)
       if (look === 'log') {
-        R(x + 2, y + 12, w - 3, 2, K.shadow)
-        vox(x + 1, y + 5, w - 2, 7, 3, K.logTop, K.log); R(x + 1, y + 9, 2, 3, K.logEnd); R(x + w - 3, y + 9, 2, 3, K.logEnd)
-        R(x + 5, y + 3, w - 12, 1, K.log)
+        R(x + 2, y + 12, w - 3, 2, 'rgba(20, 60, 90, 0.35)')
+        voxo(x + 1, y + 5, w - 2, 7, 3, K.logTop, K.log)
+        for (let k = x + 5; k < x + w - 5; k += 7) R(k, y + 3, 4, 1, K.log)
+        R(x + 1, y + 8, 3, 4, K.logEnd); R(x + 2, y + 9, 1, 2, K.log); R(x + w - 4, y + 8, 3, 4, K.logEnd); R(x + w - 3, y + 9, 1, 2, K.log)
         return
       }
-      if (look === 'lily') {
-        R(x + 3, y + 4, 10, 8, K.lily); R(x + 4, y + 3, 8, 8, K.lilyTop); R(x + 8, y + 3, 1, 4, K.lily)
-        if (i % 2 === 0) R(x + 5, y + 5, 2, 2, K.lotus)
-        return
-      }
+      if (look === 'lily') { lily(x, y + 6, i % 2 === 0); return }
       R(x + 2, y + 11, w - 3, 4, K.shadow)
       if (look === 'car') {
-        vox(x + 1, y + 6, w - 2, 7, 4, top, side)
+        voxo(x + 1, y + 6, w - 2, 7, 4, top, side)
         vox(x + 4, y + 4, w - 8, 4, 3, K.white, '#d5dbe2'); R(x + 5, y + 7, w - 10, 2, K.glass)
         R(dir > 0 ? front - 3 : front + 1, y + 9, 2, 1, '#ffe9a6')
         wheel(x + 2); wheel(x + w - 5)
       } else if (look === 'van' || look === 'truck') {
         const cab = 9, bx = dir > 0 ? x + 1 : x + cab + 1, cx = dir > 0 ? x + w - cab - 1 : x + 1
-        vox(bx, y + 5, w - cab - 2, 8, 10, K.white, '#d8dde4')
+        R(x, y - 6, w, 20, K.ink); vox(bx, y + 5, w - cab - 2, 8, 10, K.white, '#d8dde4')
         vox(cx, y + 6, cab, 7, 6, top, side); R(cx + 2, y + 7, cab - 4, 2, K.glass)
         if (look === 'van') R(bx + 4, y + 6, 6, 2, '#6fcf6b')
         wheel(x + 3); wheel(x + w - 6); if (w > 30) wheel(x + w / 2)
       } else if (look === 'bus') {
-        vox(x + 1, y + 5, w - 2, 8, 11, K.white, '#e3e7ec')
+        voxo(x + 1, y + 5, w - 2, 8, 11, K.white, '#e3e7ec')
         for (let k = 0; k < (w - 8) / 6; k++) R(x + 4 + k * 6, y + 4, 4, 3, K.glass)
         R(x + 1, y + 9, w - 2, 1, '#57c27a'); R(x + w / 2 - 4, y - 7, 8, 2, '#57c27a')
         wheel(x + 4); wheel(x + w - 7)
       } else if (look === 'bike') {
-        R(x + 3, y + 11, 3, 3, K.dark); R(x + 10, y + 11, 3, 3, K.dark); R(x + 4, y + 12, 1, 1, '#99aaaa'); R(x + 11, y + 12, 1, 1, '#99aaaa')
-        R(x + 5, y + 10, 6, 1, side); R(x + 7, y + 5, 3, 5, top); R(x + 7, y + 2, 3, 3, '#f1c8a0'); R(x + 7, y + 1, 3, 2, side)
+        // Dessiné vers la droite, retourné s'il roule vers la gauche.
+        const P = (px: number, py: number, pw: number, ph: number, c: string) => R(dir > 0 ? x + px : x + w - px - pw, y + py, pw, ph, c)
+        const wheel = (cx: number) => { P(cx - 1, 9, 3, 1, K.dark); P(cx - 1, 13, 3, 1, K.dark); P(cx - 2, 10, 1, 3, K.dark); P(cx + 2, 10, 1, 3, K.dark); P(cx, 11, 1, 1, '#9aa3ad') }
+        wheel(4); wheel(12)
+        P(4, 11, 4, 1, side); P(7, 9, 1, 3, side); P(8, 11, 4, 1, side); P(11, 8, 1, 3, side); P(10, 7, 3, 1, K.dark) // cadre, guidon
+        P(6, 8, 3, 1, K.dark) // selle
+        P(7, 6, 1, 3, '#3a3d45'); P(8, 9, 1, 2, '#3a3d45') // jambe
+        P(6, 2, 3, 5, top); P(9, 4, 2, 1, top); P(10, 5, 1, 2, '#f1c8a0') // buste, bras
+        P(6, -1, 3, 3, '#f1c8a0'); P(5, -2, 5, 2, side); P(8, 0, 1, 1, K.dark) // tête, casque, œil
       } else if (look === 'train') {
-        vox(x + 1, y + 4, w - 2, 9, 12, '#e9edf2', '#cfd6de')
+        voxo(x + 1, y + 4, w - 2, 9, 12, '#e9edf2', '#cfd6de')
         for (let k = 0; k < (w - 10) / 7; k++) { R(x + 5 + k * 7, y + 3, 5, 4, K.glass); R(x + 5 + k * 7, y + 3, 1, 4, K.glassHi) }
         R(x + 1, y + 9, w - 2, 1, '#3b73d6'); R(dir > 0 ? front - 5 : front + 1, y + 2, 4, 6, '#2b2c30')
         for (let k = 0; k < w / 16; k++) R(x + 8 + k * 16, y + 4, 1, 9, '#a7b0bb')
@@ -162,6 +207,22 @@ export default function Traversee({ say, end }: GameProps) {
       const yTop = (r: number) => H - (r - s.cam + 1) * C
       const lo = Math.floor(s.cam) - 1, hi = Math.ceil(s.cam) + ROWS
       const now = performance.now()
+      // La grenouille est peinte avec sa rangée : ce qui est devant elle (plus bas à l'écran) la cache.
+      const frogRow = Math.round(hopRow)
+      const drawFrog = () => {
+        const fy = yTop(hopRow)
+        const lift = Math.sin(Math.PI * s.t) * 7
+        const fx = (s.x + 1) * C
+        if (s.dead > 0 && s.wet) {
+          const k = (0.5 - s.dead) * 24
+          R(fx + 8 - k, fy + 9, k * 2, 1, K.foam); R(fx + 8 - k / 2, fy + 6, k, 1, K.foam)
+          return
+        }
+        R(fx + 3, fy + 12, 11, 3, K.shadow)
+        if (s.dead > 0) { sprite(FROG.slice(4), FROG_DEAD, fx + 1, fy + 6); return }
+        // Un peu d'étirement en l'air, tassée à l'atterrissage.
+        sprite(FROG, FROG_C, fx + 1, fy + 2 - lift)
+      }
       for (let r = hi; r >= lo; r--) {
         const y = yTop(r)
         const l: Lane | undefined = LANES[r]
@@ -198,7 +259,7 @@ export default function Traversee({ say, end }: GameProps) {
         if (kind === 'grass' && r !== GOAL) {
           for (const c of [0, VIEW - 1]) if (hash(r, c + 7) > 0.25) {
             const x = c * C + 2
-            R(x + 1, y + 12, 12, 3, K.shadow); vox(x + 5, y + 10, 4, 3, 4, K.trunk, K.trunk); vox(x + 1, y + 6, 12, 7, 10, K.leafTop, K.leaf)
+            R(x + 1, y + 12, 12, 3, K.shadow); vox(x + 5, y + 10, 4, 3, 4, K.trunk, K.trunk); voxo(x + 1, y + 6, 12, 7, 10, K.leafTop, K.leaf)
           } else R(c * C + 5, y + 7, 6, 4, '#a7a9ad')
         }
         if (kind === 'road') for (const c of [0, VIEW - 1]) if (hash(r, c) > 0.5) { R(c * C + 6, y + 6, 4, 2, K.cone); R(c * C + 7, y + 3, 2, 3, K.cone); R(c * C + 7, y + 4, 2, 1, K.white) }
@@ -210,26 +271,7 @@ export default function Traversee({ say, end }: GameProps) {
         }
         // Les mobiles de la rangée.
         if (l && l.kind !== 'grass') s.movers[r].forEach((m, i) => drawMover(l.look, (m.x + 1) * C, y, l.len * C, l.dir, i + r))
-      }
-      // La grenouille, par-dessus tout.
-      const fy = yTop(hopRow)
-      const lift = Math.sin(Math.PI * s.t) * 7
-      const fx = (s.x + 1) * C
-      if (s.dead > 0 && s.wet) {
-        const k = (0.5 - s.dead) * 24
-        R(fx + 8 - k, fy + 9, k * 2, 1, K.foam); R(fx + 8 - k / 2, fy + 6, k, 1, K.foam)
-      } else {
-        const flat = s.dead > 0
-        R(fx + 3, fy + 11, 11, 4, K.shadow)
-        const b = flat ? '#d24a3a' : K.frog, t = flat ? '#ec6a58' : K.frogTop, d = flat ? '#a3362a' : K.frogDark
-        const y0 = fy - lift
-        R(fx + 2, y0 + 10, 3, 3, d); R(fx + 11, y0 + 10, 3, 3, d)
-        vox(fx + 3, y0 + 6, 10, 6, flat ? 2 : 5, t, b)
-        if (!flat) {
-          R(fx + 3, y0 - 1, 4, 4, t); R(fx + 9, y0 - 1, 4, 4, t)
-          R(fx + 4, y0, 2, 2, K.eye); R(fx + 10, y0, 2, 2, K.eye); R(fx + 5, y0, 1, 1, K.dark); R(fx + 10, y0, 1, 1, K.dark)
-          R(fx + 6, y0 + 4, 4, 1, d); R(fx + 4, y0 + 9, 8, 1, '#c9f0a8')
-        }
+        if (r === frogRow) drawFrog()
       }
     }
 
