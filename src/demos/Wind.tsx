@@ -243,6 +243,67 @@ function WindLab() {
 //  on essaie un modèle (sa prévision s'affiche), on valide, et on
 //  apprend pourquoi c'était, ou non, le bon choix.
 // ────────────────────────────────────────────────────────────────
+const ROUNDS = 5
+
+/** Fin de partie : le score, puis chaque modèle gagnant, à faire défiler au doigt. */
+function WindEnd({ cases, score, onAgain }: { cases: WCase[]; score: { ok: number; n: number }; onAgain: () => void }) {
+  const slides = useMemo(() => {
+    const seen = new Set<MId>()
+    return cases.filter((k) => (seen.has(k.pick) ? false : (seen.add(k.pick), true)))
+  }, [cases])
+  const [cur, setCur] = useState(0)
+  const [, bump] = useState(0)
+  const track = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const t = setTimeout(() => {
+      let changed = false
+      for (const j of [cur, cur + 1]) { const k = slides[j]; if (k && !memo.has(K(k, k.pick))) { memo.set(K(k, k.pick), k.run(k.pick)); changed = true } }
+      if (changed) bump((v) => v + 1)
+    }, 60)
+    return () => clearTimeout(t)
+  }, [cur, slides])
+  const onScroll = () => { const t = track.current; if (t) setCur(Math.round(t.scrollLeft / Math.max(1, t.clientWidth))) }
+  const go = (j: number) => { const t = track.current; t?.scrollTo({ left: j * t.clientWidth, behavior: 'smooth' }) }
+  return (
+    <div className="demo wg we">
+      <div className="we__score">
+        <p className="mono wg__k">Partie terminée</p>
+        <p className="we__big"><b>{score.ok}</b>/{score.n} <span>bons modèles</span></p>
+        <p className="we__sub">{score.ok >= 4 ? 'Vous avez l’œil d’un data scientist.' : score.ok >= 2 ? 'Pas mal : le bon modèle dépend surtout de la question posée.' : 'Le piège classique : le modèle le plus complexe n’est pas toujours le meilleur.'}</p>
+      </div>
+      <div className="we__bar">
+        <p className="mono wg__k">Les {slides.length} modèles gagnants · {cur + 1} / {slides.length}</p>
+        <div className="we__nav">
+          <button type="button" onClick={() => go(Math.max(0, cur - 1))} disabled={cur === 0} aria-label="Modèle précédent">←</button>
+          <button type="button" onClick={() => go(Math.min(slides.length - 1, cur + 1))} disabled={cur === slides.length - 1} aria-label="Modèle suivant">→</button>
+        </div>
+      </div>
+      <div className="we__track" ref={track} onScroll={onScroll} data-noswipe>
+        {slides.map((k, j) => {
+          const info = MODELS[k.pick]
+          const o = memo.get(K(k, k.pick))
+          return (
+            <article key={k.id} className="we__slide" aria-hidden={j !== cur}>
+              <p className="mono we__fam">{MFAMS[info.fam]}</p>
+              <h3 className="we__name">{info.name}</h3>
+              <p className="we__case"><span className="mono">Gagne sur</span>{k.q}</p>
+              <figure className="wg__fig">{o ? <Chart c={k} out={o} m={k.pick} /> : <div className="we__wait mono">Entraînement du modèle…</div>}</figure>
+              <p className="we__idea"><b>L’idée :</b> {info.idea}</p>
+              <p className="we__why"><b>Pourquoi ici :</b> {k.pickWhy}</p>
+              <div className="we__pc">
+                <p><span className="mono">Atout</span>{info.pros[0]}</p>
+                <p><span className="mono">Limite</span>{info.cons[0]}</p>
+              </div>
+            </article>
+          )
+        })}
+      </div>
+      <div className="we__dots" aria-hidden="true">{slides.map((k, j) => <i key={k.id} className={j === cur ? 'is-on' : ''} />)}</div>
+      <button type="button" className="btn btn--ink wg__go" onClick={onAgain}>Rejouer 5 cas</button>
+    </div>
+  )
+}
+
 const PREF: MId[] = ['xgb', 'mlp', 'linear', 'naive', 'holt', 'forest', 'poly', 'knn', 'tree', 'logit', 'sarima', 'snaive', 'gp', 'trend' as MId]
 function options(c: WCase, i: number): MId[] {
   const pool = c.models.filter((k) => k !== c.pick && k !== 'timestral')
@@ -259,6 +320,7 @@ export default function Wind() {
   const [m, setM] = useState<MId | null>(null)
   const [done, setDone] = useState(false)
   const [score, setScore] = useState({ ok: 0, n: 0 })
+  const [over, setOver] = useState(false)
   const [, bump] = useState(0)
   const c = cases[ci]
   const opts = useMemo(() => options(c, ci), [c, ci])
@@ -268,18 +330,20 @@ export default function Wind() {
   useEffect(() => { const t = setTimeout(() => { if (!memo.has(K(c, c.pick))) { memo.set(K(c, c.pick), c.run(c.pick)); bump((v) => v + 1) } }, 120); return () => clearTimeout(t) }, [c])
 
   if (lab) return <div><WindLab /><button type="button" className="wg__lab" onClick={() => setLab(false)}>← Revenir au jeu</button></div>
+  if (over) return <WindEnd cases={cases} score={score} onAgain={() => { setOver(false); setCi(0); setM(null); setDone(false); setScore({ ok: 0, n: 0 }) }} />
 
   const out = m ? memo.get(K(c, m)) : undefined
   const best = memo.get(K(c, c.pick))
   const right = done && m === c.pick
   const validate = () => { if (!m) return; setDone(true); setScore((s) => ({ ok: s.ok + (m === c.pick ? 1 : 0), n: s.n + 1 })) }
-  const next = () => { setCi((i) => (i + 1) % cases.length); setM(null); setDone(false) }
+  const last = ci + 1 >= ROUNDS
+  const next = () => { if (last) { setOver(true); return } setCi((i) => i + 1); setM(null); setDone(false) }
   const ratio = done && out && best && m !== c.pick ? out.score / best.score : null
 
   return (
     <div className="demo wg">
       <header className="wg__head">
-        <p className="mono wg__k"><span>Cas {ci + 1} / {cases.length}</span><span className="wg__score">{score.ok} bon{score.ok > 1 ? 's' : ''} sur {score.n}</span></p>
+        <p className="mono wg__k"><span>Cas {ci + 1} / {ROUNDS}</span><span className="wg__score">{score.ok} bon{score.ok > 1 ? 's' : ''} sur {score.n}</span></p>
         <h3 className="wg__q">{c.q}</h3>
       </header>
 
@@ -308,7 +372,7 @@ export default function Wind() {
           <p className="wg__why"><b>Pourquoi {MODELS[c.pick].short} :</b> {c.pickWhy}</p>
           {m && m !== c.pick && c.notes[m] && <p className="wg__note"><b>{MODELS[m].short} :</b> {c.notes[m]}</p>}
           <p className="wg__lesson">{c.lesson}.</p>
-          <button type="button" className="btn btn--ink wg__go" onClick={next}>Cas suivant →</button>
+          <button type="button" className="btn btn--ink wg__go" onClick={next}>{last ? 'Voir le bilan →' : 'Cas suivant →'}</button>
         </div>
       )}
       <button type="button" className="wg__lab" onClick={() => setLab(true)}>Comparer tous les modèles de ce cas →</button>

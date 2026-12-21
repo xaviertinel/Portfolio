@@ -25,7 +25,7 @@ export const briefs: Record<string, Brief> = {
     problem: 'Électrifier la **flotte d’intervention** sans qu’**une seule intervention** soit retardée.',
     steps: ['60+ expérimentations analysées : industrialiser, adapter ou abandonner', 'Statistiques sur les usages réels des techniciens', 'Coût total de possession et budget réparti par territoire'],
     outcome: 'Une **trajectoire chiffrée** année par année et un **catalogue de solutions** testées sur le terrain.',
-    tryIt: 'Entrez la taille de votre flotte pour voir la taxe due, puis parcourez les retours d’expérience.',
+    tryIt: 'Dix expériences réelles : glissez à droite si ça a marché, à gauche sinon.',
   },
   'onee-rapprochement-inventaire': {
     problem: 'L’**inventaire physique** et le **registre SAP** avaient divergé : plus de **100 M€** d’encours impossibles à confirmer.',

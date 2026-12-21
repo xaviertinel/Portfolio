@@ -281,8 +281,9 @@ const expert = Object.fromEntries(PARTS.map((p) => [p.id, p.opts.find((o) => o.k
 let EXPERT: number[] | null = null
 const expertRuns = () => (EXPERT ??= simulate(expert, 99).sort((a, b) => a - b))
 
-function Result({ choice, onEdit }: { choice: Record<string, Opt>; onEdit: () => void }) {
-  const totals = useMemo(() => simulate(choice, 7), [choice])
+function Result({ choice, onEdit, quick }: { choice: Record<string, Opt>; onEdit: () => void; quick: boolean }) {
+  const [seed, setSeed] = useState(7)
+  const totals = useMemo(() => simulate(choice, seed), [choice, seed])
   const [shown, setShown] = useState(reduced() ? N : 1)
   const raf = useRef(0)
   useEffect(() => {
@@ -306,7 +307,10 @@ function Result({ choice, onEdit }: { choice: Record<string, Opt>; onEdit: () =>
   const gap = E90 - P90
   return (
     <div className="pc__res">
-      <p className="mono pc__count">{fmt(shown)} chantiers tirés au hasard</p>
+      <div className="pc__rtop">
+        <p className="mono pc__count">{fmt(shown)} chantiers tirés au hasard{quick ? ' · lois de l’expert' : ''}</p>
+        <button type="button" className="pc__dice" onClick={() => setSeed((v) => v + 101)} disabled={shown < N}><span aria-hidden="true">🎲</span> Relancer les dés</button>
+      </div>
       <svg viewBox="0 0 600 190" className="pc__hist" role="img" aria-label="Répartition du coût total des chantiers simulés">
         <rect x={X(P10)} width={X(P90) - X(P10)} y="18" height="150" className="pc__band" />
         {hist.map((v, i) => <rect key={i} x={(i * 600) / BINS + 1} width={600 / BINS - 2} y={168 - (v / top) * 140} height={(v / top) * 140} rx="2" className="pc__bar" />)}
@@ -330,7 +334,7 @@ function Result({ choice, onEdit }: { choice: Record<string, Opt>; onEdit: () =>
               ? `Avec vos lois, le budget prudent est surestimé de ${k(-gap)} : trop de marge immobilise de l’argent pour rien.`
               : 'Résultat proche de celui de l’expert, même si certaines lois diffèrent.'}
       </p>
-      <button type="button" className="btn btn--line pc__edit" onClick={onEdit}>← Changer mes lois</button>
+      <button type="button" className="btn btn--line pc__edit" onClick={onEdit}>{quick ? 'Choisir moi-même les lois →' : '← Changer mes lois'}</button>
     </div>
   )
 }
@@ -339,16 +343,23 @@ export default function Parking() {
   const [i, setI] = useState(0)
   const [pick, setPick] = useState<Record<string, number>>({})
   const [res, setRes] = useState(false)
+  const [quick, setQuick] = useState(false)
   const part = PARTS[i]
   const cur = pick[part.id] ?? -1
   const opt = cur >= 0 ? part.opts[cur] : null
   const done = PARTS.every((p) => pick[p.id] != null)
   const choice = useMemo(() => Object.fromEntries(PARTS.map((p) => [p.id, p.opts[pick[p.id] ?? 0]])) as Record<string, Opt>, [pick])
 
-  if (res) return <div className="demo pc"><Result choice={choice} onEdit={() => setRes(false)} /></div>
+  if (res) return <div className="demo pc"><Result choice={quick ? expert : choice} quick={quick} onEdit={() => { setRes(false); setQuick(false) }} /></div>
 
   return (
     <div className="demo pc">
+      {i === 0 && Object.keys(pick).length === 0 && (
+        <button type="button" className="pc__quick" onClick={() => { setQuick(true); setRes(true) }}>
+          <span aria-hidden="true">🎲</span>
+          <span><b>Lancer directement 5 000 chantiers</b><small>avec les lois de l’expert, ou composez les vôtres ci-dessous</small></span>
+        </button>
+      )}
       <ol className="pc__dots" aria-label="Éléments du chantier">
         {PARTS.map((p, j) => (
           <li key={p.id}>
