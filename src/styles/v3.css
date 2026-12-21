@@ -332,8 +332,11 @@ html { transition: background-color 0.35s var(--ease); }
 .chat__sugg { display: flex; gap: 6px; overflow-x: auto; padding: 0 16px 10px; scrollbar-width: none; }
 .chat__sugg .chip { flex: none; height: 30px; font-size: 0.78rem; padding: 0 12px; }
 .chat__form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); }
-.chat__form input { flex: 1; height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line-2); background: transparent; outline: none; }
+.chat__form input { flex: 1 1 0; min-width: 0; font-size: 16px; height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line-2); background: transparent; outline: none; }
 .chat__form input:focus { border-color: var(--hot); }
+/* Le champ rétrécit, jamais le micro ni le bouton d'envoi (sinon il sort du cadre sur mobile). */
+.chat__form > :not(input) { flex: none; }
+.chat__send { width: 40px; height: 40px; padding: 0; justify-content: center; }
 html.is-night { --plot: var(--blue-2); }
 /* La barre de navigation reste lisible dans le noir, sur un fond qui la détache. */
 html.is-night .header { z-index: 155; }
