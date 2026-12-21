@@ -22,15 +22,13 @@ export default function Contact() {
   const alias: Record<string, Topic> = { flotte: 'mission', dataviz: 'mission', diagnostic: 'mission', jeu: 'autre', livre: 'autre' }
   const initial = (['recrutement', 'mission', 'autre'] as Topic[]).find((t) => t === raw) ?? alias[raw] ?? 'recrutement'
   const [topic, setTopic] = useState<Topic>(initial)
-  const [name, setName] = useState('')
-  const [org, setOrg] = useState('')
   const [msg, setMsg] = useState('')
   const t = TOPICS.find((x) => x.id === topic)!
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    const subject = `${t.label}${org ? ` · ${org}` : ''}`
-    const body = `${msg}\n\n${name}${org ? `, ${org}` : ''}`
+    const subject = t.label
+    const body = msg
     window.location.href = `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
   }
 
@@ -67,10 +65,6 @@ export default function Contact() {
                   <Dictation value={msg} onText={setMsg} />
                 </div>
                 <textarea className="field field--area" rows={5} value={msg} onChange={(e) => setMsg(e.target.value)} placeholder={t.prompt} required aria-label="Message" data-lenis-prevent />
-              </div>
-              <div className="contact__row">
-                <label className="ctl"><span className="mono">3 · Votre nom</span><input className="field" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" required /></label>
-                <label className="ctl"><span className="mono">Organisation</span><input className="field" value={org} onChange={(e) => setOrg(e.target.value)} autoComplete="organization" /></label>
               </div>
               <div className="btn-row">
                 <Magnetic><button type="submit" className="btn btn--signal" data-cursor="Envoyer">Préparer l'e-mail →</button></Magnetic>

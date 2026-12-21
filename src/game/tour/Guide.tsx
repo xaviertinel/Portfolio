@@ -44,12 +44,21 @@ export function Guide({ openGame }: { openGame: (step: number) => void }) {
     return () => document.documentElement.classList.remove('has-guide')
   }, [g])
 
+  // Un seul Bola, créé une fois pour tout le guide : il reste dans le coin, bulle ouverte ou non.
+  const on = !!g
   useEffect(() => {
-    if (!g || !open || !stage.current) return
-    try { bot.current = createAvatar(stage.current, { character: strobi, state: 'happy', size: '100%', followPointer: false, ariaLabel: 'Bola' }) } catch { bot.current = null }
-    const t = window.setTimeout(() => { try { bot.current?.poke('bounce') } catch { /* rien */ } }, 350)
-    return () => { window.clearTimeout(t); bot.current?.destroy(); bot.current = null }
-  }, [g, open])
+    if (!on || !stage.current) return
+    try { bot.current = createAvatar(stage.current, { character: strobi, state: 'happy', size: '100%', followPointer: true, ariaLabel: 'Bola' }) } catch { bot.current = null }
+    return () => { bot.current?.destroy(); bot.current = null }
+  }, [on])
+  // Il réagit quand sa bulle s'ouvre ou change d'étape.
+  useEffect(() => {
+    if (!on) return
+    const t = window.setTimeout(() => {
+      try { bot.current?.setState(open && here ? 'happy' : 'idle'); if (open) bot.current?.poke('bounce') } catch { /* rien */ }
+    }, 250)
+    return () => window.clearTimeout(t)
+  }, [on, open, here, g?.step])
 
   if (!g || !step) return null
   const last = g.step >= STEPS.length - 1
@@ -66,33 +75,39 @@ export function Guide({ openGame }: { openGame: (step: number) => void }) {
     : next ? `Suivant : ${next.page}` : 'Terminer la visite'
   const tag = `${g.mode === 'game' ? 'Tour en jeux' : 'Visite guidée'} · ${g.step + 1} / ${STEPS.length}`
 
-  if (!here || !open) {
-    return (
-      <div className="guide guide--pill" role="region" aria-label="Visite guidée">
-        <button type="button" className="guide__resume" onClick={() => (here ? setOpen(true) : navigate(step.to))}>
-          <span className="guide__dot" aria-hidden="true" />
-          <span>{here ? 'Bola' : 'Reprendre'}<small>{tag}</small></span>
-        </button>
-        {here && <button type="button" className="guide__go is-sm" onClick={advance}>{next ? 'Suivant' : 'Fin'} <Icon name="arrow" size={16} /></button>}
-        <button type="button" className="guide__x" onClick={stop} aria-label="Quitter la visite"><Icon name="close" size={16} /></button>
-      </div>
-    )
-  }
+  const show = here && open
+  const toggle = () => (here ? setOpen((o) => !o) : navigate(step.to))
 
   return (
-    <div className="guide" role="region" aria-label="Visite guidée">
-      <div className="guide__head">
-        <span ref={stage} className="guide__bot" aria-hidden="true" />
-        <p className="mono guide__tag">{tag}</p>
-        <button type="button" className="guide__min" onClick={() => setOpen(false)} aria-label="Réduire"><Icon name="arrow" size={16} /></button>
-        <button type="button" className="guide__x" onClick={stop} aria-label="Quitter la visite"><Icon name="close" size={16} /></button>
+    <div className={`guide${show ? ' is-open' : ''}`} role="region" aria-label={g.mode === 'game' ? 'Tour en jeux' : 'Visite guidée'}>
+      <div className="guide__card" aria-hidden={!show} {...(!show && { inert: '' })}>
+        <div className="guide__head">
+          <p className="mono guide__tag">{tag}</p>
+          <button type="button" className="guide__min" onClick={() => setOpen(false)} aria-label="Réduire"><Icon name="arrow" size={16} /></button>
+          <button type="button" className="guide__x" onClick={stop} aria-label="Quitter"><Icon name="close" size={16} /></button>
+        </div>
+        <p className="guide__say" key={`${g.mode}-${g.step}`}>{g.mode === 'game' ? step.arrive : step.visit}</p>
+        <div className="guide__btns">
+          {step.anchor && <button type="button" className="guide__alt" onClick={() => { setOpen(false); scrollToEl(`#${step.anchor}`) }}>{step.anchorLabel} ↓</button>}
+          <button type="button" className="guide__go" onClick={advance}>{label} <Icon name={g.mode === 'game' && next ? 'play' : 'arrow'} size={16} /></button>
+        </div>
+        <div className="guide__dots" aria-hidden="true">{STEPS.map((s, i) => <span key={s.id} className={i < g.step ? 'is-done' : i === g.step ? 'is-cur' : ''} />)}</div>
       </div>
-      <p className="guide__say" key={`${g.mode}-${g.step}`}>{g.mode === 'game' ? step.arrive : step.visit}</p>
-      <div className="guide__btns">
-        {step.anchor && <button type="button" className="guide__alt" onClick={() => { setOpen(false); scrollToEl(`#${step.anchor}`) }}>{step.anchorLabel} ↓</button>}
-        <button type="button" className="guide__go" onClick={advance}>{label} <Icon name={g.mode === 'game' && next ? 'play' : 'arrow'} size={16} /></button>
+      <div className="guide__dock">
+        {!show && (
+          <div className="guide__mini">
+            <button type="button" className="guide__resume" onClick={toggle}>
+              <b>{here ? `${g.step + 1} / ${STEPS.length}` : 'Reprendre'}</b>
+              <small>{here ? step.page : `${g.step + 1} / ${STEPS.length} · ${step.page}`}</small>
+            </button>
+            {here && <button type="button" className="guide__next" onClick={advance} aria-label={label}><Icon name={g.mode === 'game' && next ? 'play' : 'arrow'} size={16} /></button>}
+            <button type="button" className="guide__x" onClick={stop} aria-label="Quitter"><Icon name="close" size={14} /></button>
+          </div>
+        )}
+        <button type="button" className="guide__bot" onClick={toggle} aria-label={show ? 'Réduire la bulle de Bola' : 'Ouvrir la bulle de Bola'} aria-expanded={show}>
+          <span ref={stage} aria-hidden="true" />
+        </button>
       </div>
-      <div className="guide__dots" aria-hidden="true">{STEPS.map((s, i) => <span key={s.id} className={i < g.step ? 'is-done' : i === g.step ? 'is-cur' : ''} />)}</div>
     </div>
   )
 }

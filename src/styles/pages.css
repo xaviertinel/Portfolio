@@ -1060,3 +1060,17 @@ html.is-locked, html.is-locked body { overflow: hidden; }
   .skc__list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .skc__list button { padding: 11px 10px; font-size: 0.82rem; gap: 7px; }
 }
+/* Dictée : un bouton icône (micro, puis stop) et une barre de voix qui bouge quand on parle. */
+.dict .dict__mic { width: 34px; padding: 0; justify-content: center; }
+.dict.is-on .dict__mic { background: var(--fg); color: var(--bg); animation: none; }
+.dict__wave { display: inline-flex; align-items: center; gap: 3px; height: 22px; padding: 0 4px; }
+.dict__wave i { width: 3px; height: 4px; border-radius: 2px; background: currentColor; opacity: 0.55; transition: height 0.2s; }
+.dict__wave.is-talk i { opacity: 0.9; animation: dict-wave 0.9s ease-in-out infinite; }
+.dict__wave.is-talk i:nth-child(2) { animation-delay: -0.2s; }
+.dict__wave.is-talk i:nth-child(3) { animation-delay: -0.45s; }
+.dict__wave.is-talk i:nth-child(4) { animation-delay: -0.1s; }
+.dict__wave.is-talk i:nth-child(5) { animation-delay: -0.35s; }
+@keyframes dict-wave { 0%, 100% { height: 5px; } 50% { height: 20px; } }
+.chat .chat__form .dict.is-on .dict__mic { background: var(--ink); color: #fff; }
+.chat .chat__form .dict__wave { color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .dict__wave.is-talk i { animation: none; height: 14px; } }

@@ -1,6 +1,5 @@
 import { useRef, type ReactNode } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { startVisit } from '../game/tour/state'
+import { Link } from 'react-router-dom'
 import { site } from '../data/site'
 import { projects } from '../data/projects'
 import { articles } from '../data/articles'
@@ -22,16 +21,12 @@ const CLIENTS: OrgKey[] = ['edf', 'enedis', 'cre', 'onee', 'edfps']
 
 function Hero() {
   const { audience } = useAudience()
-  const navigate = useNavigate()
   const h = site.hero[audience]
   return (
     <section className="hero" aria-labelledby="hero-title">
       <HeroLight />
       <div className="hero__meta shell mono">
         <span>Data · IA · Stratégie · Énergie</span>
-        <button type="button" className="hero__visit" onClick={() => startVisit(navigate)}>
-          <span className="hero__visitdot" aria-hidden="true" /> Visite guidée
-        </button>
       </div>
       <h1 id="hero-title" className="hero__name">
         <SplitTitle as="span" className="hero__line" delay={0.55}>{site.first}</SplitTitle>

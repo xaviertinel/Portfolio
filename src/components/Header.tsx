@@ -8,6 +8,7 @@ import { Scramble } from './Motion'
 import { Bulb } from './Bulb'
 import { lightUp } from './Transitions'
 import { PlayButton } from '../game/Game'
+import { startVisit } from '../game/tour/state'
 import { LangSwitch, useT } from '../lib/i18n'
 import { Icon, type IconName } from './Icon'
 
@@ -108,6 +109,7 @@ export function Header() {
           ))}
         </nav>
         <div className="header__tools">
+          <button type="button" className="visit-btn" onClick={() => { setOpen(false); startVisit(navigate) }}>{t('Visite guidée')}</button>
           <PlayButton className="header__play" />
           <LangSwitch className="header__lang" />
           <button type="button" className="header__k mono" onClick={openPalette} aria-label="Ouvrir la recherche (Cmd K)">⌘K</button>
