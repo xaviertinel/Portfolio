@@ -27,7 +27,7 @@ function useHoverPreview() {
 
 export default function Work() {
   const [kind, setKind] = useState<Kind | 'Tous'>('Tous')
-  const [view, setView] = useState<View>('list')
+  const [view, setView] = useState<View>('grid')
   const list = useRef<HTMLDivElement>(null)
   const flipState = useRef<Flip.FlipState>()
   const prev = useHoverPreview()
@@ -56,7 +56,7 @@ export default function Work() {
           <p className="mono label">Index · {projects.length} projets · {projects.length} démos</p>
           <SplitTitle className="page__title" delay={0.5}>Projets</SplitTitle>
           <Reveal delay={0.7}>
-            <p className="page__lede">Cinq missions de conseil et deux projets personnels. Chaque fiche contient une démo que vous pouvez manipuler, sur des données publiques ou fictives qui reproduisent la forme du problème, jamais les données du client.</p>
+            <p className="page__lede">Chaque projet se teste dans le navigateur. Les démos utilisent des données publiques ou fictives pour préserver la confidentialité des missions.</p>
           </Reveal>
         </div>
 
@@ -87,7 +87,7 @@ export default function Work() {
                 onPointerEnter={() => prev.setSlug(p.slug)}>
                 {view === 'grid' && <span className="work__thumb"><ProjectThumb kind={p.demo} /></span>}
                 <span className="work__n mono">{n}</span>
-                <span className="work__title">{p.title}</span>
+                <span className="work__title">{p.title}{view === 'grid' && <small className="work-proof"><b>{p.metrics[0].value}</b> {p.metrics[0].label}</small>}</span>
                 <span className="work__client">
                   {p.org ? <OrgLogo id={p.org} size={22} link={false} /> : <span className="mono">{p.client}</span>}
                 </span>

@@ -4,7 +4,7 @@ import { Header } from './components/Header'
 import { Footer } from './components/Footer'
 import { Cursor } from './components/Cursor'
 import { CommandPalette } from './components/CommandPalette'
-import { Curtain, Preloader } from './components/Transitions'
+import { Curtain } from './components/Transitions'
 import { Arcade } from './game/arcade/Arcade'
 import { GameHud, GameProvider } from './game/Game'
 import { Chatbot } from './components/Chatbot'
@@ -50,7 +50,7 @@ export default function App() {
   useLayoutEffect(() => {
     scrollToTop()
     const label = labelFor(pathname)
-    document.title = pathname === '/' ? 'Xav portfolio' : `${label} · Xav portfolio`
+    document.title = pathname === '/' ? 'Xavier Tinel · Data scientist et stratégie énergie' : `${label} · Xavier Tinel`
     const id = window.setTimeout(() => ScrollTrigger.refresh(), 400)
     return () => window.clearTimeout(id)
   }, [pathname])
@@ -59,7 +59,6 @@ export default function App() {
     <LangProvider>
     <AudienceProvider>
       <GameProvider>
-        <Preloader />
         <a className="skip" href="#contenu">Aller au contenu</a>
         <Header />
         <Curtain key={`c-${pathname}`} label={labelFor(pathname)} />

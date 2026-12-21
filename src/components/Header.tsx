@@ -98,7 +98,7 @@ export function Header() {
     <>
       <header ref={ref} className={`header${open ? ' is-open' : ''}`}>
         <Link to="/" className="header__brand" aria-label="Accueil" onClick={goHome}>
-          <Bulb size={36} />
+          <Bulb size={31} /><span className="brand-name">Xavier Tinel</span>
         </Link>
         <nav className="header__nav" aria-label="Navigation principale">
           {NAV.slice(0, 5).map((n) => (
