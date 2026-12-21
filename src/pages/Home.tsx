@@ -1,92 +1,157 @@
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { site } from '../data/site'
 import { projects } from '../data/projects'
 import { articles } from '../data/articles'
+import type { OrgKey } from '../data/tools'
 import { useAudience } from '../lib/audience'
-import { useT } from '../lib/i18n'
 import { gsap, reduced, ScrollTrigger, useGSAP } from '../lib/motion'
 import { AudienceSwitch } from '../components/AudienceSwitch'
-import { WindPrint } from '../components/WindPrint'
+import { HeroLight } from '../components/HeroLight'
 import { OrgLogo } from '../components/Logos'
-import { SplitTitle } from '../components/Motion'
+import { Counter, Magnetic, Marquee, ScrubText, SplitTitle } from '../components/Motion'
 import { ProjectThumb } from '../components/ProjectThumb'
 import { RESOURCE_LIST } from './Resources'
 import { GameBanner, Kwh } from '../game/Game'
+import { AnimatedIcon, useAnimHost } from '../components/AnimatedIcon'
+
+const CLIENTS: OrgKey[] = ['edf', 'enedis', 'cre', 'onee', 'edfps']
 
 function Hero() {
   const { audience } = useAudience()
-  const { locale } = useT()
-  const target = site.hero[audience]
+  const h = site.hero[audience]
   return (
-    <section className="front shell" aria-labelledby="front-title">
-      <div className="front__copy">
-        <p className="front__role mono">Data scientist · Stratégie énergie</p>
-        <h1 id="front-title">Xavier <em>Tinel</em></h1>
-        <p className="front__intro">Je conçois des modèles et des outils pour décider où investir, de la maintenance des centrales à la recharge des véhicules électriques.</p>
-        <div className="front__actions">
-          <Link className="btn btn--ink" to="/projets">Voir les projets <span aria-hidden="true">↗</span></Link>
-          <Link className="front__textlink" to={'cv' in target.alt ? '/cv' : target.alt.to}>{'cv' in target.alt ? 'Consulter le CV' : target.alt.label}</Link>
+    <section className="hero" aria-labelledby="hero-title">
+      <HeroLight />
+      <div className="hero__meta shell mono">
+        <span>Data · Stratégie · Énergie</span>
+        <span>Défilez ↓</span>
+      </div>
+      <h1 id="hero-title" className="hero__name">
+        <SplitTitle as="span" className="hero__line" delay={0.55}>{site.first}</SplitTitle>
+        <SplitTitle as="span" className="hero__line hero__line--right" delay={0.65}>{site.last}</SplitTitle>
+      </h1>
+      <div className="hero__stage">
+        <Kwh id="home-hero" style={{ top: '30%', left: '62%' }} />
+      </div>
+      <div className="hero__bar shell">
+        <div className="hero__who">
+          <span className="mono">Vous êtes</span>
+          <AudienceSwitch />
+        </div>
+        <p key={audience} className="hero__pitch swap">{h.line}</p>
+        <div key={`c-${audience}`} className="hero__ctas swap">
+          <Magnetic><HeroCta to={h.cta.to} label={h.cta.label} /></Magnetic>
+          {'cv' in h.alt
+            ? <Link className="btn btn--line" to="/cv">{h.alt.label} ↓</Link>
+            : <Link className="btn btn--line" to={h.alt.to}>{h.alt.label}</Link>}
         </div>
       </div>
-      <WindPrint />
-      <dl className="proofs">
-        {site.kpis.map(k=><div key={k.label}>
-          <dt>{k.label}</dt><dd>{k.value.toLocaleString(locale)}{k.suffix}</dd>
-        </div>)}
-      </dl>
     </section>
   )
 }
 
-const selection = projects.filter(p=>p.featured)
-function Selected() {
-  const [active,setActive]=useState(0)
-  const p=selection[active]
-  return <section className="cases shell" aria-labelledby="cases-title">
-    <div className="cases__head">
-      <h2 className="display" id="cases-title">Projets choisis</h2>
-      <Link to="/projets" className="link-arrow"><span>Tous les projets</span> ({projects.length}) →</Link>
-    </div>
-    <div className="cases__grid">
-      <div className="cases__index" role="group" aria-labelledby="cases-title">
-        {selection.map((item,i)=><button type="button" key={item.slug} aria-pressed={i===active}
-          aria-controls="case-preview" onClick={()=>setActive(i)}>
-          <span className="mono">{item.client}</span>
-          <span>{item.short}</span><span aria-hidden="true">{i===active?'↘':'↗'}</span>
-        </button>)}
+function Clients() {
+  return (
+    <section className="clients" aria-label="Organisations">
+      <div className="shell clients__head mono">
+        <span>Missions menées pour</span>
+        <span className="hide-sm">2021 · 2026</span>
       </div>
-      <article id="case-preview" aria-live="polite">
-        <div key={p.slug} className="cases__sheet swap">
-          <div className="cases__plot">
-            <ProjectThumb kind={p.demo}/>
-            {p.org && <OrgLogo id={p.org} size={27} link={false} />}
-          </div>
-          <div className="cases__info">
-            <p className="mono">{p.kind} · {p.year}</p>
-            <h3>{p.title}</h3>
-            <p><strong>{p.metrics[0].value}</strong> {p.metrics[0].label}</p>
-            <div className="front__actions">
-              <Link className="btn btn--ink" to={'/projets/'+p.slug+'#demo'}>Tester la démo ↗</Link>
-              <Link className="front__textlink" to={'/projets/'+p.slug}>Lire l’étude de cas</Link>
-            </div>
-          </div>
-        </div>
-      </article>
-    </div>
-  </section>
+      <Marquee speed={32} className="clients__marquee">
+        {CLIENTS.map((c) => <span key={c} className="clients__item"><OrgLogo id={c} size={34} /></span>)}
+      </Marquee>
+      <div className="shell clients__school mono">
+        <span>Formé à</span>
+        <OrgLogo id="centralesupelec" size={30} />
+        <OrgLogo id="sorbonne" size={26} />
+      </div>
+    </section>
+  )
 }
 
-function Paths() {
-  const { audience } = useAudience()
-  const h=site.hero[audience]
-  return <section className="route-choice shell" aria-label="Parcours">
-    <AudienceSwitch />
-    <div key={audience} className="swap">
-      <p>{h.line}</p>
-      <Link className="link-arrow" to={h.cta.to}>{h.cta.label} →</Link>
-    </div>
-  </section>
+function Manifesto() {
+  return (
+    <section className="manifesto shell">
+      <p className="mono label">(01) Le métier</p>
+      <ScrubText className="manifesto__text">{site.manifesto}</ScrubText>
+      <div className="kpis">
+        {site.kpis.map((k) => (
+          <div key={k.label} className="kpi">
+            <span className="kpi__v"><Counter to={k.value} suffix={k.suffix} digits={(k as { digits?: number }).digits ?? 0} /></span>
+            <span className="kpi__l">{k.label}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+/** Projets phares en défilement horizontal épinglé (ordinateur), en pile (mobile). */
+function Selected() {
+  const ref = useRef<HTMLElement>(null)
+  const list = projects.filter((p) => p.featured)
+  const intro = (id: string) => (
+    <>
+      <p className="mono label">(02) Projets choisis</p>
+      <h2 id={id} className="display">{list.length} projets phares,<br />une démo<br />pour chacun.</h2>
+      <p className="hscroll__lede">Chaque démo tourne sur des données publiques ou fictives, toujours signalées. Ouvrez celle qui vous parle.</p>
+      <Link to="/projets" className="link-arrow">Les {projects.length} projets →</Link>
+    </>
+  )
+  useGSAP(() => {
+    const mm = gsap.matchMedia()
+    mm.add('(min-width: 900px) and (prefers-reduced-motion: no-preference)', () => {
+      const track = ref.current!.querySelector<HTMLElement>('.hscroll__track')!
+      const dist = () => track.scrollWidth - window.innerWidth
+      const tween = gsap.to(track, {
+        x: () => -dist(), ease: 'none',
+        scrollTrigger: {
+          trigger: ref.current, start: 'top top', end: () => `+=${dist()}`,
+          scrub: 0.8, pin: true, invalidateOnRefresh: true, anticipatePin: 1,
+        },
+      })
+      gsap.utils.toArray<HTMLElement>('.panel__thumb').forEach((el) => {
+        gsap.fromTo(el, { xPercent: 12 }, {
+          xPercent: -12, ease: 'none',
+          scrollTrigger: { trigger: el, containerAnimation: tween, start: 'left right', end: 'right left', scrub: true },
+        })
+      })
+      gsap.to('.hscroll__progress span', {
+        scaleX: 1, ease: 'none',
+        scrollTrigger: { trigger: ref.current, start: 'top top', end: () => `+=${dist()}`, scrub: true },
+      })
+    })
+    return () => mm.revert()
+  }, { scope: ref })
+
+  return (
+    <section ref={ref} className="hscroll" aria-labelledby="sel-title">
+      {/* Sur mobile, l'introduction passe au-dessus et les projets se font glisser d'un doigt. */}
+      <div className="hscroll__intro hscroll__intro--m shell">{intro('sel-title-m')}</div>
+      <div className="hscroll__track">
+        <div className="hscroll__intro">{intro('sel-title')}</div>
+        {list.map((p, i) => (
+          <Link key={p.slug} to={`/projets/${p.slug}`} className="panel" data-cursor="Ouvrir">
+            <div className="panel__top">
+              <span className="panel__n mono">{String(i + 1).padStart(2, '0')} / {String(list.length).padStart(2, '0')}</span>
+              {p.org && <OrgLogo id={p.org} size={26} link={false} />}
+            </div>
+            <div className="panel__thumbwrap"><ProjectThumb kind={p.demo} className="panel__thumb" /></div>
+            <div className="panel__body">
+              <p className="mono panel__kind">{p.kind} · {p.year}</p>
+              <h3 className="panel__title">{p.title}</h3>
+              <div className="panel__foot">
+                <span className="panel__metric"><strong>{p.metrics[0].value}</strong> {p.metrics[0].label}</span>
+                <span className="panel__go">Démo →</span>
+              </div>
+            </div>
+          </Link>
+        ))}
+      </div>
+      <div className="hscroll__progress" aria-hidden="true"><span /></div>
+    </section>
+  )
 }
 
 function Method() {
@@ -104,7 +169,7 @@ function Method() {
   return (
     <section ref={ref} className="method shell" aria-labelledby="method-title">
       <div className="method__aside">
-        <p className="mono label">Méthode</p>
+        <p className="mono label">(03) Méthode</p>
         <SplitTitle as="h2" id="method-title" className="display" onScroll>Terrain, modèle, synthèse.</SplitTitle>
         <p className="method__lede">Trois temps, toujours dans cet ordre. C'est ce qui fait qu'un tableau de bord sert encore le lundi matin.</p>
         <Kwh id="home-methode" style={{ position: 'relative', marginTop: 24 }} />
@@ -126,12 +191,29 @@ function Method() {
   )
 }
 
+function Paths() {
+  return (
+    <section className="paths" aria-label="Deux parcours">
+      <Link to="/a-propos" className="paths__half" data-cursor="Parcours">
+        <span className="mono">Vous recrutez</span>
+        <span className="paths__big">Le parcours,<br />le CV, les preuves.</span>
+        <span className="paths__arrow" aria-hidden="true">→</span>
+      </Link>
+      <Link to="/missions" className="paths__half paths__half--alt" data-cursor="Offres">
+        <span className="mono">Vous avez un projet</span>
+        <span className="paths__big">Quatre offres,<br />un estimateur, 48 h.</span>
+        <span className="paths__arrow" aria-hidden="true">→</span>
+      </Link>
+    </section>
+  )
+}
+
 function FreeStuff() {
   return (
     <section className="free shell" aria-labelledby="free-title">
       <div className="free__head">
-        <p className="mono label">En libre accès</p>
-        <SplitTitle as="h2" id="free-title" className="display" onScroll>Outils et articles</SplitTitle>
+        <p className="mono label">(04) En libre accès</p>
+        <SplitTitle as="h2" id="free-title" className="display" onScroll>Gratuit, sans inscription.</SplitTitle>
       </div>
       <div className="free__cols">
         <div>
@@ -152,7 +234,7 @@ function FreeStuff() {
           <Kwh id="home-articles" style={{ top: -8, right: 0 }} />
           <p className="mono free__h">Articles</p>
           <ul className="rows">
-            {articles.slice(0, 6).map((a, i) => (
+            {articles.map((a, i) => (
               <li key={a.slug}>
                 <Link to={`/articles/${a.slug}`} className="row" data-cursor="Lire">
                   <span className="row__n mono">{String(i + 1).padStart(2, '0')}</span>
@@ -164,7 +246,6 @@ function FreeStuff() {
           </ul>
         </div>
       </div>
-      <div className="front__actions"><Link className="link-arrow" to="/ressources">Tous les outils →</Link><Link className="link-arrow" to="/articles">Tous les articles →</Link><Link className="link-arrow" to="/bibliotheque">Ma bibliothèque →</Link></div>
     </section>
   )
 }
@@ -173,11 +254,25 @@ export default function Home() {
   return (
     <>
       <Hero />
+      <Clients />
+      <Manifesto />
       <Selected />
-      <Paths />
       <Method />
       <GameBanner />
+      <Marquee speed={40} className="tagline-marquee" reverse>
+        {site.marquee.map((m) => <span key={m} className="tagline-marquee__item">{m}<span className="star" aria-hidden="true">✳</span></span>)}
+      </Marquee>
+      <Paths />
       <FreeStuff />
     </>
+  )
+}
+
+function HeroCta({ to, label }: { to: string; label: string }) {
+  const { ref, host } = useAnimHost()
+  return (
+    <Link to={to} className="btn btn--ink btn--ico" data-cursor="Go" {...host}>
+      {label} <AnimatedIcon kind="arrow" size={18} ctl={ref} />
+    </Link>
   )
 }

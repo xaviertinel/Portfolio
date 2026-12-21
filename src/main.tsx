@@ -11,7 +11,6 @@ import './styles/demos.css'
 import './styles/stats.css'
 import './styles/tools.css'
 import './styles/arcade.css'
-import './styles/front.css'
 
 // Cloudflare Pages renvoie index.html pour toute route inconnue
 // (voir public/_redirects) ; sur GitHub Pages, 404.html joue ce rôle.

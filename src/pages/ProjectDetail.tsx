@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom'
 import { getProject, projects } from '../data/projects'
 import { demos } from '../demos'
@@ -40,7 +40,7 @@ export default function ProjectDetail() {
   // Arrivée par un lien vers la démo (arcade, accueil) : on la cadre directement.
   useEffect(() => {
     if (hash !== '#demo') return
-    const t = window.setTimeout(() => toDemo(!reduced()), 450)
+    const t = window.setTimeout(() => toDemo(), 450)
     return () => window.clearTimeout(t)
   }, [hash, slug])
 
@@ -113,7 +113,7 @@ export default function ProjectDetail() {
       <section id="demo" className="shell case__demo" aria-labelledby="demo-title">
         <div className="demo-frame">
           <h2 id="demo-title" className="sr-only">Démo · {p.short}</h2>
-          <div className="demo-frame__body"><Suspense fallback={<p role="status" className="demo-wait">Chargement de la démo…</p>}><Demo /></Suspense></div>
+          <div className="demo-frame__body"><Demo /></div>
           <details className="demo-frame__data">
             <summary>
               <span className={`mono demo-frame__tag is-${p.data.nature}`}>{NATURE[p.data.nature]}</span>

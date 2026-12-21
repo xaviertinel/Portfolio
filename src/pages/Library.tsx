@@ -29,7 +29,7 @@ export default function Library() {
   const list = useMemo(() => books
     .filter((b) => genre === 'Tous' || b.genre === genre)
     .sort((a, b) => sort === 'note' ? b.note - a.note : sort === 'annee' ? (a.annee ?? 0) - (b.annee ?? 0) : a.titre.localeCompare(b.titre)), [genre, sort])
-  const cur = list.find((b) => b.titre === open) ?? list[0]
+  const cur = books.find((b) => b.titre === open) ?? list[0]
 
   return (
     <div className="page library">
@@ -53,9 +53,9 @@ export default function Library() {
         </div>
       </div>
 
-      <div className="shell shelf" role="group" aria-label="Étagère">
+      <div className="shell shelf" role="list" aria-label="Étagère">
         {list.map((b) => (
-          <button key={b.titre} type="button" className={`spine${cur?.titre === b.titre ? ' is-out' : ''}`}
+          <button key={b.titre} type="button" role="listitem" className={`spine${cur?.titre === b.titre ? ' is-out' : ''}`}
             style={{ background: b.spine, color: b.spineTexte, height: `${150 + Math.min(110, (b.pages ?? 250) / 5)}px`, width: `${26 + Math.min(26, (b.pages ?? 250) / 30)}px` }}
             onClick={() => setOpen(b.titre)} aria-pressed={cur?.titre === b.titre} data-cursor="Lire">
             <span className="spine__t">{b.titre}</span>
