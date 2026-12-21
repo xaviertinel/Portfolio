@@ -4,6 +4,7 @@ import { projects } from '../data/projects'
 import { setNight } from '../lib/night'
 import { useModal } from '../lib/a11y'
 import { openArcade, prefersArcade } from './arcade/Arcade'
+import { Flat, type FlatName } from '../components/Fluent'
 
 // ────────────────────────────────────────────────────────────────
 //  BLACK-OUT. La fréquence du réseau chute : à 49,00 Hz, c'est le
@@ -350,29 +351,37 @@ export function GameHud() {
 }
 
 /** Bandeau d'invitation (accueil). */
+/** Icônes qui flottent dans le bandeau : on comprend avant de lire que c'est un jeu. */
+const TOYS: { n: FlatName; r: number; d: number }[] = [
+  { n: 'joystick', r: -14, d: 0 },
+  { n: 'die', r: 18, d: 0.6 },
+  { n: 'trophy', r: -8, d: 1.1 },
+  { n: 'puzzle', r: 12, d: 1.6 },
+]
+
 export function GameBanner() {
   const { status, start } = useGame()
   const [arcade, setArcade] = useState(false)
   useEffect(() => setArcade(prefersArcade()), [])
   if (status !== 'off') return null
-  if (arcade) return (
-    <section className="shell game-banner">
-      <div>
-        <p className="mono">Mini-jeux · 5 duels</p>
-        <h3>Battez Strobi, débloquez les projets.</h3>
-        <p>Quatre en ligne, rapprochement, fusion, coup de vent, dé : chaque victoire contre l’avatar du site vous ouvre un projet, du plus marquant au plus pointu.</p>
-      </div>
-      <button type="button" className="btn btn--ink" onClick={() => openArcade()}>Défier Strobi</button>
-    </section>
-  )
+  const copy = arcade
+    ? { kick: 'Mini-jeux · 5 duels', title: 'Une pause ? Battez Strobi.', text: 'Quatre en ligne, fusion, coup de vent, dé… Cinq duels rapides contre l’avatar du site. Chaque victoire débloque un projet.', cta: 'Défier Strobi', go: () => openArcade() }
+    : { kick: 'Mini-jeu · 5 minutes', title: 'Le réseau décroche. Rétablissez-le avant le black-out.', text: 'La nuit tombe sur le site et votre souris devient une lampe torche. Douze postes électriques sont cachés dans le portfolio : retrouvez-les avant que la fréquence tombe à 49 Hz.', cta: 'Lancer la partie', go: start }
   return (
-    <section className="shell game-banner">
-      <div>
-        <p className="mono">Mini-jeu · 5 minutes</p>
-        <h3>Le réseau décroche. Rétablissez-le avant le black-out.</h3>
-        <p>La nuit tombe sur le site et votre souris devient une lampe torche. Douze postes électriques sont cachés dans les meilleurs coins du portfolio : retrouvez-les avant que la fréquence tombe à 49 Hz.</p>
+    <section className="shell">
+      <div className="game-banner">
+        {TOYS.map((t) => (
+          <span key={t.n} className="game-banner__toy" aria-hidden="true" style={{ ['--r' as string]: `${t.r}deg`, animationDelay: `${t.d}s` }}>
+            <Flat name={t.n} size={44} />
+          </span>
+        ))}
+        <div className="game-banner__body">
+          <p className="game-banner__kick"><Flat name="game" size={20} /> {copy.kick}</p>
+          <h3>{copy.title}</h3>
+          <p>{copy.text}</p>
+        </div>
+        <button type="button" className="game-banner__go" onClick={copy.go}><span aria-hidden="true">▶</span> {copy.cta}</button>
       </div>
-      <button type="button" className="btn btn--ink" onClick={start}>Lancer la partie</button>
     </section>
   )
 }

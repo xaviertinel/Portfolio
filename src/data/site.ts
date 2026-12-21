@@ -1,5 +1,6 @@
 import type { IconName } from '../components/Icon'
 import type { OrgKey, ToolKey } from './tools'
+import type { FlatName } from '../components/Fluent'
 
 // ────────────────────────────────────────────────────────────────
 //  CONTENU DU SITE : tout le texte modifiable est ici.
@@ -48,32 +49,34 @@ export const site = {
   } satisfies Record<Audience, unknown>,
 
   manifesto:
-    "Les données de l'énergie sont *énormes,* *bruitées* et éparpillées. Les décisions, elles, doivent tenir sur *une* *page.* Mon métier : faire le chemin entre les deux, avec le terrain, un modèle solide et une synthèse que tout le monde comprend.",
+    "Un réseau électrique produit des *millions* de mesures par jour. Un comité de direction en lit *une* *page.* Mon travail se joue entre les deux : écouter le terrain, construire le modèle, chiffrer l'incertitude, puis ne garder que ce qui *change* *la* *décision.*",
 
+  /** Quatre chiffres pour me présenter. */
   kpis: [
     { value: 11, suffix: '', label: "missions de conseil dans l'énergie et le transport" },
-    { value: 3.2, digits: 1, suffix: '\u00a0Md€', label: 'de budget annuel alloué par modèle (SNCF Réseau)' },
-    { value: 100, prefix: '', suffix: '\u00a0M€', label: "d'encours comptables assainis à l'ONEE" },
-    { value: 60, suffix: '+', label: 'expérimentations de mobilité électrique analysées (Enedis)' },
+    { value: 5, suffix: '\u00a0ans', label: "d'expérience, dont 4 sur des projets de R&D" },
+    { value: 7, suffix: '', label: 'grands acteurs accompagnés, d’EDF à SNCF Réseau' },
+    { value: 3, suffix: '', label: 'langues de travail : français, espagnol, anglais' },
   ],
 
+  /** Méthode : chaque étape liste ses livrables, avec une icône plate ou le logo de l'outil. */
   method: [
     {
       n: '01', title: 'Le terrain',
-      text: "Je construis les indicateurs avec celles et ceux qui les utiliseront. Un chiffre que le terrain ne reconnaît pas ne sert à rien : je passe du temps en atelier, sur site, au téléphone avec les opérateurs.",
-      out: 'Livrable : un référentiel d’indicateurs écrit et validé',
+      text: "Avant la première ligne de code, je vais voir celles et ceux qui vivent le problème. Les indicateurs s'écrivent avec eux, pas pour eux.",
+      out: [{ icon: 'busts', label: 'Ateliers' }, { icon: 'pin', label: 'Visites de site' }, { icon: 'clipboard', label: 'Référentiel d’indicateurs' }],
     },
     {
       n: '02', title: 'Le modèle',
-      text: "Python, SQL, machine learning, économétrie ou simulation Monte Carlo : je choisis l'outil le plus simple qui répond à la question et j'affiche toujours son incertitude.",
-      out: 'Livrable : un modèle documenté, testé, réutilisable',
+      text: "L'outil le plus simple qui répond à la question, du tableur à la simulation. Chaque résultat sort avec sa marge d'erreur.",
+      out: [{ tool: 'python' }, { tool: 'excel' }, { tool: 'sql' }, { icon: 'die', label: 'Monte Carlo' }],
     },
     {
       n: '03', title: 'La synthèse',
-      text: "Un tableau de bord ou une note qui tient en une page, pensé pour la personne qui décide. Puis une passation propre : mode opératoire, code commenté, formation des équipes.",
-      out: 'Livrable : la décision, et les équipes autonomes',
+      text: "Une page pour la personne qui décide. Puis le code commenté et une formation, pour que l'équipe continue sans moi.",
+      out: [{ tool: 'powerbi' }, { icon: 'page', label: 'Note d’une page' }, { icon: 'cap', label: 'Formation' }],
     },
-  ],
+  ] as { n: string; title: string; text: string; out: ({ icon: FlatName; label: string } | { tool: ToolKey })[] }[],
 
   /** Accroche de la page À propos, mots-clés en gras. */
   lead: "Je travaille là où la **stratégie** rencontre la **donnée**. Depuis 2022, 11 missions de conseil pour 7 grands acteurs de l’**énergie** et du **transport**, après un poste de **data scientist** R&D chez EDF Renouvelables.",
@@ -276,5 +279,6 @@ export const site = {
     { q: 'Je suis une petite structure, est-ce pour moi ?', a: 'Oui. Le diagnostic express est pensé pour ça : cinq jours, un livrable clair, et vous décidez ensuite.' },
   ],
 
-  marquee: ['Python', 'Machine learning', 'Power BI', 'SQL', 'Monte Carlo', 'TCO', 'Trajectoires bas-carbone', 'Économétrie', 'Storytelling with Data', 'Fuzzy matching', 'ERA5', 'PMO'],
+  /** Bandeau de mots-clés : du plus parlant pour un décideur au plus technique. */
+  marquee: ['PMO', 'TCO', 'Storytelling', 'Tableaux de bord', 'Plans d’investissement', 'Trajectoires bas-carbone', 'Économétrie', 'IA', 'Power BI', 'Python', 'Monte Carlo'],
 }

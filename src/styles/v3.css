@@ -153,20 +153,63 @@ html { transition: background-color 0.35s var(--ease); }
 .endgame__fact .mono { display: block; color: #8a6a0b; margin-bottom: 4px; }
 .display-m { font-size: clamp(2.2rem, 4.6vw, 3.8rem); line-height: 0.95; letter-spacing: -0.05em; font-weight: 500; margin-top: 8px; }
 
+/* Bandeau des mini-jeux : une carte d'arcade, jaune, à pois, avec des jouets qui flottent. */
 .game-banner {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 24px 40px;
   align-items: center;
   margin-block: clamp(50px, 7vw, 100px);
-  padding-block: clamp(26px, 3.5vw, 44px);
-  border-block: 1px solid var(--line-2);
-  position: relative;
+  padding: clamp(28px, 4vw, 52px);
+  border-radius: 28px;
+  background: radial-gradient(rgba(43, 44, 48, 0.13) 1.4px, transparent 1.6px) 0 0 / 18px 18px, var(--gold);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--ink), 6px 6px 0 var(--ink);
 }
-.game-banner h3 { font-size: clamp(1.6rem, 3vw, 2.6rem); letter-spacing: -0.045em; margin: 8px 0 10px; max-width: 22ch; }
-.game-banner p:not(.mono) { color: var(--fg-2); max-width: 60ch; }
-.game-banner .mono { color: var(--hot); }
-@media (max-width: 720px) { .game-banner { grid-template-columns: 1fr; } }
+.game-banner__body { position: relative; z-index: 1; }
+.game-banner__kick { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 8px; border-radius: 999px; background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--ink); font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.game-banner h3 { font-size: clamp(2rem, 3.6vw, 3.1rem); line-height: 1; letter-spacing: -0.05em; margin: 16px 0 12px; max-width: 17ch; }
+.game-banner__body > p:last-child { color: var(--ink-2); max-width: 50ch; }
+.game-banner__toy { position: absolute; z-index: 0; rotate: var(--r); animation: toy-bob 3.4s ease-in-out infinite; pointer-events: none; }
+.game-banner__toy:nth-child(1) { left: 54%; top: 12%; }
+.game-banner__toy:nth-child(2) { right: 25%; top: 16%; }
+.game-banner__toy:nth-child(3) { right: 30%; bottom: 12%; }
+.game-banner__toy:nth-child(4) { left: 60%; bottom: 14%; }
+@keyframes toy-bob { 50% { transform: translateY(-9px); } }
+.game-banner__go {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 60px;
+  padding: 0 28px;
+  border-radius: 16px;
+  background: var(--deep);
+  color: var(--paper);
+  font-size: 1.08rem;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 2px var(--ink), 0 5px 0 var(--ink);
+  transition: transform 0.12s var(--ease), box-shadow 0.12s var(--ease);
+}
+.game-banner__go span { font-size: 0.85em; }
+.game-banner__go:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 2px var(--ink), 0 7px 0 var(--ink); }
+.game-banner__go:active { transform: translateY(4px); box-shadow: inset 0 0 0 2px var(--ink), 0 1px 0 var(--ink); }
+@media (prefers-reduced-motion: reduce) { .game-banner__toy { animation: none; } }
+@media (max-width: 720px) {
+  .game-banner { grid-template-columns: 1fr; gap: 20px; margin-block: 44px; padding: 24px 20px 22px; border-radius: 22px; box-shadow: inset 0 0 0 2px var(--ink), 4px 4px 0 var(--ink); }
+  .game-banner h3 { font-size: 2.1rem; margin-top: 18px; max-width: 12ch; }
+  .game-banner__toy img { width: 38px; height: 38px; }
+  .game-banner__toy:nth-child(1) { left: auto; right: 16px; top: 14px; }
+  .game-banner__toy:nth-child(2) { right: 22px; top: 64px; }
+  .game-banner__toy:nth-child(3) { right: 64px; top: 30px; bottom: auto; }
+  .game-banner__toy:nth-child(4) { display: none; }
+  .game-banner__go { width: 100%; }
+}
 
 /* ───────── Assistant ───────── */
 /* Strobi : un seul avatar. Fermé, il attend dans le coin ; ouvert, il saute au-dessus de la
@@ -213,6 +256,7 @@ html { transition: background-color 0.35s var(--ease); }
   transition: transform 0.2s var(--ease);
 }
 .chat-bot:hover .chat-bot__hint { transform: translateX(-3px); }
+.chat-bot { -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; outline: none; }
 .chat-bot:focus-visible { outline: 2px solid var(--hot); outline-offset: 4px; border-radius: 50%; }
 @media (max-width: 560px) { .chat-bot__hint { display: none; } .chat-bot { width: 64px; height: 64px; } }
 .chat {

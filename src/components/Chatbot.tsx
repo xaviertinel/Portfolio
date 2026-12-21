@@ -198,7 +198,7 @@ export function Chatbot() {
     if (open) {
       b.setFollowPointer(false)
       b.setLookAt([0, -0.35])
-      window.setTimeout(() => react('happy', 1800, 'bounce'), 380)
+      window.setTimeout(() => react('happy', 1800, 'spin'), 380)
     } else {
       b.setLookAt(null)
       b.setFollowPointer(true)

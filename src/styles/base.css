@@ -115,6 +115,8 @@ strong { font-weight: 600; }
 
 ::selection { background: var(--signal); color: var(--ink); }
 :focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+/* Pas de voile bleu au toucher sur mobile : chaque élément a ses propres états. */
+html { -webkit-tap-highlight-color: transparent; }
 
 /* ───────── Utilitaires ───────── */
 .shell { width: 100%; max-width: var(--max); margin-inline: auto; padding-inline: var(--pad); }

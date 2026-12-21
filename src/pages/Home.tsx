@@ -14,6 +14,8 @@ import { ProjectThumb } from '../components/ProjectThumb'
 import { RESOURCE_LIST } from './Resources'
 import { GameBanner, Kwh } from '../game/Game'
 import { AnimatedIcon, useAnimHost } from '../components/AnimatedIcon'
+import { Flat, type FlatName } from '../components/Fluent'
+import { ToolBadge } from '../components/Logos'
 
 const CLIENTS: OrgKey[] = ['edf', 'enedis', 'cre', 'onee', 'edfps']
 
@@ -24,8 +26,8 @@ function Hero() {
     <section className="hero" aria-labelledby="hero-title">
       <HeroLight />
       <div className="hero__meta shell mono">
-        <span>Data · Stratégie · Énergie</span>
-        <span>Défilez ↓</span>
+        <span>Data · IA · Stratégie · Énergie</span>
+        <span className="hide-sm">Défilez ↓</span>
       </div>
       <h1 id="hero-title" className="hero__name">
         <SplitTitle as="span" className="hero__line" delay={0.55}>{site.first}</SplitTitle>
@@ -36,7 +38,6 @@ function Hero() {
       </div>
       <div className="hero__bar shell">
         <div className="hero__who">
-          <span className="mono">Vous êtes</span>
           <AudienceSwitch />
         </div>
         <p key={audience} className="hero__pitch swap">{h.line}</p>
@@ -93,10 +94,10 @@ function Selected() {
   const list = projects.filter((p) => p.featured)
   const intro = (id: string) => (
     <>
-      <p className="mono label">(02) Projets choisis</p>
-      <h2 id={id} className="display">{list.length} projets phares,<br />une démo<br />pour chacun.</h2>
-      <p className="hscroll__lede">Chaque démo tourne sur des données publiques ou fictives, toujours signalées. Ouvrez celle qui vous parle.</p>
-      <Link to="/projets" className="link-arrow">Les {projects.length} projets →</Link>
+      <p className="mono label">(02) Projets</p>
+      <h2 id={id} className="display">Mes projets,<br />en version<br />jouable.</h2>
+      <p className="hscroll__lede">Touchez, faites glisser, lancez. Les données sont publiques ou fictives, et c'est toujours écrit.</p>
+      <Link to="/projets" className="link-arrow">Tous les projets →</Link>
     </>
   )
   useGSAP(() => {
@@ -171,7 +172,7 @@ function Method() {
       <div className="method__aside">
         <p className="mono label">(03) Méthode</p>
         <SplitTitle as="h2" id="method-title" className="display" onScroll>Terrain, modèle, synthèse.</SplitTitle>
-        <p className="method__lede">Trois temps, toujours dans cet ordre. C'est ce qui fait qu'un tableau de bord sert encore le lundi matin.</p>
+        <p className="method__lede">Le même ordre sur chaque mission, de la première réunion à la passation.</p>
         <Kwh id="home-methode" style={{ position: 'relative', marginTop: 24 }} />
       </div>
       <div className="method__steps">
@@ -182,7 +183,12 @@ function Method() {
             <span className="method__n">{m.n}</span>
             <h3 className="method__t">{m.title}</h3>
             <p>{m.text}</p>
-            <p className="mono method__out">{m.out}</p>
+            <p className="mono method__outl">Livrables</p>
+            <ul className="method__out" aria-label="Livrables">
+              {m.out.map((o) => 'tool' in o
+                ? <li key={o.tool}><ToolBadge id={o.tool} /></li>
+                : <li key={o.label}><span className="tool-badge"><Flat name={o.icon} size={18} /><span>{o.label}</span></span></li>)}
+            </ul>
           </li>
         ))}
         </ol>
@@ -195,17 +201,23 @@ function Paths() {
   return (
     <section className="paths" aria-label="Deux parcours">
       <Link to="/a-propos" className="paths__half" data-cursor="Parcours">
-        <span className="mono">Vous recrutez</span>
-        <span className="paths__big">Le parcours,<br />le CV, les preuves.</span>
+        <span className="paths__big">Vous recrutez</span>
+        <span className="paths__sub">Parcours, CV et projets</span>
         <span className="paths__arrow" aria-hidden="true">→</span>
       </Link>
       <Link to="/missions" className="paths__half paths__half--alt" data-cursor="Offres">
-        <span className="mono">Vous avez un projet</span>
-        <span className="paths__big">Quatre offres,<br />un estimateur, 48 h.</span>
+        <span className="paths__big">Vous avez un projet</span>
+        <span className="paths__sub">Quatre offres, réponse sous 48 h</span>
         <span className="paths__arrow" aria-hidden="true">→</span>
       </Link>
     </section>
   )
+}
+
+/** Une icône plate par outil et par article, à la place des numéros. */
+const ICONS: Record<string, FlatName> = {
+  palettes: 'palette', visuel: 'chart', modele: 'crystal', dessin: 'pencil', diagnostic: 'stethoscope', prompt: 'speech',
+  'impact-energie-vivant': 'seedling', 'je-suis-un-kwh': 'bolt', 'quiz-type-energie': 'question', 'carte-monde-energie': 'globe',
 }
 
 function FreeStuff() {
@@ -213,16 +225,16 @@ function FreeStuff() {
     <section className="free shell" aria-labelledby="free-title">
       <div className="free__head">
         <p className="mono label">(04) En libre accès</p>
-        <SplitTitle as="h2" id="free-title" className="display" onScroll>Gratuit, sans inscription.</SplitTitle>
+        <SplitTitle as="h2" id="free-title" className="display" onScroll>Ressources gratuites.</SplitTitle>
       </div>
       <div className="free__cols">
         <div>
           <p className="mono free__h">Outils</p>
           <ul className="rows">
-            {RESOURCE_LIST.slice(0, 6).map((r, i) => (
+            {RESOURCE_LIST.slice(0, 6).map((r) => (
               <li key={r.id}>
                 <Link to={`/ressources/${r.id}`} className="row" data-cursor="Utiliser">
-                  <span className="row__n mono">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="row__n"><Flat name={ICONS[r.id] ?? 'bulb'} size={26} /></span>
                   <span className="row__t">{r.title}</span>
                   <span className="row__h mono">{r.tag}</span>
                 </Link>
@@ -234,10 +246,10 @@ function FreeStuff() {
           <Kwh id="home-articles" style={{ top: -8, right: 0 }} />
           <p className="mono free__h">Articles</p>
           <ul className="rows">
-            {articles.map((a, i) => (
+            {articles.map((a) => (
               <li key={a.slug}>
                 <Link to={`/articles/${a.slug}`} className="row" data-cursor="Lire">
-                  <span className="row__n mono">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="row__n"><Flat name={ICONS[a.slug] ?? 'memo'} size={26} /></span>
                   <span className="row__t">{a.title}</span>
                   <span className="row__h mono">{a.kind} · {a.minutes} min</span>
                 </Link>
@@ -260,7 +272,7 @@ export default function Home() {
       <Method />
       <GameBanner />
       <Marquee speed={40} className="tagline-marquee" reverse>
-        {site.marquee.map((m) => <span key={m} className="tagline-marquee__item">{m}<span className="star" aria-hidden="true">✳</span></span>)}
+        {site.marquee.map((m) => <span key={m} className="tagline-marquee__item">{m}<span className="star" aria-hidden="true">·</span></span>)}
       </Marquee>
       <Paths />
       <FreeStuff />
