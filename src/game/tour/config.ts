@@ -103,7 +103,7 @@ export const STEPS: Step[] = [
   {
     id: 'traversee', name: 'Traversée', icon: 'frog', endless: false,
     rule: 'Aidez la grenouille à traverser la route.',
-    intro: 'Quatrième jeu. Touchez l’écran pour sauter. Évitez ce qui roule, passez par les rondins et les nénuphars.',
+    intro: 'Quatrième jeu. Touchez l’écran pour sauter. Évitez ce qui roule !',
     to: '/articles/impact-energie-vivant', page: 'L’énergie et le vivant', pageIcon: 'seedling',
     arrive: 'Routes, lignes, barrages : le vivant traverse nos infrastructures tous les jours. Dans cet article, Xavier passe chaque filière en revue, son impact sur la biodiversité et les mesures qui marchent.',
     visit: 'Il écrit, aussi. Cet article passe en revue chaque filière d’énergie, son impact sur la biodiversité et les mesures qui marchent. Six minutes de lecture.',

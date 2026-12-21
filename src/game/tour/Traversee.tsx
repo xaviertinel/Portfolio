@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import type { GameProps } from './types'
 import { CFG, type Lane, type Look } from './config'
 
@@ -64,8 +64,6 @@ const FROG_DEAD: Record<string, string> = { ...FROG_C, l: '#f0a090', g: '#e7735f
 export default function Traversee({ say, end }: GameProps) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const st = useRef({ movers: lay(), row: 0, x: Math.floor(COLS / 2), from: 0, t: 1, queued: false, cam: 0, dead: 0, wet: false, over: false })
-  const [row, setRow] = useState(0)
-  const [tries, setTries] = useState(1)
   const triesRef = useRef(1)
 
   const jump = () => {
@@ -109,7 +107,7 @@ export default function Traversee({ say, end }: GameProps) {
     const die = (why: string, wet = false) => {
       const s = st.current
       s.dead = 0.5; s.wet = wet
-      triesRef.current += 1; setTries(triesRef.current)
+      triesRef.current += 1
       say(why, 'confused')
     }
     const onBoard = (k: number, x: number) => {
@@ -126,14 +124,13 @@ export default function Traversee({ say, end }: GameProps) {
       LANES.forEach((l, k) => { if (l.kind !== 'grass') s.movers[k].forEach((m) => { m.x = wrap(m.x + l.speed * l.dir * dt, spanOf(l)) }) })
       if (s.dead > 0) {
         s.dead -= dt
-        if (s.dead <= 0) { s.row = 0; s.from = 0; s.t = 1; s.x = Math.floor(COLS / 2); s.queued = false; setRow(0) }
+        if (s.dead <= 0) { s.row = 0; s.from = 0; s.t = 1; s.x = Math.floor(COLS / 2); s.queued = false }
         return
       }
       if (s.over) return
       if (s.t < 1) {
         s.t = Math.min(1, s.t + dt / HOP)
         if (s.t >= 1) {
-          setRow(s.row)
           if (s.row >= GOAL) {
             s.over = true
             say(triesRef.current === 1 ? 'Du premier coup ! La grenouille vous remercie.' : 'Arrivée ! La grenouille vous remercie.', 'excited', 'spin')
@@ -302,7 +299,6 @@ export default function Traversee({ say, end }: GameProps) {
 
   return (
     <div className="tv">
-      <div className="duel__score"><p className="mono">Rang <b>{Math.min(row, GOAL)}</b> / {GOAL} · essai {tries}</p></div>
       <canvas ref={canvas} className="tv__cv" width={W} height={H} role="img" aria-label="Traversée : touchez l’écran pour faire sauter la grenouille vers l’avant" />
     </div>
   )

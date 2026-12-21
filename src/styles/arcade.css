@@ -374,3 +374,4 @@ html.has-guide .chat-bot, html.has-guide .chat { display: none !important; }
 .wd__kb { margin-inline: 0; }
 .wd__k { min-width: 0; height: clamp(50px, 7.6dvh, 60px); }
 .tv__cv { width: min(100%, calc((100dvh - 300px) * 144 / 192)); }
+.tv__cv { width: min(100%, calc((100dvh - 215px) * 144 / 192)); }
