@@ -207,6 +207,26 @@ export function Chatbot() {
   }, [open])
 
   useEffect(() => { list.current?.scrollTo({ top: list.current.scrollHeight, behavior: 'smooth' }) }, [msgs, busy])
+  // Mobile : le clavier réduit la zone visible. On cale la fenêtre au-dessus de lui
+  // (visualViewport), en version compacte, pour garder la conversation et le champ à l'écran.
+  const [kb, setKb] = useState(false)
+  useEffect(() => {
+    const vv = window.visualViewport
+    if (!open || !vv) return
+    const root = document.documentElement
+    const fit = () => {
+      const hidden = Math.max(0, window.innerHeight - vv.height - vv.offsetTop)
+      root.style.setProperty('--vvh', `${vv.height}px`)
+      root.style.setProperty('--kb', `${hidden}px`)
+      const on = vv.height < window.innerHeight * 0.78
+      setKb(on)
+      if (on) window.setTimeout(() => list.current?.scrollTo({ top: list.current.scrollHeight }), 60)
+    }
+    fit()
+    vv.addEventListener('resize', fit)
+    vv.addEventListener('scroll', fit)
+    return () => { vv.removeEventListener('resize', fit); vv.removeEventListener('scroll', fit); root.style.removeProperty('--vvh'); root.style.removeProperty('--kb'); setKb(false) }
+  }, [open])
   useEffect(() => {
     // Panneau non modal : Échap ferme et rend le focus au bouton qui l'a ouvert.
     const k = (e: KeyboardEvent) => {
@@ -253,7 +273,7 @@ export function Chatbot() {
       <button
         ref={btn}
         type="button"
-        className={`chat-bot${open ? ' is-open' : ''}`}
+        className={`chat-bot${open ? ' is-open' : ''}${kb ? ' is-kb' : ''}`}
         onClick={() => (open ? react('laughing', 1600, 'spin') : setOpen(true))}
         onMouseEnter={() => !open && react('curious', 1400)}
         aria-expanded={open}
@@ -264,7 +284,7 @@ export function Chatbot() {
         <span ref={stage} className="chat-bot__stage" aria-hidden="true" />
         {!open && <span className="chat-bot__hint">{t('Une question ?')}</span>}
       </button>
-      <section id="chat" className={`chat${open ? ' is-open' : ''}`} aria-label="Assistant" aria-hidden={!open} {...(!open && { inert: '' })} data-lenis-prevent>
+      <section id="chat" className={`chat${open ? ' is-open' : ''}${kb ? ' is-kb' : ''}`} aria-label="Assistant" aria-hidden={!open} {...(!open && { inert: '' })} data-lenis-prevent>
         <header className="chat__head">
           <strong>Bola</strong>
           <span className="mono">Assistant · {aiAvailable() ? 'IA' : 'réponses du site'}</span>
@@ -285,7 +305,7 @@ export function Chatbot() {
         <form className="chat__form" onSubmit={submit}>
           <input ref={field} value={q} onChange={(e) => { setQ(e.target.value); if (!busy && bot.current?.getState().state !== 'listening') react('listening', 0) }} placeholder="Votre question…" aria-label="Votre question" maxLength={400} tabIndex={open ? 0 : -1} />
           {open && <Dictation compact value={q} onText={setQ} onStart={() => { if (!busy) react('listening', 0) }} />}
-          <button type="submit" className="btn btn--ink btn--sm chat__send" aria-label="Envoyer" tabIndex={open ? 0 : -1}><Icon name="arrow" size={18} weight="bold" /></button>
+          <button type="submit" className="btn btn--ink btn--sm chat__send" aria-label="Envoyer" disabled={!q.trim() || busy} tabIndex={open ? 0 : -1}><Icon name="arrow" size={18} weight="bold" /></button>
         </form>
       </section>
     </>

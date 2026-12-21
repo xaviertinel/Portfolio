@@ -87,10 +87,8 @@ export function Dictation({ value, onText, compact = false, onStart }: { value: 
         <Icon name={on ? 'stop' : 'mic'} size={compact ? 16 : 18} weight={on ? 'fill' : 'regular'} />
         {!compact && <span>{on ? 'J’écoute…' : 'Dicter'}</span>}
       </button>
-      {compact ? (
-        <button type="button" className="dict__cycle mono" onClick={() => pickLang(ORDER[(ORDER.indexOf(lang) + 1) % ORDER.length])}
-          aria-label={`Langue de la dictée : ${LABEL[lang]}. Changer`} title="Langue de la dictée">{LABEL[lang]}</button>
-      ) : (
+      {/* Version compacte (chat) : la dictée suit la langue du site, sans sélecteur. */}
+      {!compact && (
         <div className="dict__langs" role="group" aria-label="Langue de la dictée">
           {ORDER.map((l) => (
             <button key={l} type="button" aria-pressed={lang === l} onClick={() => pickLang(l)}>{LABEL[l]}</button>
