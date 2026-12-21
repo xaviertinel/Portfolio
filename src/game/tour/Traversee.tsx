@@ -220,7 +220,7 @@ export default function Traversee({ say, end }: GameProps) {
           return
         }
         if (s.dead > 0 && Math.floor(now / 90) % 2 === 0) return // il clignote après un choc
-        sprite(BUNNY_SMALL, BUNNY_PAL, fx + 1, fy + 1 - lift)
+        sprite(BUNNY_SMALL, BUNNY_PAL, fx + 2, fy - 4 - lift)
       }
       /** Un arbre de la forêt : sapin ou feuillu, selon la case. */
       const tree = (x: number, y: number, h: number) => {

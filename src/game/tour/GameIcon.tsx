@@ -37,8 +37,8 @@ export default function GameIcon({ id }: { id: string }) {
       )
     case 'traversee': // le lapin, de face
       return (
-        <svg width={34} height={34} viewBox="0 0 20 20" shapeRendering="crispEdges" aria-hidden>
-          {BUNNY_FACE.flatMap((row, y) => [...row].map((c, x) => c === '.' ? null : <rect key={`${x}-${y}`} x={x} y={y + 0.5} width={1.04} height={1.04} fill={BUNNY_PAL[c]} />))}
+        <svg width={34} height={34} viewBox="0 -1.5 16 16" shapeRendering="crispEdges" aria-hidden>
+          {BUNNY_FACE.flatMap((row, y) => [...row].map((c, x) => c === '.' ? null : <rect key={`${x}-${y}`} x={x} y={y} width={1.04} height={1.04} fill={BUNNY_PAL[c]} />))}
         </svg>
       )
     case 'mot': // une ligne de lettres : verte, jaune, grise
