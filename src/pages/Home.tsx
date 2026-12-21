@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { site } from '../data/site'
 import { projects } from '../data/projects'
@@ -42,10 +42,10 @@ function Hero() {
         </div>
         <p key={audience} className="hero__pitch swap">{h.line}</p>
         <div key={`c-${audience}`} className="hero__ctas swap">
-          <Magnetic><HeroCta to={h.cta.to} label={h.cta.label} /></Magnetic>
+          <Magnetic><HeroCta to={h.cta.to} label={<Lbl full={h.cta.label} short={h.cta.short} />} /></Magnetic>
           {'cv' in h.alt
-            ? <Link className="btn btn--line" to="/cv">{h.alt.label} ↓</Link>
-            : <Link className="btn btn--line" to={h.alt.to}>{h.alt.label}</Link>}
+            ? <Link className="btn btn--line" to="/cv"><Lbl full={h.alt.label} short={h.alt.short} /> ↓</Link>
+            : <Link className="btn btn--line" to={h.alt.to}><Lbl full={h.alt.label} short={h.alt.short} /></Link>}
         </div>
       </div>
     </section>
@@ -280,7 +280,12 @@ export default function Home() {
   )
 }
 
-function HeroCta({ to, label }: { to: string; label: string }) {
+/** Libellé long sur grand écran, court sur mobile (les boutons y partagent la ligne avec Strobi). */
+function Lbl({ full, short }: { full: string; short: string }) {
+  return <><span className="lbl-full">{full}</span><span className="lbl-short">{short}</span></>
+}
+
+function HeroCta({ to, label }: { to: string; label: ReactNode }) {
   const { ref, host } = useAnimHost()
   return (
     <Link to={to} className="btn btn--ink btn--ico" data-cursor="Go" {...host}>

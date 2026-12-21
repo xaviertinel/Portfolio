@@ -31,20 +31,20 @@ export const site = {
     recruteur: {
       kicker: 'Pour les recruteurs',
       line: "Ingénieur Centrale, consultant et data scientist : je parle aussi bien aux opérateurs de terrain qu'au comité de direction.",
-      cta: { label: 'Voir le parcours', to: '/a-propos' },
-      alt: { label: 'Télécharger le CV', cv: true },
+      cta: { label: 'Voir le parcours', short: 'Le parcours', to: '/a-propos' },
+      alt: { label: 'Télécharger le CV', short: 'Le CV', cv: true },
     },
     client: {
       kicker: 'Pour les entreprises',
       line: "Vous avez des données énergie et une décision à prendre ? J'en fais un outil clair, en quelques semaines.",
-      cta: { label: 'Voir les offres', to: '/missions' },
-      alt: { label: 'Décrire mon projet', to: '/contact?sujet=mission' },
+      cta: { label: 'Voir les offres', short: 'Les offres', to: '/missions' },
+      alt: { label: 'Décrire mon projet', short: 'Mon projet', to: '/contact?sujet=mission' },
     },
     curieux: {
       kicker: 'Pour les curieux',
       line: "J'explore l'énergie avec des données, des jeux et des articles. Tout est interactif, rien n'est à vendre.",
-      cta: { label: 'Jouer avec les démos', to: '/projets' },
-      alt: { label: 'Outils gratuits', to: '/ressources' },
+      cta: { label: 'Jouer avec les démos', short: 'Les démos', to: '/projets' },
+      alt: { label: 'Outils gratuits', short: 'Outils gratuits', to: '/ressources' },
     },
   } satisfies Record<Audience, unknown>,
 
