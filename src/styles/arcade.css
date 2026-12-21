@@ -362,3 +362,14 @@ html.has-guide .chat-bot, html.has-guide .chat { display: none !important; }
 .arcade__lvltext span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.8rem; }
 .arcade__lvlicon svg { width: 38px; height: 38px; }
 .tv__cv { width: min(100%, calc((100dvh - 290px) * 144 / 192)); aspect-ratio: 144 / 192; }
+/* Le mot : tout tient sur un écran de téléphone, clavier large. */
+.wd { gap: 12px; }
+.wd__grid { width: min(100%, 290px, 34dvh); gap: 6px; }
+.wd__row { gap: 6px; }
+.wd__cell { border-radius: 8px; font-size: clamp(1.2rem, 5.5vw, 1.6rem); }
+.wd__kb { gap: 7px; margin-inline: -6px; }
+.wd__kr { gap: 5px; }
+.wd__k { max-width: none; height: clamp(48px, 7dvh, 58px); font-size: 1.15rem; border-radius: 9px; }
+.wd__k.is-wide { max-width: none; flex: 1.6; font-size: 0.95rem; }
+.wd__kb { margin-inline: 0; }
+.wd__k { min-width: 0; height: clamp(50px, 7.6dvh, 60px); }

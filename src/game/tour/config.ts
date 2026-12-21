@@ -111,7 +111,7 @@ export const STEPS: Step[] = [
   {
     id: 'mot', name: 'Le mot', icon: 'speech', endless: false,
     rule: 'Trouvez le mot de 5 lettres.',
-    intro: 'Dernier jeu. Trouvez le mot de 5 lettres en 6 essais. Vert : bonne lettre, bonne place. Jaune : bonne lettre, mauvaise place.',
+    intro: 'Dernier jeu, 6 essais. Vert : bien placée. Jaune : mal placée.',
     to: '/contact', page: 'Contact', pageIcon: 'handshake',
     arrive: 'Tour terminé, bravo ! Il reste le plus simple : écrire à Xavier. Un poste, une mission ou une simple question, il répond sous 48 h.',
     visit: 'Fin de la visite. Un poste, une mission ou une simple question : écrivez-lui ici, il répond sous 48 h.',
