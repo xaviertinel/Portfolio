@@ -82,6 +82,15 @@ export function Arcade() {
     calm.current = window.setTimeout(() => { try { bot.current?.setState('idle') } catch { /* rien */ } }, 2600)
   }, [])
 
+  // Un toucher sur Bola : il rit et tourne sur lui-même.
+  const tickle = () => {
+    const b = bot.current
+    if (!b) return
+    window.clearTimeout(calm.current)
+    try { b.setState('laughing'); b.poke('spin') } catch { /* rien */ }
+    calm.current = window.setTimeout(() => { try { bot.current?.setState('idle') } catch { /* rien */ } }, 1600)
+  }
+
   useEffect(() => {
     if (!open) return
     if (screen === 'home') say(won >= STEPS.length ? 'Cinq sur cinq ! Rejouez celui que vous voulez.' : won ? `Étape ${won + 1} sur 5. On continue ?` : 'Cinq mini-jeux. Chacun réussi vous ouvre une page, et je vous la présente.', 'happy', 'bounce')
@@ -130,7 +139,9 @@ export function Arcade() {
           </header>
 
           <div className="arcade__strobi">
-            <div ref={stage} className="arcade__bot" />
+            <button type="button" className="arcade__tickle" onClick={tickle} aria-label="Chatouiller Bola" data-cursor="Chatouiller">
+              <div ref={stage} className="arcade__bot" />
+            </button>
             <p className="arcade__bubble" aria-live="polite">{line}</p>
           </div>
 
@@ -158,8 +169,8 @@ export function Arcade() {
                   <span className="mono">Jeu {lvl + 1} / 5</span> {S.name}
                   {unlocked && (
                     <span className="duel__ok" role="status">
-                      <b>Objectif atteint !</b>
-                      <button type="button" onClick={() => visit(lvl)}>Découvrir la page →</button>
+                      <b>Bravo !</b>
+                      <button type="button" onClick={() => visit(lvl)}>Voir la page →</button>
                     </span>
                   )}
                 </div>

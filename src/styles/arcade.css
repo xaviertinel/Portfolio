@@ -339,3 +339,10 @@ html.has-guide .chat-bot, html.has-guide .chat { display: none !important; }
   .hero__meta > span { white-space: nowrap; }
   .hero__visit { height: 30px; padding-right: 11px; font-size: 0.66rem; gap: 6px; }
 }
+/* Badge d'objectif : sur la ligne du titre, aligné avec lui. */
+.duel .duel__title { display: flex; align-items: center; flex-wrap: nowrap; gap: 10px; min-height: 40px; }
+.duel .duel__title > .mono { flex: none; }
+.duel .duel__ok { flex: none; margin-left: auto; padding: 3px 3px 3px 12px; font-size: 0.78rem; white-space: nowrap; }
+.duel .duel__ok button { height: 30px; padding: 0 12px; white-space: nowrap; }
+.arcade__tickle { display: block; padding: 0; background: none; border-radius: 50%; flex: none; -webkit-tap-highlight-color: transparent; user-select: none; outline: none; cursor: pointer; }
+.arcade__tickle:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }

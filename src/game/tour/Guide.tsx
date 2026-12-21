@@ -76,7 +76,13 @@ export function Guide({ openGame }: { openGame: (step: number) => void }) {
   const tag = `${g.mode === 'game' ? 'Tour en jeux' : 'Visite guidée'} · ${g.step + 1} / ${STEPS.length}`
 
   const show = here && open
-  const toggle = () => (here ? setOpen((o) => !o) : navigate(step.to))
+  const toggle = () => {
+    // Bola rit et tourne quand on le touche, puis la bulle s'ouvre ou se range.
+    try { bot.current?.setState('laughing'); bot.current?.poke('spin') } catch { /* rien */ }
+    window.setTimeout(() => { try { bot.current?.setState('happy') } catch { /* rien */ } }, 1600)
+    if (here) setOpen((o) => !o)
+    else navigate(step.to)
+  }
 
   return (
     <div className={`guide${show ? ' is-open' : ''}`} role="region" aria-label={g.mode === 'game' ? 'Tour en jeux' : 'Visite guidée'}>
