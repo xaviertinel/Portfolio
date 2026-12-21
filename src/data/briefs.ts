@@ -77,8 +77,8 @@ export const briefs: Record<string, Brief> = {
   },
   mathware: {
     problem: 'Faire **aimer les maths** sans exercices, en **quelques secondes** par jeu.',
-    steps: ['Boucle de jeu immédiate, sans configuration', 'Micro-jeux enchaînés, de plus en plus rapides', 'Moteur canvas en JavaScript pur, 23 Ko'],
+    steps: ['Une consigne, un geste, quelques secondes', 'Douze mini-jeux enchaînés, de plus en plus vite', 'La solution expliquée après chaque manche'],
     outcome: 'Un jeu qui se prend en main en **trois secondes** et **se rejoue** sans y penser.',
-    tryIt: 'Lancez une partie : un doigt ou la souris suffit.',
+    tryIt: 'Lancez une partie : le jeu s’ouvre en plein écran, un doigt ou la souris suffit.',
   },
 }

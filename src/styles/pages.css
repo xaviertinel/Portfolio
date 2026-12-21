@@ -248,24 +248,32 @@ select.field { cursor: pointer; }
 .lever__name { font-weight: 500; }
 .lever__meta { font-family: var(--mono); font-size: 0.72rem; opacity: 0.7; }
 
-.mathware__frame { width: 100%; aspect-ratio: 3 / 2; border: 0; background: #150b2e; }
-.mathware__start {
-  width: 100%;
-  aspect-ratio: 3 / 2;
-  max-height: 70vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  background: var(--deep);
-  color: var(--paper);
-  transition: background 0.4s;
+/* Tac au tac : affiche puis plein écran */
+.tat__poster {
+  position: relative; overflow: hidden; width: 100%; min-height: min(72vh, 560px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+  padding: 48px 20px; border-radius: 22px; text-align: center; color: #f6f1e7;
+  background: radial-gradient(120% 90% at 50% 0%, hsl(248 45% 30%), hsl(248 42% 17%) 62%, hsl(248 40% 12%));
+  font-family: 'Bricolage Grotesque Variable', var(--sans), system-ui, sans-serif;
 }
-.mathware__start:hover { background: #15288a; }
-.mathware__glyphs { font-size: clamp(1.4rem, 4vw, 3rem); letter-spacing: 0.4em; color: var(--gold); text-transform: none; }
-.mathware__play { font-size: clamp(2rem, 5vw, 4.4rem); letter-spacing: -0.05em; font-weight: 500; }
-.mathware__start .mono:last-child { color: rgba(241, 239, 233, 0.62); }
+.tat__poster::before { content: ''; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.08) 1px, transparent 1.3px); background-size: 24px 24px; pointer-events: none; }
+.tat__glyphs { position: absolute; inset: 0; pointer-events: none; }
+.tat__glyphs i { position: absolute; font-style: normal; font-weight: 800; font-size: clamp(1.4rem, 3vw, 2.4rem); color: rgba(255, 197, 61, .22);
+  animation: tat-float 6s calc(var(--i) * -.5s) ease-in-out infinite alternate; }
+.tat__logo { position: relative; display: flex; flex-direction: column; align-items: center; font-size: clamp(3.4rem, 12vw, 7rem); font-weight: 800; letter-spacing: -.065em; line-height: .84; }
+.tat__logo span:first-child { transform: rotate(-4deg); }
+.tat__logo span:last-child { color: #ffc53d; transform: rotate(3deg) translateX(.18em); }
+.tat__tag { position: relative; max-width: 32ch; font-size: clamp(1rem, 2.2vw, 1.25rem); line-height: 1.35; opacity: .9; }
+.tat__play { position: relative; display: inline-flex; align-items: center; gap: 12px; min-height: 58px; padding: 0 28px; border-radius: 999px; background: #ffc53d; color: #2b2c30; font-weight: 800; font-size: 1.2rem; box-shadow: 0 6px 0 #d39a12; transition: transform .12s, box-shadow .12s; }
+.tat__play i { font-style: normal; transition: transform .2s; }
+.tat__poster:hover .tat__play i { transform: translateX(4px); }
+.tat__poster:active .tat__play { transform: translateY(4px); box-shadow: 0 2px 0 #d39a12; }
+.tat__meta { position: relative; font-size: .82rem; opacity: .6; }
+.tat-ov { position: fixed; inset: 0; z-index: 2000; width: 100vw; height: 100vh; height: 100dvh; background: hsl(248 42% 14%); animation: tat-in .3s cubic-bezier(.2,.8,.2,1) both; }
+.tat-ov__frame { display: block; width: 100%; height: 100%; border: 0; }
+@keyframes tat-float { to { transform: translateY(-14px) rotate(8deg); } }
+@keyframes tat-in { from { opacity: 0; transform: scale(.97); } }
+@media (prefers-reduced-motion: reduce) { .tat__glyphs i, .tat-ov { animation: none; } }
 
 /* ════════ Recruteurs ════════ */
 .recruit__intro { display: grid; grid-template-columns: 5fr 6fr; gap: clamp(32px, 5vw, 90px); align-items: start; }

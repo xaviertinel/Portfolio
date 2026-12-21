@@ -1,23 +1,72 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { lockScroll } from '../lib/motion'
 
-/** Le vrai MathWare, intégré tel quel (build statique dans public/mathware). */
+const GLYPHS = ['⋰', '↗', '∠', 'x̄', '◔', '△', 'ℙ', '≷', '…', '⚖', '◐', '▦']
+
+/** Tac au tac : une affiche, puis le jeu en plein écran (build statique dans public/mathware). */
 export default function MathGame() {
-  const [on, setOn] = useState(false)
+  const [open, setOpen] = useState(false)
+  const ov = useRef<HTMLDivElement>(null)
+  const frame = useRef<HTMLIFrameElement>(null)
   const src = `${import.meta.env.BASE_URL}mathware/index.html`
+
+  const close = () => {
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {})
+    setOpen(false)
+  }
+
+  const launch = () => {
+    setOpen(true)
+    // Le plein écran doit être demandé pendant le clic.
+    requestAnimationFrame(() => {
+      const el = ov.current as (HTMLDivElement & { webkitRequestFullscreen?: () => void }) | null
+      if (!el) return
+      if (el.requestFullscreen) el.requestFullscreen({ navigationUI: 'hide' }).catch(() => {})
+      else el.webkitRequestFullscreen?.()
+    })
+  }
+
+  useEffect(() => {
+    if (!open) return
+    lockScroll(true)
+    const onMsg = (e: MessageEvent) => { if (e.data?.type === 'mathware:close') close() }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close() }
+    window.addEventListener('message', onMsg)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      lockScroll(false)
+      window.removeEventListener('message', onMsg)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
   return (
-    <div className="demo mathware">
-      {on ? (
-        <iframe className="mathware__frame" src={src} title="MathWare, mini-jeux de mathématiques" allow="autoplay" />
-      ) : (
-        <button type="button" className="mathware__start" onClick={() => setOn(true)} data-cursor="Jouer">
-          <span className="mathware__glyphs mono" aria-hidden="true">π √2 e i φ ∞</span>
-          <span className="mathware__play">Lancer MathWare</span>
-          <span className="mono">8 micro-jeux · 4 vies · le son peut être activé</span>
-        </button>
+    <div className="demo tat">
+      <button type="button" className="tat__poster" onClick={launch} data-cursor="Jouer">
+        <span className="tat__glyphs" aria-hidden="true">
+          {GLYPHS.map((g, i) => (
+            <i key={i} style={{ ['--i' as string]: i, left: `${6 + ((i * 37) % 86)}%`, top: `${6 + ((i * 53) % 84)}%` }}>{g}</i>
+          ))}
+        </span>
+        <span className="tat__logo"><span>Tac</span><span>au tac</span></span>
+        <span className="tat__tag">12 mini-jeux de maths de quelques secondes, de plus en plus vite.</span>
+        <span className="tat__play">Jouer en plein écran <i aria-hidden="true">→</i></span>
+        <span className="tat__meta">4 vies · un doigt ou la souris · avec le son</span>
+      </button>
+      {open && createPortal(
+        <div className="tat-ov" ref={ov} role="dialog" aria-modal="true" aria-label="Tac au tac">
+          <iframe
+            ref={frame}
+            className="tat-ov__frame"
+            src={src}
+            title="Tac au tac, mini-jeux de mathématiques"
+            allow="autoplay; fullscreen"
+            onLoad={() => frame.current?.focus()}
+          />
+        </div>,
+        document.body,
       )}
-      <p className="demo__legend">
-        <a href={src} target="_blank" rel="noreferrer">Ouvrir en plein écran ↗</a>
-      </p>
     </div>
   )
 }
