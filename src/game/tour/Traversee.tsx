@@ -1,51 +1,49 @@
 import { useEffect, useRef, useState } from 'react'
 import type { GameProps } from './types'
-import { CFG, type Lane } from './config'
+import { CFG, type Lane, type Look } from './config'
 
 // ────────────────────────────────────────────────────────────────
 //  Traversée : une grenouille, un seul geste. Toucher l'écran (ou
 //  Espace / flèche haut) la fait sauter d'une case vers l'avant.
-//  Elle ne va ni à gauche ni à droite : seuls les rondins la
-//  déportent. Voitures : on repart du début. Eau sans rondin : idem.
-//  Rendu en pixel art : la scène est dessinée en basse définition,
-//  cisaillée colonne par colonne (vue en biais), puis agrandie.
+//  Elle ne va ni à gauche ni à droite : seuls les rondins et les
+//  nénuphars la déportent. Routes, piste cyclable, voie ferrée et
+//  rivière ; un faux pas, et elle repart du début.
+//  Rendu : petits voxels en vue de trois quarts (dessus + face avant),
+//  dessinés en basse définition puis agrandis sans lissage.
 // ────────────────────────────────────────────────────────────────
 
 const { cols: COLS, hop: HOP, lanes: LANES } = CFG.traversee
 const GOAL = LANES.length // la rangée d'arrivée
-const C = 12 // taille d'une case, en pixels de la scène
+const C = 16 // une case, en pixels de la scène
 const VIEW = COLS + 2 // une colonne de décor de chaque côté
-const W = VIEW * C // 108 px de large
-const H = 15 * C // 15 rangées visibles
-const PAD = 24 // marge du tampon, pour le cisaillement
-const SHEAR = 0.28 // pente des voies : la vue en biais
-const SPAN = VIEW + 5 // un véhicule sorti d'un côté revient de l'autre
+const W = VIEW * C // 144 px
+const ROWS = 12
+const H = ROWS * C // 192 px
 
 type Mover = { x: number }
-const lay = () => LANES.map((l) => (l.kind === 'grass' ? [] : Array.from({ length: l.count }, (_, i): Mover => ({ x: (i * SPAN) / l.count + Math.random() * 1.2 - 3 }))))
-const wrap = (x: number) => ((((x + 3) % SPAN) + SPAN) % SPAN) - 3
+const spanOf = (l: Lane) => (l.kind === 'grass' ? 1 : VIEW + 5 + (l.gap ?? 0))
+const lay = () => LANES.map((l) => (l.kind === 'grass' ? [] : Array.from({ length: l.count }, (_, i): Mover => ({ x: (i * spanOf(l)) / l.count + Math.random() * 1.5 - 3 }))))
+const wrap = (x: number, span: number) => ((((x + 3) % span) + span) % span) - 3
+const hash = (a: number, b: number) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n) }
 
-// Palette : herbe, route, eau, bois, grenouille.
-const P = {
-  grass: ['#86c95b', '#7abd51'], grassDark: '#5f9c3e', road: '#4b4f5c', roadLine: '#d8d6cf', water: '#5bc2e6', waterLight: '#9be0f5',
-  wood: '#9a6340', woodTop: '#b97b52', trunk: '#6b4a32', leaf: '#5aa83c', leafTop: '#79c653',
-  frog: '#4fb33a', frogTop: '#6fd157', frogDark: '#2f7d22', eye: '#ffffff', pupil: '#1f2024', shadow: 'rgba(0,0,0,0.22)',
-  cars: [['#e0533d', '#f07a62'], ['#f2b632', '#ffd25c'], ['#6f86e8', '#94a7f5'], ['#ef7fb1', '#f7a3c9']],
-  goal: ['#f1efe9', '#2b2c30'],
-}
-
-/** Une boîte vue en biais : face avant sombre, dessus clair. Coordonnées de la scène. */
-function box(g: CanvasRenderingContext2D, x: number, y: number, w: number, d: number, h: number, side: string, top: string) {
-  g.fillStyle = side; g.fillRect(Math.round(x), Math.round(y + d - h), Math.round(w), Math.round(h))
-  g.fillStyle = top; g.fillRect(Math.round(x), Math.round(y - h), Math.round(w), Math.round(d))
+// Palette d'inspiration urbaine, en aplats.
+const K = {
+  grass: ['#93d46c', '#88cb61'], tuft: '#6fb24c', flower: ['#f6f3ea', '#f2c94c', '#f08fb0'],
+  road: '#4b4e58', roadEdge: '#5c5f6a', curb: '#d9d8cf', dash: '#eceae2', zebra: '#e9f1f7',
+  bike: '#a76470', bikeEdge: '#8f5560',
+  gravel: '#8d847a', sleeper: '#6a4a33', rail: '#c9cdd4',
+  water: '#5cc6ec', waterDeep: '#49b4dc', foam: '#b9ecfb', bank: '#9b6b43',
+  log: '#9a5f3c', logTop: '#b9784e', logEnd: '#d39a6c',
+  lily: '#5fb34a', lilyTop: '#79cc5e', lotus: '#f3a6c2',
+  trunk: '#7a4d2e', leaf: '#6fc04a', leafTop: '#8ed865',
+  cone: '#f07a2b', white: '#f4f6f8', dark: '#23252b', glass: '#2c3e57', glassHi: '#5b7fa6', shadow: 'rgba(20,30,20,0.22)',
+  frog: '#57c23e', frogTop: '#74dc58', frogDark: '#3c9a2a', eye: '#ffffff',
+  bodies: [['#3d8fe0', '#5aa8f2'], ['#f2c230', '#ffd75a'], ['#e25541', '#f2735f'], ['#6b6f7a', '#8a8e99']],
 }
 
 export default function Traversee({ say, end }: GameProps) {
   const canvas = useRef<HTMLCanvasElement>(null)
-  const st = useRef({
-    movers: lay(), row: 0, x: Math.floor(COLS / 2), from: 0, t: 1, queued: false,
-    cam: 0, dead: 0, over: false, best: 0,
-  })
+  const st = useRef({ movers: lay(), row: 0, x: Math.floor(COLS / 2), from: 0, t: 1, queued: false, cam: 0, dead: 0, wet: false, over: false })
   const [row, setRow] = useState(0)
   const [tries, setTries] = useState(1)
   const triesRef = useRef(1)
@@ -55,32 +53,36 @@ export default function Traversee({ say, end }: GameProps) {
     if (s.over || s.dead > 0) return
     if (s.t < 1) { s.queued = true; return }
     s.from = s.row; s.row += 1; s.t = 0
-    // Quitter un rondin : la grenouille se recale sur la case la plus proche.
     if (LANES[s.row]?.kind !== 'water') s.x = Math.round(s.x)
   }
 
   useEffect(() => {
-    const cv = canvas.current!
-    const g = cv.getContext('2d')!
-    const buf = document.createElement('canvas'); buf.width = W; buf.height = H + PAD * 2
-    const b = buf.getContext('2d')!
+    const g = canvas.current!.getContext('2d')!
+    g.imageSmoothingEnabled = false
     let raf = 0, last = performance.now()
 
-    const die = (why: string) => {
+    const R = (x: number, y: number, w: number, h: number, c: string) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)) }
+    /** Un voxel : emprise au sol (x, y, w, d), hauteur h. On voit le dessus et la face avant. */
+    const vox = (x: number, y: number, w: number, d: number, h: number, top: string, side: string) => { R(x, y + d - h, w, h, side); R(x, y - h, w, d, top) }
+
+    const die = (why: string, wet = false) => {
       const s = st.current
-      s.dead = 0.45
+      s.dead = 0.5; s.wet = wet
       triesRef.current += 1; setTries(triesRef.current)
       say(why, 'confused')
     }
-
-    const onLog = (k: number, x: number) => {
+    const onBoard = (k: number, x: number) => {
       const l = LANES[k]
-      return l.kind === 'water' && st.current.movers[k].some((m) => x + 0.5 > m.x + 0.1 && x + 0.5 < m.x + l.len - 0.1)
+      return l.kind === 'water' && st.current.movers[k].some((m) => x + 0.5 > m.x + 0.05 && x + 0.5 < m.x + l.len - 0.05)
+    }
+    const hits = (k: number, x: number) => {
+      const l = LANES[k]
+      return (l.kind === 'road' || l.kind === 'bike' || l.kind === 'rail') && st.current.movers[k].some((m) => x + 0.8 > m.x + 0.1 && x + 0.2 < m.x + l.len - 0.1)
     }
 
     const step = (dt: number) => {
       const s = st.current
-      LANES.forEach((l, k) => { if (l.kind !== 'grass') s.movers[k].forEach((m) => { m.x = wrap(m.x + l.speed * l.dir * dt) }) })
+      LANES.forEach((l, k) => { if (l.kind !== 'grass') s.movers[k].forEach((m) => { m.x = wrap(m.x + l.speed * l.dir * dt, spanOf(l)) }) })
       if (s.dead > 0) {
         s.dead -= dt
         if (s.dead <= 0) { s.row = 0; s.from = 0; s.t = 1; s.x = Math.floor(COLS / 2); s.queued = false; setRow(0) }
@@ -97,86 +99,137 @@ export default function Traversee({ say, end }: GameProps) {
             window.setTimeout(() => end(true), 1100)
             return
           }
-          if (LANES[s.row]?.kind === 'water' && !onLog(s.row, s.x)) { die('Plouf ! On repart du début.'); return }
+          if (LANES[s.row]?.kind === 'water' && !onBoard(s.row, s.x)) { die('Plouf ! On repart du début.', true); return }
           if (s.queued) { s.queued = false; jump() }
         }
       }
       const l = LANES[s.row]
       if (s.t >= 1 && l && l.kind === 'water') {
         s.x += l.speed * l.dir * dt
-        if (s.x < -0.3 || s.x > COLS - 0.7) { die('Emportée par le courant ! On repart.'); return }
+        if (s.x < -0.3 || s.x > COLS - 0.7) { die('Emportée par le courant ! On repart.', true); return }
       }
-      if (s.t > 0.5 && l && l.kind === 'road' && s.movers[s.row].some((m) => s.x + 0.8 > m.x + 0.1 && s.x + 0.2 < m.x + l.len - 0.1)) die('Aïe ! On repart du début.')
+      if (s.t > 0.5 && l && hits(s.row, s.x)) die(l.kind === 'rail' ? 'Le train ! On repart du début.' : 'Aïe ! On repart du début.')
+    }
+
+    // ── Mobiles : x à gauche, y haut de la rangée, w largeur en pixels, dir sens de marche.
+    const drawMover = (look: Look, x: number, y: number, w: number, dir: number, i: number) => {
+      const [side, top] = K.bodies[i % K.bodies.length]
+      const front = dir > 0 ? x + w : x
+      const wheel = (wx: number) => R(wx, y + 13, 3, 2, K.dark)
+      if (look === 'log') {
+        R(x + 2, y + 12, w - 3, 2, K.shadow)
+        vox(x + 1, y + 5, w - 2, 7, 3, K.logTop, K.log); R(x + 1, y + 9, 2, 3, K.logEnd); R(x + w - 3, y + 9, 2, 3, K.logEnd)
+        R(x + 5, y + 3, w - 12, 1, K.log)
+        return
+      }
+      if (look === 'lily') {
+        R(x + 3, y + 4, 10, 8, K.lily); R(x + 4, y + 3, 8, 8, K.lilyTop); R(x + 8, y + 3, 1, 4, K.lily)
+        if (i % 2 === 0) R(x + 5, y + 5, 2, 2, K.lotus)
+        return
+      }
+      R(x + 2, y + 11, w - 3, 4, K.shadow)
+      if (look === 'car') {
+        vox(x + 1, y + 6, w - 2, 7, 4, top, side)
+        vox(x + 4, y + 4, w - 8, 4, 3, K.white, '#d5dbe2'); R(x + 5, y + 7, w - 10, 2, K.glass)
+        R(dir > 0 ? front - 3 : front + 1, y + 9, 2, 1, '#ffe9a6')
+        wheel(x + 2); wheel(x + w - 5)
+      } else if (look === 'van' || look === 'truck') {
+        const cab = 9, bx = dir > 0 ? x + 1 : x + cab + 1, cx = dir > 0 ? x + w - cab - 1 : x + 1
+        vox(bx, y + 5, w - cab - 2, 8, 10, K.white, '#d8dde4')
+        vox(cx, y + 6, cab, 7, 6, top, side); R(cx + 2, y + 7, cab - 4, 2, K.glass)
+        if (look === 'van') R(bx + 4, y + 6, 6, 2, '#6fcf6b')
+        wheel(x + 3); wheel(x + w - 6); if (w > 30) wheel(x + w / 2)
+      } else if (look === 'bus') {
+        vox(x + 1, y + 5, w - 2, 8, 11, K.white, '#e3e7ec')
+        for (let k = 0; k < (w - 8) / 6; k++) R(x + 4 + k * 6, y + 4, 4, 3, K.glass)
+        R(x + 1, y + 9, w - 2, 1, '#57c27a'); R(x + w / 2 - 4, y - 7, 8, 2, '#57c27a')
+        wheel(x + 4); wheel(x + w - 7)
+      } else if (look === 'bike') {
+        R(x + 3, y + 11, 3, 3, K.dark); R(x + 10, y + 11, 3, 3, K.dark); R(x + 4, y + 12, 1, 1, '#99aaaa'); R(x + 11, y + 12, 1, 1, '#99aaaa')
+        R(x + 5, y + 10, 6, 1, side); R(x + 7, y + 5, 3, 5, top); R(x + 7, y + 2, 3, 3, '#f1c8a0'); R(x + 7, y + 1, 3, 2, side)
+      } else if (look === 'train') {
+        vox(x + 1, y + 4, w - 2, 9, 12, '#e9edf2', '#cfd6de')
+        for (let k = 0; k < (w - 10) / 7; k++) { R(x + 5 + k * 7, y + 3, 5, 4, K.glass); R(x + 5 + k * 7, y + 3, 1, 4, K.glassHi) }
+        R(x + 1, y + 9, w - 2, 1, '#3b73d6'); R(dir > 0 ? front - 5 : front + 1, y + 2, 4, 6, '#2b2c30')
+        for (let k = 0; k < w / 16; k++) R(x + 8 + k * 16, y + 4, 1, 9, '#a7b0bb')
+      }
     }
 
     const draw = () => {
       const s = st.current
       const hopRow = s.from + (s.row - s.from) * s.t
-      s.cam += (Math.max(0, Math.min(GOAL - 11, hopRow - 3)) - s.cam) * 0.12
-      b.fillStyle = P.grass[0]; b.fillRect(0, 0, W, buf.height)
-      // Rangée r : son bas est à cette hauteur dans le tampon.
-      const yOf = (r: number) => PAD + H - (r - s.cam) * C
-      const lo = Math.floor(s.cam) - 2, hi = Math.ceil(s.cam) + 17
+      s.cam += (Math.max(0, Math.min(GOAL + 2 - ROWS, hopRow - 3)) - s.cam) * 0.12
+      const yTop = (r: number) => H - (r - s.cam + 1) * C
+      const lo = Math.floor(s.cam) - 1, hi = Math.ceil(s.cam) + ROWS
+      const now = performance.now()
       for (let r = hi; r >= lo; r--) {
-        const y = yOf(r) - C
+        const y = yTop(r)
         const l: Lane | undefined = LANES[r]
-        if (r >= GOAL) {
-          b.fillStyle = P.grass[r % 2]; b.fillRect(0, y, W, C)
-          if (r === GOAL) for (let i = 0; i < W / 3; i++) for (let j = 0; j < 2; j++) { b.fillStyle = P.goal[(i + j) % 2]; b.fillRect(i * 3, y + C - 6 + j * 3, 3, 3) }
-          continue
-        }
-        if (r < 0 || !l) { b.fillStyle = P.grass[((r % 2) + 2) % 2]; b.fillRect(0, y, W, C); continue }
-        if (l.kind === 'grass') {
-          b.fillStyle = P.grass[r % 2]; b.fillRect(0, y, W, C)
-          // Décor : des arbres sur les bords, hors du chemin.
-          for (const cx of [0, VIEW - 1]) { box(b, cx * C + 2, y + 3, C - 4, 6, 3, P.trunk, P.trunk); box(b, cx * C + 1, y + 1, C - 2, C - 4, 9 + ((r * 7 + cx) % 3) * 2, P.leaf, P.leafTop) }
-        } else if (l.kind === 'road') {
-          b.fillStyle = P.road; b.fillRect(0, y, W, C)
-          if (LANES[r + 1]?.kind === 'road') { b.fillStyle = P.roadLine; for (let i = 0; i < W; i += 10) b.fillRect(i, y, 5, 1) }
-        } else {
-          b.fillStyle = P.water; b.fillRect(0, y, W, C)
-          b.fillStyle = P.waterLight
-          for (let i = 0; i < 4; i++) b.fillRect(((i * 31 + r * 17 + performance.now() / 120) % (W + 10)) - 5, y + 3 + ((i + r) % 3) * 3, 4, 1)
-        }
-        // Rondins et véhicules.
-        if (l.kind !== 'grass') {
-          s.movers[r].forEach((m, i) => {
-            const x = (m.x + 1) * C, w = l.len * C
-            if (l.kind === 'water') { box(b, x + 1, y + 2, w - 2, C - 4, 2, P.wood, P.woodTop); return }
-            const [side, top] = P.cars[(r + i) % P.cars.length]
-            b.fillStyle = P.shadow; b.fillRect(Math.round(x + 2), Math.round(y + 3), Math.round(w - 2), C - 3)
-            box(b, x + 1, y + 2, w - 2, C - 4, 4, side, top)
-            const cab = l.len > 1 ? w * 0.35 : w * 0.5
-            const cx = l.dir > 0 ? x + w - cab - 2 : x + 2
-            box(b, cx, y + 3 - 4, cab, C - 6, 3, '#d9e1ea', '#f4f7fa')
-            b.fillStyle = '#1f2024'; b.fillRect(Math.round(x + 2), Math.round(y + C - 3), 2, 1); b.fillRect(Math.round(x + w - 4), Math.round(y + C - 3), 2, 1)
-          })
-        }
-        // La grenouille, sur sa rangée (pendant le saut, sur la rangée d'arrivée).
-        if (r === s.row || (r === GOAL && s.row >= GOAL)) {
-          const fy = yOf(hopRow) - C
-          const lift = Math.sin(Math.PI * s.t) * 6
-          const fx = (s.x + 1) * C
-          if (s.dead > 0 && LANES[s.row]?.kind === 'water') {
-            b.fillStyle = P.waterLight; const k = (0.45 - s.dead) * 20
-            b.fillRect(Math.round(fx + 6 - k), Math.round(fy + 6), Math.round(k * 2), 1)
-          } else {
-            b.fillStyle = P.shadow; b.fillRect(Math.round(fx + 3), Math.round(fy + 4), 7, 6)
-            const squash = s.dead > 0 ? 1 : 0
-            box(b, fx + 2, fy + 3 - lift, 8, 6, 4 - squash * 3, s.dead > 0 ? '#c94a3a' : P.frogDark, s.dead > 0 ? '#e0533d' : P.frog)
-            // Dessus : yeux vers l'avant, dos plus clair.
-            const ty = Math.round(fy + 3 - lift - 4)
-            b.fillStyle = P.frogTop; b.fillRect(Math.round(fx + 4), ty + 3, 4, 2)
-            b.fillStyle = P.eye; b.fillRect(Math.round(fx + 2), ty - 1, 3, 3); b.fillRect(Math.round(fx + 7), ty - 1, 3, 3)
-            b.fillStyle = P.pupil; b.fillRect(Math.round(fx + 3), ty - 1, 1, 1); b.fillRect(Math.round(fx + 8), ty - 1, 1, 1)
+        const kind = r >= GOAL || r < 0 || !l ? 'grass' : l.kind
+        // Le sol.
+        if (kind === 'grass') {
+          R(0, y, W, C, K.grass[((r % 2) + 2) % 2])
+          for (let c = 0; c < VIEW; c++) {
+            const h = hash(r, c)
+            if (h < 0.35) R(c * C + 3 + h * 20, y + 5 + h * 12, 1, 2, K.tuft)
+            if (h > 0.9 && c > 0 && c < VIEW - 1) R(c * C + 6, y + 6, 2, 2, K.flower[Math.floor(h * 30) % 3])
           }
+          if (LANES[r - 1]?.kind === 'water') R(0, y + C - 3, W, 3, K.bank)
+          if (r === GOAL) for (let i = 0; i < W / 4; i++) for (let j = 0; j < 2; j++) R(i * 4, y + C - 8 + j * 4, 4, 4, (i + j) % 2 ? '#2b2c30' : '#f4f2ec')
+        } else if (kind === 'road') {
+          R(0, y, W, C, K.road); R(0, y, W, 1, K.roadEdge)
+          if (LANES[r + 1]?.kind === 'road') { for (let i = 0; i < W; i += 12) R(i + 2, y, 6, 1, K.dash) } else R(0, y - 1, W, 2, K.curb)
+          if (LANES[r - 1]?.kind !== 'road') R(0, y + C - 1, W, 2, K.curb)
+          if (r % 5 === 2) for (let k = 0; k < 4; k++) R(2 * C + 2, y + 1 + k * 4, 12, 2, K.zebra)
+        } else if (kind === 'bike') {
+          R(0, y, W, C, K.bike); R(0, y, W, 1, K.bikeEdge); R(0, y + C - 1, W, 1, K.bikeEdge)
+          for (let i = 0; i < W; i += 10) R(i, y + 8, 5, 1, '#f3e7e9')
+        } else if (kind === 'rail') {
+          R(0, y, W, C, K.gravel)
+          for (let i = 0; i < W; i += 5) R(i, y + 3, 3, 11, K.sleeper)
+          R(0, y + 5, W, 1, K.rail); R(0, y + 11, W, 1, K.rail)
+        } else {
+          R(0, y, W, C, K.water)
+          const dir = l && l.kind !== 'grass' ? l.dir : 1
+          for (let i = 0; i < 5; i++) R((((i * 37 + r * 23 + (now / 90) * dir) % (W + 20)) + W + 20) % (W + 20) - 10, y + 3 + ((i + r) % 3) * 4, 5, 1, K.foam)
+          R(0, y + C - 1, W, 1, K.waterDeep)
         }
+        // Décor des bords : arbres, cônes, réverbères, signal du train.
+        if (kind === 'grass' && r !== GOAL) {
+          for (const c of [0, VIEW - 1]) if (hash(r, c + 7) > 0.25) {
+            const x = c * C + 2
+            R(x + 1, y + 12, 12, 3, K.shadow); vox(x + 5, y + 10, 4, 3, 4, K.trunk, K.trunk); vox(x + 1, y + 6, 12, 7, 10, K.leafTop, K.leaf)
+          } else R(c * C + 5, y + 7, 6, 4, '#a7a9ad')
+        }
+        if (kind === 'road') for (const c of [0, VIEW - 1]) if (hash(r, c) > 0.5) { R(c * C + 6, y + 6, 4, 2, K.cone); R(c * C + 7, y + 3, 2, 3, K.cone); R(c * C + 7, y + 4, 2, 1, K.white) }
+        if (kind === 'bike') for (const c of [0, VIEW - 1]) { R(c * C + 7, y - 10, 2, 22, '#3a3d45'); R(c * C + 5, y - 12, 6, 3, '#3a3d45'); R(c * C + 6, y - 10, 4, 1, '#ffe28a') }
+        if (kind === 'rail' && l && l.kind === 'rail') {
+          const near = s.movers[r].some((m) => m.x > -10 && m.x < COLS + 3)
+          const blink = near && Math.floor(now / 250) % 2 === 0
+          R(4, y - 12, 2, 16, '#3a3d45'); R(2, y - 15, 6, 5, '#2b2c30'); R(4, y - 14, 2, 3, blink ? '#ff4b3a' : '#5a1c18')
+        }
+        // Les mobiles de la rangée.
+        if (l && l.kind !== 'grass') s.movers[r].forEach((m, i) => drawMover(l.look, (m.x + 1) * C, y, l.len * C, l.dir, i + r))
       }
-      // Cisaillement colonne par colonne : la vue en biais, en marches d'escalier.
-      g.clearRect(0, 0, W, H)
-      for (let x = 0; x < W; x++) {
-        const sh = Math.round(SHEAR * (x - W / 2))
-        g.drawImage(buf, x, PAD - sh, 1, H, x, 0, 1, H)
+      // La grenouille, par-dessus tout.
+      const fy = yTop(hopRow)
+      const lift = Math.sin(Math.PI * s.t) * 7
+      const fx = (s.x + 1) * C
+      if (s.dead > 0 && s.wet) {
+        const k = (0.5 - s.dead) * 24
+        R(fx + 8 - k, fy + 9, k * 2, 1, K.foam); R(fx + 8 - k / 2, fy + 6, k, 1, K.foam)
+      } else {
+        const flat = s.dead > 0
+        R(fx + 3, fy + 11, 11, 4, K.shadow)
+        const b = flat ? '#d24a3a' : K.frog, t = flat ? '#ec6a58' : K.frogTop, d = flat ? '#a3362a' : K.frogDark
+        const y0 = fy - lift
+        R(fx + 2, y0 + 10, 3, 3, d); R(fx + 11, y0 + 10, 3, 3, d)
+        vox(fx + 3, y0 + 6, 10, 6, flat ? 2 : 5, t, b)
+        if (!flat) {
+          R(fx + 3, y0 - 1, 4, 4, t); R(fx + 9, y0 - 1, 4, 4, t)
+          R(fx + 4, y0, 2, 2, K.eye); R(fx + 10, y0, 2, 2, K.eye); R(fx + 5, y0, 1, 1, K.dark); R(fx + 10, y0, 1, 1, K.dark)
+          R(fx + 6, y0 + 4, 4, 1, d); R(fx + 4, y0 + 9, 8, 1, '#c9f0a8')
+        }
       }
     }
 
@@ -193,8 +246,8 @@ export default function Traversee({ say, end }: GameProps) {
   // Un toucher n'importe où (hors boutons) ou Espace / flèche haut : un saut.
   useEffect(() => {
     const tap = (e: PointerEvent) => {
-      if ((e.target as Element | null)?.closest('button, a, input')) return
-      if (!(e.target as Element | null)?.closest('.arcade')) return
+      const t = e.target as Element | null
+      if (!t?.closest('.arcade') || t.closest('button, a, input')) return
       jump()
     }
     const key = (e: KeyboardEvent) => {
@@ -209,7 +262,6 @@ export default function Traversee({ say, end }: GameProps) {
     <div className="tv">
       <div className="duel__score"><p className="mono">Rang <b>{Math.min(row, GOAL)}</b> / {GOAL} · essai {tries}</p></div>
       <canvas ref={canvas} className="tv__cv" width={W} height={H} role="img" aria-label="Traversée : touchez l’écran pour faire sauter la grenouille vers l’avant" />
-      <p className="tv__hint mono">Touchez l’écran pour sauter</p>
     </div>
   )
 }

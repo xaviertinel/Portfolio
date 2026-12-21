@@ -68,7 +68,7 @@ function makeLevel(): S {
 
 /** Un versement en cours : la fiole a se lève, se penche au-dessus de b, verse, revient. */
 type Pour = { a: number; b: number; n: number; color: number; prev: S; next: S; stage: 'go' | 'pour' | 'back'; dx: number; dy: number; side: 1 | -1; sx: number; sy: number; ty: number }
-const T_GO = 320, T_POUR = 520, T_BACK = 300
+const T_GO = 240, T_POUR = 400, T_BACK = 220
 
 export default function Fioles({ say, end }: GameProps) {
   const first = useMemo(makeLevel, [])

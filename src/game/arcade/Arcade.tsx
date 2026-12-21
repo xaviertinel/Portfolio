@@ -4,6 +4,7 @@ import { createAvatar, type AvatarController } from '@bible-strong/avatar-web'
 import strobi from '../../data/strobi.avatar.json'
 import { Icon } from '../../components/Icon'
 import { Flat } from '../../components/Fluent'
+import GameIcon from '../tour/GameIcon'
 import { useModal } from '../../lib/a11y'
 import { getLenis } from '../../lib/motion'
 import type { Gesture, Mood } from './types'
@@ -153,7 +154,7 @@ export function Arcade() {
                   return (
                     <li key={s.id}>
                       <button type="button" className={`arcade__lvl${i < won ? ' is-won' : ''}`} disabled={locked} onClick={() => start(i)}>
-                        <span className="arcade__lvlicon">{locked ? <Icon name="lock" size={22} /> : <Flat name={s.icon} size={30} />}</span>
+                        <span className="arcade__lvlicon">{locked ? <Icon name="lock" size={22} /> : <GameIcon id={s.id} />}</span>
                         <span className="arcade__lvltext"><b>{s.name}</b><span>{locked ? 'Réussissez le jeu précédent' : s.rule}</span><em className="mono">→ {s.page}</em></span>
                         <span className="mono arcade__lvln">{i < won ? <Icon name="check" size={18} /> : String(i + 1).padStart(2, '0')}</span>
                       </button>
