@@ -64,7 +64,7 @@ export const en: Record<string, string> = {
   "Chiffrer une borne de recharge avant de creuser": "Costing a charging point before digging",
   "affaires réelles pour calibrer les lois": "real projects to calibrate the distributions",
   "Construire une trajectoire bas-carbone": "Building a low-carbon pathway",
-  "Mad Maths, des maths en quelques secondes": "Mad Maths, maths in a few seconds",
+  "Math Rush, des maths en quelques secondes": "Math Rush, maths in a few seconds",
   "(03) Méthode": "(03) Method",
   "Trois temps, toujours dans cet ordre. C'est ce qui fait qu'un tableau de bord est ouvert le lundi matin, et pas seulement livré.": "Three steps, always in this order. That is what gets a dashboard opened on Monday morning, not just delivered.",
   "Le terrain": "The field",

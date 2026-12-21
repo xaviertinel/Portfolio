@@ -4,7 +4,7 @@ import { lockScroll } from '../lib/motion'
 
 const GLYPHS = ['⋰', '↗', '∠', 'x̄', '◔', 'ℙ', '…', '◐', '√', 'ε', '◆', 'φ', '÷', '#', '∫']
 
-/** Mad Maths : une affiche, puis le jeu en plein écran (build statique dans public/mathware). */
+/** Math Rush : une affiche, puis le jeu en plein écran (build statique dans public/mathware). */
 export default function MathGame() {
   const [open, setOpen] = useState(false)
   const ov = useRef<HTMLDivElement>(null)
@@ -49,18 +49,18 @@ export default function MathGame() {
             <i key={i} style={{ ['--i' as string]: i, left: `${6 + ((i * 37) % 86)}%`, top: `${6 + ((i * 53) % 84)}%` }}>{g}</i>
           ))}
         </span>
-        <span className="tat__logo"><span>Mad</span><span>Maths</span></span>
+        <span className="tat__logo"><span>Math</span><span>Rush</span></span>
         <span className="tat__tag">15 mini-jeux de maths de quelques secondes, de plus en plus vite, et un boss tous les douze.</span>
         <span className="tat__play">Jouer en plein écran <i aria-hidden="true">→</i></span>
         <span className="tat__meta">4 vies · un doigt, la souris ou la barre espace · avec le son</span>
       </button>
       {open && createPortal(
-        <div className="tat-ov" ref={ov} role="dialog" aria-modal="true" aria-label="Mad Maths">
+        <div className="tat-ov" ref={ov} role="dialog" aria-modal="true" aria-label="Math Rush">
           <iframe
             ref={frame}
             className="tat-ov__frame"
             src={src}
-            title="Mad Maths, mini-jeux de mathématiques"
+            title="Math Rush, mini-jeux de mathématiques"
             allow="autoplay; fullscreen"
             onLoad={() => frame.current?.focus()}
           />

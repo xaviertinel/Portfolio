@@ -500,8 +500,8 @@ export const projects: Project[] = [
   {
     slug: 'mathware',
     client: 'Projet personnel',
-    title: 'Mad Maths, des maths en quelques secondes',
-    short: 'Mad Maths',
+    title: 'Math Rush, des maths en quelques secondes',
+    short: 'Math Rush',
     tagline: 'Quinze mini-jeux de maths de quelques secondes, enchaînés de plus en plus vite, et un boss tous les douze.',
     year: '2025 · 2026',
     role: 'Game design et développement',

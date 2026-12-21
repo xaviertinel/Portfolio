@@ -66,7 +66,7 @@ export const es: Record<string, string> = {
   "Chiffrer une borne de recharge avant de creuser": "Presupuestar un punto de recarga antes de excavar",
   "affaires réelles pour calibrer les lois": "casos reales para calibrar las distribuciones",
   "Construire une trajectoire bas-carbone": "Construir una trayectoria baja en carbono",
-  "Mad Maths, des maths en quelques secondes": "Mad Maths, mates en pocos segundos",
+  "Math Rush, des maths en quelques secondes": "Math Rush, mates en pocos segundos",
   "(03) Méthode": "(03) Método",
   "Trois temps, toujours dans cet ordre. C'est ce qui fait qu'un tableau de bord est ouvert le lundi matin, et pas seulement livré.": "Tres tiempos, siempre en este orden. Es lo que hace que un cuadro de mando se abra el lunes por la mañana, y no solo se entregue.",
   "Le terrain": "El terreno",
