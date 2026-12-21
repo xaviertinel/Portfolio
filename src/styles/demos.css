@@ -1399,3 +1399,5 @@ html.is-night .tok--acro { color: var(--blue-2); }
 .pc__dice { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: var(--gold); color: #2b2c30; font-weight: 700; font-size: 0.86rem; }
 .pc__dice:disabled { opacity: 0.5; }
 .pc__edit { white-space: normal; text-align: center; line-height: 1.25; max-width: 100%; }
+/* Illustration au trait (Hairline) dans le blanc de la carte, avant la réponse. */
+.tn__fig { flex: 1 1 auto; width: 100%; max-width: 420px; min-height: 0; margin: -6px auto -4px; --hairline-plate: var(--paper); --hairline-stroke: 1.1; --hairline-edge: #7b7b84; --hairline-mid: #a3a3ab; --hairline-lo: #cfccc4; --hairline-hi: #2b2c30; }

@@ -1,4 +1,5 @@
-import { useRef, useState, type PointerEvent as RPointerEvent } from 'react'
+import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react'
+import { mountFleetFig } from './fleetFigs'
 
 // ────────────────────────────────────────────────────────────────
 //  Dix expérimentations de mobilité électrique, toutes publiques et
@@ -88,6 +89,16 @@ const WHY = [
   { v: '≈ 3 €', t: 'les 100 km rechargés à la maison en heures creuses, contre ≈ 9 € en gazole', s: 'EDF et Selectra', url: 'https://selectra.info/energie/actualites/marche/voiture-electrique-recharge-3-fois-moins-gazole' },
   { v: '4 sur 6', t: 'utilitaires électriques moins chers que le diesel sur toute leur vie, quel que soit le kilométrage', s: 'Arval TCO Scope 2026', url: 'https://www.automobile-propre.com/articles/arval-tco-scope-2026-couts-vehicules-electriques-vs-thermiques/' },
 ]
+
+/** L'illustration au trait de l'expérience n, entre l'idée et la question. */
+function Scene({ n, label }: { n: number; label: string }) {
+  const host = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!host.current) return
+    try { return mountFleetFig(host.current, n, label) } catch { return undefined }
+  }, [n, label])
+  return <div ref={host} className="tn__fig" />
+}
 
 /** `**gras**` → <b>. */
 function B({ t }: { t: string }) {
@@ -186,6 +197,7 @@ export default function Fleet() {
             <p className="mono tn__when">{e.when}</p>
             <h3 className="tn__where">{e.where}</h3>
             <p className="tn__idea">{e.idea}</p>
+            <Scene n={i} label={`Illustration : ${e.idea}`} />
             <p className="tn__q">À votre avis, ça a marché ?</p>
             <p className="mono tn__swipe" aria-hidden="true">← Glissez la carte →</p>
           </div>

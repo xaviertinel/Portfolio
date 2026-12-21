@@ -13,6 +13,15 @@ import { onGuide, readGuide, setGuide, type GuideState } from './state'
 //  pastille quand on défile, pour laisser lire la page.
 // ────────────────────────────────────────────────────────────────
 
+/** Descend pile sur la section : son premier bloc juste sous l'en-tête. */
+function goTo(id: string) {
+  const sec = document.getElementById(id)
+  if (!sec) return
+  const el = sec.querySelector('.demo-frame') ?? sec
+  const head = document.querySelector('.header')?.getBoundingClientRect().height ?? 64
+  scrollToEl(el, -(head + 10))
+}
+
 export function Guide({ openGame }: { openGame: (step: number) => void }) {
   const [g, setG] = useState<GuideState | null>(readGuide)
   const [open, setOpen] = useState(true)
@@ -94,7 +103,7 @@ export function Guide({ openGame }: { openGame: (step: number) => void }) {
         </div>
         <p className="guide__say" key={`${g.mode}-${g.step}`}>{g.mode === 'game' ? step.arrive : step.visit}</p>
         <div className="guide__btns">
-          {step.anchor && <button type="button" className="guide__alt" onClick={() => { setOpen(false); scrollToEl(`#${step.anchor}`) }}>{step.anchorLabel} ↓</button>}
+          {step.anchor && <button type="button" className="guide__alt" onClick={() => { setOpen(false); goTo(step.anchor!) }}>{step.anchorLabel} ↓</button>}
           <button type="button" className="guide__go" onClick={advance}>{label} <Icon name={g.mode === 'game' && next ? 'play' : 'arrow'} size={16} /></button>
         </div>
         <div className="guide__dots" aria-hidden="true">{STEPS.map((s, i) => <span key={s.id} className={i < g.step ? 'is-done' : i === g.step ? 'is-cur' : ''} />)}</div>

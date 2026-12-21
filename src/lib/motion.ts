@@ -52,8 +52,8 @@ export function smoothTop() {
   else window.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' })
 }
 
-export function scrollToEl(el: Element | string) {
-  if (lenis) lenis.scrollTo(el as HTMLElement, { offset: -80, duration: 1.2 })
+export function scrollToEl(el: Element | string, offset = -80) {
+  if (lenis) lenis.scrollTo(el as HTMLElement, { offset, duration: 1.2 })
   else (typeof el === 'string' ? document.querySelector(el) : el)?.scrollIntoView({ behavior: 'smooth' })
 }
 
