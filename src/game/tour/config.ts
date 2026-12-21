@@ -15,14 +15,32 @@ export const CFG = {
   nuance: { goalLevel: 8, seconds: 40, penalty: 3, startDelta: 22, minDelta: 4, stepDelta: 2.2, maxGrid: 8 },
   /** Traversée : largeur en cases, voies de circulation (de bas en haut). Vitesse en cases par seconde. */
   traversee: {
+    /** Largeur jouable, en cases (deux colonnes de décor en plus, une de chaque côté). */
     cols: 7,
+    /** Durée d'un saut, en secondes. */
+    hop: 0.13,
+    /** Voies, du bas vers le haut. Vitesse en cases par seconde, dir 1 = vers la droite.
+     *  road : véhicules à éviter ; water : rondins sur lesquels sauter ; grass : repos.
+     *  Après la dernière voie vient la ligne d'arrivée. */
     lanes: [
-      { speed: 1.5, dir: 1, len: 1, count: 3, icon: 'car' },
-      { speed: 1.1, dir: -1, len: 2, count: 2, icon: 'truck' },
-      { speed: 0, dir: 1, len: 0, count: 0, icon: 'grass' }, // bande d'herbe : on y souffle
-      { speed: 2.1, dir: -1, len: 1, count: 3, icon: 'car' },
-      { speed: 1.3, dir: 1, len: 2, count: 2, icon: 'bus' },
-    ] as { speed: number; dir: 1 | -1; len: number; count: number; icon: 'car' | 'truck' | 'bus' | 'grass' }[],
+      { kind: 'grass' },
+      { kind: 'road', speed: 2.2, dir: 1, len: 1, count: 2 },
+      { kind: 'road', speed: 2.8, dir: -1, len: 1, count: 2 },
+      { kind: 'grass' },
+      { kind: 'water', speed: 1.2, dir: 1, len: 3, count: 2 },
+      { kind: 'water', speed: 1.6, dir: -1, len: 3, count: 2 },
+      { kind: 'grass' },
+      { kind: 'road', speed: 1.8, dir: -1, len: 2, count: 2 },
+      { kind: 'road', speed: 3.2, dir: 1, len: 1, count: 2 },
+      { kind: 'road', speed: 2.4, dir: -1, len: 1, count: 3 },
+      { kind: 'grass' },
+      { kind: 'water', speed: 1.4, dir: 1, len: 3, count: 2 },
+      { kind: 'water', speed: 1.1, dir: -1, len: 4, count: 2 },
+      { kind: 'water', speed: 1.9, dir: 1, len: 3, count: 2 },
+      { kind: 'grass' },
+      { kind: 'road', speed: 2.6, dir: 1, len: 1, count: 3 },
+      { kind: 'road', speed: 2.0, dir: -1, len: 2, count: 2 },
+    ] as Lane[],
   },
   /** Le mot : essais, et les mots possibles (5 lettres, sans accent). */
   mot: {
@@ -30,6 +48,10 @@ export const CFG = {
     words: ['APPEL', 'ECRIT', 'ECRIS', 'EMAIL', 'TEXTO', 'VISIO', 'VOCAL', 'ENVOI', 'SIGNE', 'SALUT', 'HELLO', 'SYMPA', 'MERCI', 'SUPER', 'BRAVO', 'PARLE', 'SUJET', 'IDEES', 'ENVIE', 'LIENS', 'DISPO', 'DEVIS', 'AIDER', 'UTILE', 'OFFRE'],
   },
 }
+
+export type Lane =
+  | { kind: 'grass' }
+  | { kind: 'road' | 'water'; speed: number; dir: 1 | -1; len: number; count: number }
 
 export type StepId = 'fusion' | 'fioles' | 'nuance' | 'traversee' | 'mot'
 
@@ -77,9 +99,9 @@ export const STEPS: Step[] = [
     visit: 'Xavier partage aussi ses outils, gratuitement. Celui-ci aide à choisir le bon graphique en trois questions, parmi 32 fiches, puis à le désencombrer pas à pas.',
   },
   {
-    id: 'traversee', name: 'Traversée', icon: 'seedling', endless: false,
-    rule: 'Faites traverser le hérisson sans croiser un véhicule.',
-    intro: 'Quatrième jeu. Aidez le hérisson à traverser : flèches, glissement du doigt ou boutons. Un choc, et il repart du bas.',
+    id: 'traversee', name: 'Traversée', icon: 'frog', endless: false,
+    rule: 'Touchez l’écran : la grenouille saute en avant.',
+    intro: 'Quatrième jeu. Touchez l’écran n’importe où : la grenouille saute vers l’avant. Évitez les voitures, sautez sur les rondins. Un faux pas, et elle repart du début.',
     to: '/articles/impact-energie-vivant', page: 'L’énergie et le vivant', pageIcon: 'seedling',
     arrive: 'Routes, lignes, barrages : le vivant traverse nos infrastructures tous les jours. Dans cet article, Xavier passe chaque filière en revue, son impact sur la biodiversité et les mesures qui marchent.',
     visit: 'Il écrit, aussi. Cet article passe en revue chaque filière d’énergie, son impact sur la biodiversité et les mesures qui marchent. Six minutes de lecture.',
@@ -87,7 +109,7 @@ export const STEPS: Step[] = [
   {
     id: 'mot', name: 'Le mot', icon: 'speech', endless: false,
     rule: 'Un mot de 5 lettres, 6 essais.',
-    intro: 'Dernier jeu. Trouvez le mot de 5 lettres en 6 essais. Bleu : bonne lettre, bonne place. Jaune : bonne lettre, mauvaise place.',
+    intro: 'Dernier jeu. Trouvez le mot de 5 lettres en 6 essais. Vert : bonne lettre, bonne place. Jaune : bonne lettre, mauvaise place.',
     to: '/contact', page: 'Contact', pageIcon: 'handshake',
     arrive: 'Tour terminé, bravo ! Il reste le plus simple : écrire à Xavier. Un poste, une mission ou une simple question, il répond sous 48 h.',
     visit: 'Fin de la visite. Un poste, une mission ou une simple question : écrivez-lui ici, il répond sous 48 h.',

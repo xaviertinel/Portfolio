@@ -364,7 +364,7 @@ export function GameBanner() {
   const [arcade, setArcade] = useState(false)
   useEffect(() => setArcade(prefersArcade()), [])
   if (status !== 'off') return null
-  const copy = { kick: 'Mini-jeux · 5 étapes', title: 'Cinq mini-jeux, cinq pages.', text: 'Gagnez un jeu : Bola vous ouvre une page du portfolio et vous la présente. Blocs à fusionner, fioles à trier, nuances à repérer, un hérisson à faire traverser et un mot à trouver.', cta: 'Lancer le tour', go: () => openArcade() }
+  const copy = { kick: 'Mini-jeux · 5 étapes', title: 'Cinq mini-jeux, cinq pages.', text: 'Gagnez un jeu : Bola vous ouvre une page du portfolio et vous la présente. Blocs à fusionner, fioles à trier, nuances à repérer, une grenouille à faire traverser et un mot à trouver.', cta: 'Lancer le tour', go: () => openArcade() }
   return (
     <section className="shell">
       <div className="game-banner">

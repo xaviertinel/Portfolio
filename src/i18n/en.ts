@@ -311,6 +311,6 @@ export const en: Record<string, string> = {
   "Cinq mini-jeux, cinq pages.": "Five mini-games, five pages.",
   "Lancer le tour": "Start the tour",
   "Ou le black-out, à la lampe torche": "Or the blackout, by torchlight",
-  "Gagnez un jeu : Bola vous ouvre une page du portfolio et vous la présente. Blocs à fusionner, fioles à trier, nuances à repérer, un hérisson à faire traverser et un mot à trouver.": "Win a game: Bola opens a page of the portfolio and walks you through it. Blocks to merge, vials to sort, shades to spot, a hedgehog to get across and a word to find.",
+  "Gagnez un jeu : Bola vous ouvre une page du portfolio et vous la présente. Blocs à fusionner, fioles à trier, nuances à repérer, une grenouille à faire traverser et un mot à trouver.": "Win a game: Bola opens a page of the portfolio and walks you through it. Blocks to merge, vials to sort, shades to spot, a frog to get across and a word to find.",
   "Cinq mini-jeux. Chacun réussi ouvre une page, que Bola vous présente.": "Five mini-games. Each one you win opens a page, and Bola walks you through it.",
 }

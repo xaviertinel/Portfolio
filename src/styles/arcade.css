@@ -227,6 +227,17 @@ html.is-arcade .chat-bot, html.is-arcade .chat, html.is-arcade .cursor { display
 .fi__u { position: absolute; left: 4px; right: 4px; height: calc((100% - 8px) / 4); margin-bottom: 4px; transition: bottom 0.2s; }
 .fi__u:first-child { border-radius: 0 0 18px 18px; }
 .fi__u::after { content: ''; position: absolute; inset: 0 auto 0 14%; width: 14%; background: rgba(255, 255, 255, 0.25); border-radius: 4px; }
+/* Versement : la fiole se lève, pivote autour de son goulot, verse, puis revient. */
+.fi__row { position: relative; }
+.fi__tube.is-lift { transform-origin: 50% 0; transition: transform 0.32s cubic-bezier(0.3, 0.7, 0.2, 1.05), box-shadow 0.2s; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.8), 0 18px 30px -12px rgba(0, 0, 0, 0.55); }
+.fi__tube.is-back { transform-origin: 50% 0; transition: transform 0.3s cubic-bezier(0.3, 0.7, 0.3, 1); }
+.fi__u.is-drain { transform-origin: 50% 100%; animation-name: fi-drain; animation-timing-function: linear; animation-fill-mode: forwards; }
+.fi__u.is-fill { transform-origin: 50% 100%; transform: scaleY(0); animation-name: fi-fill; animation-timing-function: linear; animation-fill-mode: forwards; }
+@keyframes fi-drain { to { transform: scaleY(0); } }
+@keyframes fi-fill { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.fi__stream { position: absolute; z-index: 2; width: 6px; border-radius: 3px; transform-origin: 50% 0; pointer-events: none; animation-name: fi-stream; animation-timing-function: ease-in-out; animation-fill-mode: both; }
+@keyframes fi-stream { 0% { transform: scaleY(0); } 15%, 80% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1) translateY(30%); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .fi__tube.is-lift, .fi__tube.is-back { transition: none; } }
 .fi__tools { display: flex; gap: 8px; }
 .fi__tools .btn { min-width: 120px; justify-content: center; }
 
@@ -238,22 +249,9 @@ html.is-arcade .chat-bot, html.is-arcade .chat, html.is-arcade .cursor { display
 .nu__c.is-miss { animation: fi-no 0.3s; outline: 2px solid #fff; }
 
 /* Traversée */
-.tv { display: flex; flex-direction: column; gap: 12px; }
-.tv__board { position: relative; width: min(100%, 50dvh); aspect-ratio: var(--w) / var(--h); margin-inline: auto; overflow: hidden; border-radius: 16px; touch-action: none; background: #3c3f48; }
-.tv__board.is-hit { animation: fi-no 0.3s; }
-.tv__row { position: absolute; left: 0; right: 0; }
-.tv__row.is-road { background: repeating-linear-gradient(90deg, transparent 0 18px, rgba(255, 255, 255, 0.22) 18px 30px) 0 100% / 100% 2px no-repeat, #3c3f48; }
-.tv__row.is-grass, .tv__row.is-start { background: #4f9a4a; }
-.tv__row.is-goal { background: #6dbb5c; display: flex; align-items: center; justify-content: center; }
-.tv__goal { display: flex; gap: 18%; width: 100%; justify-content: center; opacity: 0.9; }
-.tv__car, .tv__me { position: absolute; display: grid; place-items: center; }
-.tv__car .flat { width: 92%; height: 92%; object-fit: contain; }
-.tv__car.is-right .flat { transform: scaleX(-1); }
-.tv__me { z-index: 2; transition: left 0.08s, top 0.08s; }
-.tv__me .flat { width: 82%; height: 82%; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35)); }
-.tv__pad { display: grid; grid-template-columns: repeat(4, 56px); gap: 8px; justify-content: center; }
-.tv__pad button { height: 48px; border-radius: 14px; background: rgba(255, 255, 255, 0.12); color: inherit; font-size: 1.3rem; }
-.tv__pad button:active { background: rgba(255, 255, 255, 0.24); }
+.tv { display: flex; flex-direction: column; align-items: center; gap: 10px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.tv__cv { display: block; width: min(100%, calc(60dvh * 108 / 180)); aspect-ratio: 108 / 180; image-rendering: pixelated; border-radius: 14px; box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.6); cursor: pointer; }
+.tv__hint { font-size: 0.7rem; opacity: 0.6; }
 
 /* Le mot */
 .wd { display: flex; flex-direction: column; gap: 14px; }

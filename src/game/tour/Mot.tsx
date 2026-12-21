@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { GameProps } from './types'
 import { CFG } from './config'
 
-// Le mot : cinq lettres, six essais. Bleu = bonne place, jaune = lettre présente ailleurs.
+// Le mot : cinq lettres, six essais. Vert = bonne place, jaune = lettre présente ailleurs.
 // Raté : le mot s'affiche, et « Nouvel essai » relance avec un autre mot.
 
 const { tries: TRIES, words: WORDS } = CFG.mot
