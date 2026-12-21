@@ -80,14 +80,16 @@ export function ResourceDetail() {
   return (
     <div className="page resources rdet">
       <section className="shell">
-        <Link to="/ressources" className="rdet__back mono"><Icon name="grid" size={18} /> Toutes les ressources</Link>
+        <div className="rdet__top">
+          <Link to="/ressources" className="rdet__back mono"><Icon name="grid" size={16} /> Ressources</Link>
+          <p className="mono label">{String(i + 1).padStart(2, '0')} / {RESOURCE_LIST.length} · {r.tag}</p>
+        </div>
         <header className="rdet__head">
-          <Figure name={r.fig} label={`Illustration : ${r.title}`} className="rdet__fig" intensity={0.8} />
           <div>
-            <p className="mono label">{String(i + 1).padStart(2, '0')} / {RESOURCE_LIST.length} · {r.tag}</p>
             <SplitTitle className="page__title page__title--md" delay={0.4}>{r.title}</SplitTitle>
             <p className="page__lede">{r.note}</p>
           </div>
+          <Figure name={r.fig} label={`Illustration : ${r.title}`} className="rdet__fig" intensity={0.8} />
         </header>
         <div className="tool__body rdet__body">
           <Suspense fallback={<p className="mono tool__load">Chargement…</p>}>{r.node()}</Suspense>

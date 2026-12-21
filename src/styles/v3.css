@@ -497,3 +497,14 @@ html.is-night .menu { z-index: 154; }
   .chat .chat__head strong { visibility: hidden; }
   .chat-bot.is-open { width: 56px; height: 56px; top: 14px; bottom: auto; right: calc(50% - 28px); }
 }
+/* Fiche ressource : en-tête compact, tout l'essentiel sans défiler. */
+.rdet__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: clamp(16px, 3vw, 36px) 0 14px; }
+.rdet__top .rdet__back { margin: 0; padding: 6px 12px; font-size: .68rem; }
+.rdet__top .label { margin: 0; }
+.rdet .rdet__head { grid-template-columns: minmax(0, 1fr) auto; align-items: center; margin-bottom: clamp(18px, 3vw, 40px); }
+@media (max-width: 560px) {
+  .rdet .rdet__head { grid-template-columns: minmax(0, 1fr) 92px; gap: 10px; }
+  .rdet .rdet__fig { width: 92px; }
+  .rdet .page__title--md { font-size: clamp(1.9rem, 9vw, 2.4rem); }
+  .rdet .page__lede { font-size: 0.98rem; margin-top: 8px; }
+}

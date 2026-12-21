@@ -1,4 +1,5 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useRef, useState, type ReactNode } from 'react'
+import { scrollToEl } from '../lib/motion'
 import { FR_H, FR_W, REGIONS } from '../data/franceRegions'
 import { gauss, rng } from '../lib/util'
 import { onTabsKeyDown, tabProps } from '../lib/a11y'
@@ -681,63 +682,90 @@ function cols(n: number) {
   return Math.ceil(n / Math.ceil(n / 10))
 }
 
+/** La phrase du message : facultative, elle s'affiche en titre de l'exemple. */
+function MsgField({ msg, setMsg }: { msg: string; setMsg: (v: string) => void }) {
+  return (
+    <label className="cc-msg">
+      <span className="mono">Votre message en une phrase (facultatif)</span>
+      <input value={msg} onChange={(e) => setMsg(e.target.value)} maxLength={140} placeholder="Ex. : Le magasin Ouest met deux fois plus de temps à réapprovisionner" />
+    </label>
+  )
+}
+
 export default function ChartChooser() {
   const [mode, setMode] = useState<'guide' | 'cat' | 'atelier'>('guide')
   const [goal, setGoal] = useState<Goal | null>(null)
   const [ans, setAns] = useState<Record<string, string>>({})
+  const [step, setStep] = useState(0)
   const [fam, setFam] = useState<Fam | 'all'>('all')
   const [sel, setSel] = useState<Ex>('hbar')
   const [msg, setMsg] = useState('')
+  const root = useRef<HTMLDivElement>(null)
   const qs = goal ? FOLLOW[goal] : []
-  const done = goal && qs.every((q) => ans[q.id])
+  const total = goal ? 1 + qs.length : 3
+  const done = !!goal && step > qs.length
   const recs = done ? recommend(goal!, ans) : []
   const list = fam === 'all' ? CHARTS : CHARTS.filter((c) => c.fam === fam)
   const open = (id: Ex) => { setSel(id); setMode('cat'); setFam('all') }
+  // Chaque écran du questionnaire commence en haut de l'outil.
+  const top = () => window.requestAnimationFrame(() => {
+    const el = root.current
+    if (!el) return
+    const y = el.getBoundingClientRect().top
+    const head = document.querySelector('.header')?.getBoundingClientRect().height ?? 64
+    if (y < head || y > head + 40) scrollToEl(el, -(head + 8))
+  })
+  const go = (n: number) => { setStep(n); top() }
+  const restart = () => { setGoal(null); setAns({}); go(0) }
+  const q = step > 0 && !done ? qs[step - 1] : null
 
   return (
-    <div className="cc">
-      <div className="cc-msg">
-        <label className="cc-msg__l">
-          <span className="mono">Avant le graphique, la phrase</span>
-          <input value={msg} onChange={(e) => setMsg(e.target.value)} maxLength={140}
-            placeholder="Ex. : Le magasin Ouest met deux fois plus de temps à réapprovisionner" />
-        </label>
-        <p className="cc-msg__h">Qui va lire ? Que doit-il savoir ou décider ? Si le message ne tient pas en une phrase, aucun graphique ne le sauvera. Il s’affichera en titre des exemples.</p>
-      </div>
-
+    <div className="cc" ref={root}>
       <div className="cc-tabs" role="tablist" aria-label="Mode" onKeyDown={onTabsKeyDown}>
-        {([['guide', 'Guidez-moi'], ['cat', `Catalogue · ${CHARTS.length}`], ['atelier', 'Atelier : désencombrer']] as const).map(([k, l]) => (
-          <button key={k} type="button" {...tabProps(`cc-${k}`, mode === k, 'cc-panel')} onClick={() => setMode(k)}>{l}</button>
+        {([['guide', 'Guide'], ['cat', 'Catalogue'], ['atelier', 'Atelier']] as const).map(([k, l]) => (
+          <button key={k} type="button" {...tabProps(`cc-${k}`, mode === k, 'cc-panel')} onClick={() => setMode(k)}>{l}{k === 'cat' && <small> {CHARTS.length}</small>}</button>
         ))}
       </div>
 
       <div className="tabpanel" role="tabpanel" id="cc-panel" aria-labelledby={`tab-cc-${mode}`}>
-      {mode === 'guide' && (
-        <>
-          <ol className="cc__steps">
-            <li>
-              <p className="cc__q">Que voulez-vous montrer ?</p>
-              <div className="cc__opts" style={{ ['--n' as string]: GOALS.length }}>
-                {GOALS.map((g) => <button key={g.id} type="button" className="cc__opt" aria-pressed={goal === g.id} onClick={() => { setGoal(g.id); setAns({}) }}><b>{g.label}</b><small>{g.hint}</small></button>)}
+      {mode === 'guide' && !done && (
+        <div className="ccw" key={step}>
+          <div className="ccw__bar">
+            {step > 0 ? <button type="button" className="ccw__back mono" onClick={() => go(step - 1)}>← Retour</button> : <span />}
+            <span className="ccw__dots" aria-label={`Question ${step + 1} sur ${total}`}>{Array.from({ length: total }, (_, k) => <i key={k} className={k < step ? 'is-done' : k === step ? 'is-cur' : ''} />)}</span>
+          </div>
+          {step === 0 ? (
+            <>
+              <p className="ccw__q">Que voulez-vous montrer ?</p>
+              <div className="ccw__goals">
+                {GOALS.map((g) => <button key={g.id} type="button" className="cc__opt" aria-pressed={goal === g.id} onClick={() => { setGoal(g.id); setAns({}); go(1) }}><b>{g.label.replace(/^Montrer /, '').replace(/^./, (c) => c.toUpperCase())}</b><small>{g.hint}</small></button>)}
               </div>
-            </li>
-            {qs.map((q, i) => (i === 0 || ans[qs[i - 1].id]) && (
-              <li key={q.id}>
-                <p className="cc__q">{q.q}</p>
-                <div className="cc__opts cc__opts--sm" style={{ ['--n' as string]: q.opts.length }}>
-                  {q.opts.map((o) => <button key={o.id} type="button" className="chip" aria-pressed={ans[q.id] === o.id} onClick={() => setAns((a) => ({ ...a, [q.id]: o.id }))}>{o.label}</button>)}
-                </div>
-              </li>
-            ))}
-          </ol>
-          {recs[0] && <Fiche id={recs[0]} msg={msg} onPick={open} label="Recommandation" />}
+            </>
+          ) : q && (
+            <>
+              <p className="ccw__q">{q.q}</p>
+              <div className="ccw__opts">
+                {q.opts.map((o) => <button key={o.id} type="button" className="cc__opt" aria-pressed={ans[q.id] === o.id} onClick={() => { setAns((a) => ({ ...a, [q.id]: o.id })); go(step + 1) }}><b>{o.label}</b></button>)}
+              </div>
+            </>
+          )}
+        </div>
+      )}
+      {mode === 'guide' && done && recs[0] && (
+        <div className="ccw ccw--res">
+          <div className="ccw__bar">
+            <button type="button" className="ccw__back mono" onClick={() => go(qs.length)}>← Retour</button>
+            <button type="button" className="ccw__back mono" onClick={restart}>Recommencer</button>
+          </div>
+          <MsgField msg={msg} setMsg={setMsg} />
+          <Fiche id={recs[0]} msg={msg} onPick={open} label="Recommandation" />
           {recs[1] && <p className="cc-also mono">Autre option solide : <button type="button" onClick={() => open(recs[1])}>{byId(recs[1]).name} →</button></p>}
-          {!goal && <p className="cc__hint mono">Trois questions au plus, une fiche complète et un exemple à manipuler.</p>}
-        </>
+        </div>
       )}
 
       {mode === 'cat' && (
         <>
+          <MsgField msg={msg} setMsg={setMsg} />
           <Fiche id={sel} msg={msg} onPick={setSel} />
           <div className="cc-cat__bar">
             <div className="cc-cat__fams">{FAMS.map((f) => <button key={f.id} type="button" className="chip" aria-pressed={fam === f.id} onClick={() => setFam(f.id)}>{f.label}</button>)}</div>

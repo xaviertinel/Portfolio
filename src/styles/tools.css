@@ -737,3 +737,30 @@ html.is-night .grid-now__chart .plot__line { stroke: var(--blue-2); }
 }
 @media (max-width: 560px) { .diag__opts { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); } }
 .cc-at__sub { font-size: 0.82rem; color: var(--fg-m); margin: -6px 0 12px; line-height: 1.4; max-width: 60ch; }
+/* ─── Quel visuel choisir : onglets sur une ligne, questionnaire pas à pas ─── */
+.cc-tabs button { flex: 1 1 0; white-space: nowrap; text-align: center; padding-inline: 8px; }
+.cc-tabs button small { font-size: 0.75em; color: var(--fg-m); }
+.cc-msg { display: flex; flex-direction: column; gap: 6px; padding: 0; background: none; border: 0; margin-bottom: 14px; }
+.cc-msg .mono { font-size: 0.66rem; color: var(--fg-m); }
+.cc-msg input { height: 44px; padding: 0 14px; font-size: 16px; background: var(--bg); border: 0; box-shadow: inset 0 0 0 1px var(--line-2); border-radius: 10px; }
+.cc-msg input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--blue); }
+.ccw { display: flex; flex-direction: column; gap: 14px; padding-top: 16px; animation: ccw-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes ccw-in { from { opacity: 0; transform: translateX(16px); } }
+.ccw__bar { display: flex; align-items: center; justify-content: space-between; min-height: 30px; }
+.ccw__back { font-size: 0.72rem; color: var(--blue); padding: 6px 0; }
+.ccw__dots { display: flex; gap: 6px; margin-left: auto; }
+.ccw__dots i { width: 22px; height: 4px; border-radius: 2px; background: var(--line-2); }
+.ccw__dots .is-done { background: var(--blue); }
+.ccw__dots .is-cur { background: var(--fg); width: 32px; }
+.ccw__q { font-size: clamp(1.35rem, 5vw, 1.8rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.15; }
+.ccw__goals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.ccw__opts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; max-width: 560px; }
+.ccw .cc__opt { border-radius: 14px; padding: 12px 14px; min-height: 64px; justify-content: center; background: #fff; }
+.ccw .cc__opt b { font-size: 0.98rem; line-height: 1.2; }
+.ccw__opts .cc__opt { min-height: 58px; }
+.ccw--res .cc-fiche { margin-top: 0; }
+@media (max-width: 760px) { .ccw__goals { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ccw .cc__opt small { font-size: 0.74rem; } }
+.ccw { gap: 10px; padding-top: 10px; }
+.ccw__bar { min-height: 24px; }
+.ccw__goals .cc__opt { min-height: 58px; padding: 10px 12px; gap: 2px; }
+.cc-msg { align-items: stretch; grid-template-columns: none; }
