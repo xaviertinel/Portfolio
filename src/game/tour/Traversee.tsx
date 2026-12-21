@@ -6,9 +6,11 @@ import { BUNNY_SMALL, BUNNY_PAL } from './bunny'
 // ────────────────────────────────────────────────────────────────
 //  Traversée : un lapin quitte sa forêt pour rejoindre l'autre, à
 //  travers ce que les humains ont construit entre les deux : routes,
-//  voies ferrées, tram, pistes cyclables. Un seul geste : toucher
-//  l'écran (ou Espace / flèche haut) le fait bondir d'une case.
-//  Un choc, et il repart de sa forêt.
+//  voies ferrées, tram, pistes cyclables, et un canal où il faut sauter
+//  sur ce qui flotte (bateaux qui laissent une traînée de mazout, barils
+//  abandonnés, rondins). Un seul geste : toucher l'écran (ou Espace /
+//  flèche haut) le fait bondir d'une case. Un choc ou un plongeon, et il
+//  repart de sa forêt.
 //  Rendu : petits voxels en vue de trois quarts (dessus + face avant),
 //  dessinés en basse définition puis agrandis sans lissage.
 // ────────────────────────────────────────────────────────────────
@@ -33,6 +35,8 @@ const K = {
   road: '#4b4e58', roadEdge: '#5c5f6a', curb: '#d9d8cf', dash: '#eceae2', zebra: '#e9f1f7',
   bike: '#a76470', bikeEdge: '#8f5560',
   gravel: '#8d847a', sleeper: '#6a4a33', rail: '#c9cdd4',
+  water: '#4fa9c9', waterDeep: '#3f93b4', foam: '#a9dcea', quay: '#bdb9ae', quayDark: '#a29e93', oil: '#1d1a22', sheen: ['#6a4c93', '#3f7d6e', '#8a6a3a'],
+  log: '#9a5f3c', logTop: '#b9784e', logEnd: '#d39a6c',
   pave: '#a3a3ab', paveEdge: '#8c8c95', wire: '#3a3d45',
   trunk: '#6b4226', leaf: '#2f6f29', leafTop: '#3f8a35', forest: ['#6cbf52', '#64b74b'], pine: '#2b6f31', pineTop: '#3b8a3e',
   cone: '#f07a2b', white: '#f4f6f8', dark: '#23252b', glass: '#2c3e57', glassHi: '#5b7fa6', shadow: 'rgba(20,30,20,0.22)',
@@ -42,7 +46,7 @@ const K = {
 
 export default function Traversee({ say, end }: GameProps) {
   const canvas = useRef<HTMLCanvasElement>(null)
-  const st = useRef({ movers: lay(), row: 0, x: Math.floor(COLS / 2), from: 0, t: 1, queued: false, cam: -2, dead: 0, over: false })
+  const st = useRef({ movers: lay(), row: 0, x: Math.floor(COLS / 2), from: 0, t: 1, queued: false, cam: -2, dead: 0, wet: false, over: false })
   const triesRef = useRef(1)
 
   const jump = () => {
@@ -50,6 +54,7 @@ export default function Traversee({ say, end }: GameProps) {
     if (s.over || s.dead > 0) return
     if (s.t < 1) { s.queued = true; return }
     s.from = s.row; s.row += 1; s.t = 0
+    if (LANES[s.row]?.kind !== 'water') s.x = Math.round(s.x)
   }
 
   useEffect(() => {
@@ -61,11 +66,15 @@ export default function Traversee({ say, end }: GameProps) {
     /** Un voxel : emprise au sol (x, y, w, d), hauteur h. On voit le dessus et la face avant. */
     const vox = (x: number, y: number, w: number, d: number, h: number, top: string, side: string) => { R(x, y + d - h, w, h, side); R(x, y - h, w, d, top) }
     const sprite = (rows: string[], pal: Record<string, string>, x: number, y: number) => rows.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] !== '.') R(x + i, y + j, 1, 1, pal[row[i]]) })
-    const die = (why: string) => {
+    const die = (why: string, wet = false) => {
       const s = st.current
-      s.dead = 0.6
+      s.dead = 0.6; s.wet = wet
       triesRef.current += 1
       say(why, 'confused')
+    }
+    const onBoard = (k: number, x: number) => {
+      const l = LANES[k]
+      return l.kind === 'water' && st.current.movers[k].some((m) => x + 0.5 > m.x + 0.05 && x + 0.5 < m.x + l.len - 0.05)
     }
     const hits = (k: number, x: number) => {
       const l = LANES[k]
@@ -90,18 +99,66 @@ export default function Traversee({ say, end }: GameProps) {
             window.setTimeout(() => end(true), 1100)
             return
           }
+          if (LANES[s.row]?.kind === 'water' && !onBoard(s.row, s.x)) { die('Plouf ! On repart de la forêt.', true); return }
           if (s.queued) { s.queued = false; jump() }
         }
       }
       const l = LANES[s.row]
+      if (s.t >= 1 && l && l.kind === 'water') {
+        s.x += l.speed * l.dir * dt
+        if (s.x < -0.3 || s.x > COLS - 0.7) { die('Emporté par le courant ! On repart.', true); return }
+      }
       if (s.t > 0.5 && l && hits(s.row, s.x)) die(l.kind === 'rail' ? (l.look === 'tram' ? 'Le tram ! On repart de la forêt.' : 'Le train ! On repart de la forêt.') : 'Aïe ! On repart de la forêt.')
     }
 
     // ── Mobiles : x à gauche, y haut de la rangée, w largeur en pixels, dir sens de marche.
-    const drawMover = (look: Look, x: number, y: number, w: number, dir: number, i: number) => {
+    const drawMover = (look: Look, x: number, y: number, w: number, dir: number, i: number, r: number, now: number) => {
       const [side, top] = K.bodies[i % K.bodies.length]
       const front = dir > 0 ? x + w : x
       const wheel = (wx: number) => R(wx, y + 13, 3, 2, K.dark)
+      if (look === 'boat') {
+        // Péniche : coque rouge, pont clair, cabine à l'arrière, cheminée. Derrière elle, le mazout.
+        const sgn = dir > 0 ? -1 : 1
+        // La nappe s'élargit en s'éloignant puis s'effiloche, à fleur d'eau.
+        const start = dir > 0 ? x + 2 : x + w - 2
+        for (let k = 0; k < 40; k++) {
+          const px = Math.round(start + sgn * k)
+          if (k > 22 && hash(px, r) < (k - 22) / 22) continue
+          const wob = Math.round(Math.sin((px * 0.9 + now / 160) / 4))
+          const th = k < 6 ? 3 : k < 26 ? 4 : 2
+          R(px, y + 13 - th + wob, 1, th, K.oil)
+          if (hash(r, px) > 0.82) R(px, y + 12 - th + wob, 1, 1, K.sheen[Math.floor(hash(px, r + 3) * 3)])
+        }
+        R(x + 2, y + 12, w - 3, 2, 'rgba(20, 60, 90, 0.35)')
+        vox(x + 1, y + 6, w - 2, 7, 4, '#e7e2d6', '#c8463a')
+        R(x + 1, y + 11, w - 2, 1, '#2b2c30')
+        const bow = dir > 0 ? x + w - 3 : x + 1
+        R(bow, y + 2, 2, 2, K.water); R(bow, y + 13, 2, 1, K.water) // proue taillée
+        const cab = dir > 0 ? x + 3 : x + w - 15
+        vox(cab, y + 4, 12, 5, 7, '#f4f6f8', '#d5dbe2'); R(cab + 2, y + 4, 8, 2, K.glass)
+        R(cab + (dir > 0 ? 1 : 9), y - 7, 2, 5, '#2b2c30')
+        for (let k = 0; k < 3; k++) { const t = (now / 700 + k / 3) % 1; R(cab + (dir > 0 ? 1 : 9) - sgn * t * 8, y - 9 - t * 8, 2 + k % 2, 2, `rgba(80, 80, 90, ${0.55 * (1 - t)})`) }
+        R(x + (dir > 0 ? 18 : 8), y + 2, 10, 2, '#8a6a4a') // une caisse sur le pont
+        return
+      }
+      if (look === 'barrel') {
+        const bob = Math.round(Math.sin(now / 300 + i) * 0.8)
+        R(x + 2, y + 12, 12, 2, 'rgba(20, 60, 90, 0.35)')
+        R(x + 1, y + 11, 14, 3, K.oil); R(x + 15, y + 12, 3, 1, K.oil); R(x - 1, y + 12, 2, 1, K.oil) // il fuit
+        R(x + 4, y + 11, 1, 1, K.sheen[0]); R(x + 12, y + 13, 1, 1, K.sheen[1])
+        const [bs, bt] = i % 2 ? ['#2f6fb0', '#4f8fd0'] : ['#d4a020', '#f0c040']
+        vox(x + 3, y + 7 + bob, 10, 5, 7, bt, bs)
+        R(x + 3, y + 8 + bob, 10, 1, '#2b2c30'); R(x + 3, y + 10 + bob, 10, 1, '#2b2c30')
+        R(x + 6, y + 2 + bob, 4, 2, bs); R(x + 7, y + 2 + bob, 2, 1, '#2b2c30')
+        return
+      }
+      if (look === 'log') {
+        R(x + 2, y + 12, w - 3, 2, 'rgba(20, 60, 90, 0.35)')
+        vox(x + 1, y + 5, w - 2, 7, 3, K.logTop, K.log)
+        for (let k = x + 5; k < x + w - 5; k += 7) R(k, y + 3, 4, 1, K.log)
+        R(x + 1, y + 8, 3, 4, K.logEnd); R(x + 2, y + 9, 1, 2, K.log); R(x + w - 4, y + 8, 3, 4, K.logEnd); R(x + w - 3, y + 9, 1, 2, K.log)
+        return
+      }
       R(x + 2, y + 11, w - 3, 4, K.shadow)
       if (look === 'car') {
         vox(x + 1, y + 6, w - 2, 7, 4, top, side)
@@ -157,6 +214,11 @@ export default function Traversee({ say, end }: GameProps) {
         const lift = Math.sin(Math.PI * s.t) * 8
         const fx = (s.x + 1) * C
         R(fx + 3, fy + 13, 10, 3, K.shadow)
+        if (s.dead > 0 && s.wet) {
+          const k = (0.6 - s.dead) * 20
+          R(fx + 8 - k, fy + 9, k * 2, 1, K.foam); R(fx + 8 - k / 2, fy + 6, k, 1, K.foam)
+          return
+        }
         if (s.dead > 0 && Math.floor(now / 90) % 2 === 0) return // il clignote après un choc
         sprite(BUNNY_SMALL, BUNNY_PAL, fx + 1, fy + 1 - lift)
       }
@@ -192,6 +254,14 @@ export default function Traversee({ say, end }: GameProps) {
           R(0, y, W, C, K.pave); R(0, y, W, 1, K.paveEdge); R(0, y + C - 1, W, 1, K.paveEdge)
           R(0, y + 5, W, 1, K.rail); R(0, y + 11, W, 1, K.rail)
           R(0, y - 10, W, 1, K.wire) // la ligne aérienne
+        } else if (kind === 'water') {
+          R(0, y, W, C, K.water)
+          const dir = l && l.kind !== 'grass' ? l.dir : 1
+          for (let i = 0; i < 5; i++) R((((i * 37 + r * 23 + (now / 90) * dir) % (W + 20)) + W + 20) % (W + 20) - 10, y + 3 + ((i + r) % 3) * 4, 5, 1, K.foam)
+          R(0, y + C - 1, W, 1, K.waterDeep)
+          // Quais en béton de part et d'autre du canal.
+          if (LANES[r + 1]?.kind !== 'water') { R(0, y - 3, W, 3, K.quay); R(0, y, W, 2, K.quayDark) }
+          if (LANES[r - 1]?.kind !== 'water') R(0, y + C - 2, W, 3, K.quay)
         } else if (kind === 'rail') {
           R(0, y, W, C, K.gravel)
           for (let i = 0; i < W; i += 5) R(i, y + 3, 3, 11, K.sleeper)
@@ -219,7 +289,7 @@ export default function Traversee({ say, end }: GameProps) {
           R(4, y - 12, 2, 16, '#3a3d45'); R(2, y - 15, 6, 5, '#2b2c30'); R(4, y - 14, 2, 3, blink ? '#ff4b3a' : '#5a1c18')
         }
         // Les mobiles de la rangée.
-        if (l && l.kind !== 'grass') s.movers[r].forEach((m, i) => drawMover(l.look, (m.x + 1) * C, y, l.len * C, l.dir, i + r))
+        if (l && l.kind !== 'grass') s.movers[r].forEach((m, i) => drawMover(l.look, (m.x + 1) * C, y, l.len * C, l.dir, i + r, r, now))
         if (r === hopperRow) drawBunny()
       }
     }

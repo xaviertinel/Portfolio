@@ -21,7 +21,8 @@ export const CFG = {
     hop: 0.13,
     /** Voies, du bas vers le haut. Vitesse en cases par seconde, dir 1 = vers la droite.
      *  Le lapin part d'une forêt et rejoint l'autre : routes, voies ferrées, tram et pistes cyclables
-     *  sont à éviter, l'herbe est un répit. look : le dessin des mobiles ; gap : de l'espace en plus
+     *  sont à éviter, l'herbe est un répit. Sur l'eau (un canal), il faut au contraire sauter sur ce
+     *  qui flotte : bateaux, barils abandonnés, rondins. look : le dessin des mobiles ; gap : de l'espace en plus
      *  entre deux passages (le train).
      *  Après la dernière voie vient la ligne d'arrivée. */
     lanes: [
@@ -33,6 +34,11 @@ export const CFG = {
       { kind: 'grass' },
       { kind: 'bike', look: 'bike', speed: 2.0, dir: -1, len: 1, count: 2 },
       { kind: 'rail', look: 'tram', speed: 2.6, dir: 1, len: 4, count: 1, gap: 4 },
+      { kind: 'grass' },
+      { kind: 'water', look: 'boat', speed: 1.2, dir: 1, len: 3, count: 2 },
+      { kind: 'water', look: 'barrel', speed: 1.0, dir: -1, len: 1, count: 5 },
+      { kind: 'water', look: 'log', speed: 1.6, dir: 1, len: 3, count: 2 },
+      { kind: 'water', look: 'boat', speed: 1.4, dir: -1, len: 3, count: 2 },
       { kind: 'grass' },
       { kind: 'road', look: 'car', speed: 3.6, dir: -1, len: 1, count: 3 },
       { kind: 'road', look: 'truck', speed: 2.8, dir: -1, len: 2, count: 2 },
@@ -51,10 +57,10 @@ export const CFG = {
   },
 }
 
-export type Look = 'car' | 'van' | 'bus' | 'truck' | 'bike' | 'train' | 'tram'
+export type Look = 'car' | 'van' | 'bus' | 'truck' | 'bike' | 'train' | 'tram' | 'boat' | 'barrel' | 'log'
 export type Lane =
   | { kind: 'grass' }
-  | { kind: 'road' | 'bike' | 'rail'; look: Look; speed: number; dir: 1 | -1; len: number; count: number; gap?: number }
+  | { kind: 'road' | 'bike' | 'rail' | 'water'; look: Look; speed: number; dir: 1 | -1; len: number; count: number; gap?: number }
 
 export type StepId = 'fusion' | 'fioles' | 'nuance' | 'traversee' | 'mot'
 
@@ -90,7 +96,7 @@ export const STEPS: Step[] = [
     rule: 'Triez les couleurs, une seule par fiole.',
     intro: 'Deuxième jeu. Touchez une fiole, puis celle où verser. Une couleur ne se verse que sur la même couleur, ou dans une fiole vide.',
     to: '/projets/enedis-veille-mobilite', page: 'Électrifier une flotte', pageIcon: 'bolt', anchor: 'demo', anchorLabel: 'Ouvrir la démo',
-    arrive: 'Trier, combiner, ne rien perdre en route : c’est ce projet. Trois ans de recherche pour Enedis et plus de 60 expérimentations analysées, pour passer une flotte à l’électrique sans retarder une seule intervention.',
+    arrive: 'Trier, combiner, ne rien perdre en route : c’est ce projet. Trois ans de recherche pour Enedis, pour passer une flotte à l’électrique sans retarder une intervention.',
     visit: 'Son projet le plus long : trois ans de recherche pour Enedis, plus de 60 expérimentations analysées, pour électrifier une flotte d’intervention sans retarder une seule intervention. La démo vous fait juger dix expérimentations publiques.',
   },
   {
@@ -104,7 +110,7 @@ export const STEPS: Step[] = [
   {
     id: 'traversee', name: 'Traversée', icon: 'rabbit', endless: false,
     rule: 'Aidez le lapin à rejoindre l’autre forêt.',
-    intro: 'Quatrième jeu. Touchez l’écran pour sauter. Évitez ce qui roule !',
+    intro: 'Touchez pour sauter. Évitez ce qui roule, montez sur ce qui flotte !',
     to: '/articles/impact-energie-vivant', page: 'L’énergie et le vivant', pageIcon: 'seedling',
     arrive: 'Routes, lignes, barrages : le vivant traverse nos infrastructures tous les jours. Dans cet article, Xavier passe chaque filière en revue, son impact sur la biodiversité et les mesures qui marchent.',
     visit: 'Il écrit, aussi. Cet article passe en revue chaque filière d’énergie, son impact sur la biodiversité et les mesures qui marchent. Six minutes de lecture.',
