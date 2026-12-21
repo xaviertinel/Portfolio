@@ -1269,3 +1269,23 @@ html.is-night .tok--acro { color: var(--blue-2); }
 .td__rule { font-size: 0.86rem; line-height: 1.45; color: var(--fg-2); padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--gold) 18%, transparent); }
 .td__note { font-size: 0.6rem; color: var(--fg-m); text-align: center; }
 @media (max-width: 420px) { .td__seg { grid-template-columns: repeat(3, 56px); } .td__crit { grid-template-columns: minmax(0, 1fr) 34px auto; gap: 6px; } .td__cn { font-size: 0.8rem; } }
+
+/* CNPE mobile : plus d'air, le pourquoi de chaque visuel, moins de légendes */
+@media (max-width: 760px) {
+  .cs { gap: 10px; }
+  .cs__head, .cs__switch, .cs__nav, .cs__hint { margin-inline: 6px; }
+  .cs__track { margin-inline: -12px; }
+  .cs__slide { padding: 0 24px; justify-content: flex-start; gap: 10px; min-height: 0; }
+  .cs__q { display: flex; flex-direction: column; gap: 2px; font-size: 0.92rem; line-height: 1.35; color: var(--fg-2); }
+  .cs__q .mono { font-size: 0.6rem; color: var(--fg-m); }
+  .cs__why { display: flex; flex-direction: column; gap: 7px; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--blue) 7%, var(--paper)); }
+  .cs__why .mono { font-size: 0.6rem; color: var(--blue); }
+  .cs__why li:not(.mono) { display: grid; grid-template-columns: 20px 1fr; gap: 8px; font-size: 0.86rem; line-height: 1.35; }
+  .cs__why b { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 0.7rem; background: var(--blue); color: #fff; }
+
+  .demo-frame__data summary { flex-direction: row !important; align-items: center !important; gap: 10px !important; padding: 6px 14px; }
+  .demo-frame__data { padding: 0 !important; font-size: 0.72rem; }
+  .demo-frame__tag { font-size: 0.56rem; }
+}
+.demo-frame__short { display: none; }
+@media (max-width: 760px) { .demo-frame__long { display: none; } .demo-frame__short { display: inline; } .demo-frame__more { white-space: nowrap; margin-left: auto; } }

@@ -117,7 +117,7 @@ export default function ProjectDetail() {
           <details className="demo-frame__data">
             <summary>
               <span className={`mono demo-frame__tag is-${p.data.nature}`}>{NATURE[p.data.nature]}</span>
-              <span className="demo-frame__more">D’où viennent les données{p.data.sources.length > 0 && ` · ${p.data.sources.length} source${p.data.sources.length > 1 ? 's' : ''}`}</span>
+              <span className="demo-frame__more"><span className="demo-frame__long">D’où viennent les données</span><span className="demo-frame__short">Sources</span>{p.data.sources.length > 0 && ` · ${p.data.sources.length}`}</span>
             </summary>
             <p className="demo-frame__src">{p.data.note}</p>
             {p.data.sources.length > 0 && (

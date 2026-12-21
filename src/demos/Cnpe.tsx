@@ -245,16 +245,20 @@ function Swipe() {
       </div>
       <div ref={track} className="cs__track" onScroll={onScroll} data-noswipe>
         <figure className="cs__slide" aria-hidden={side !== 0}>
+          <p className="cs__q"><span className="mono">La question</span>{cs.question}</p>
           <div className="cs__chart">{cs.before.node()}</div>
-          <figcaption className="mono">Avant · le graphique par défaut</figcaption>
+          <figcaption className="mono">Le graphique par défaut du logiciel</figcaption>
         </figure>
         <figure className="cs__slide is-after" aria-hidden={side !== 1}>
           <p className="cs__take">{cs.after.takeaway}</p>
           <div className="cs__chart">{cs.after.node()}</div>
-          <figcaption className="mono">Après · données fictives</figcaption>
+          <ol className="cs__why">
+            <li className="mono">Pourquoi ce visuel</li>
+            {cs.changes.map((c, i) => <li key={i}><b>{i + 1}</b><p>{c}</p></li>)}
+          </ol>
         </figure>
       </div>
-      <p className={`cs__hint mono${side ? ' is-done' : ''}`} aria-hidden="true">{side ? 'Glissez pour revoir l’avant' : 'Glissez pour voir l’après →'}</p>
+      {!side && <p className="cs__hint mono" aria-hidden="true">Glissez pour voir l’après →</p>}
       <div className="cs__nav">
         <button type="button" className="cs__prev" onClick={() => go(-1)} aria-label="Site précédent">←</button>
         <button type="button" className="cs__next" onClick={() => go(1)}>

@@ -7,28 +7,24 @@ export const projectOf = (id: OrgKey) => projects.find((p) => p.org === id)
 
 /**
  * Logo d'organisation, en niveaux de gris par défaut, en couleur au survol.
- * Cliquable : vers le projet mené avec elle quand il existe, sinon vers son site.
- * `target="site"` force le site officiel ; `link={false}` quand il est déjà dans un lien.
+ * Cliquable vers le projet mené avec elle quand il existe, jamais vers un site externe.
+ * `link={false}` quand il est déjà dans un lien.
  */
 export function OrgLogo({ id, className = '', size = 28, link = true, target = 'project' }: { id: OrgKey; className?: string; size?: number; link?: boolean; target?: 'project' | 'site' }) {
   const o = orgs[id]
   const img = o.logo
-    ? <img className={`org-logo ${className}`} src={pub(o.logo)} alt={o.name} loading="lazy" decoding="async" style={{ height: size * (o.h ?? 1) }} />
+    ? <img className={`org-logo ${className}`} src={pub(o.logo)} alt={o.name} loading="lazy" decoding="async" style={{ height: size * (o.h ?? 1), ...(o.crop ? { width: size * (o.h ?? 1) * o.crop, objectFit: 'cover', objectPosition: 'left center' } : {}), ...(o.multiply ? { mixBlendMode: 'multiply' } : {}) }} />
     : <span className={`org-logo org-logo--txt ${className}`} style={{ fontSize: size * 0.55 }}>{o.name}</span>
   if (!link) return img
   const p = target === 'project' ? projectOf(id) : undefined
   if (p) {
     return <Link className="org-link" to={`/projets/${p.slug}`} data-cursor="Projet →" title={`Le projet mené avec ${o.name} : ${p.short}`}>{img}</Link>
   }
-  return (
-    <a className="org-link" href={o.url} target="_blank" rel="noreferrer" data-cursor="Site ↗" title={`${o.name} (site officiel)`}>
-      {img}
-    </a>
-  )
+  return img
 }
 
-/** Pastille d'outil : icône officielle + nom, cliquable vers la documentation officielle. */
-export function ToolBadge({ id, showLabel = true, link = true }: { id: ToolKey; showLabel?: boolean; link?: boolean }) {
+/** Pastille d'outil : icône officielle + nom. Volontairement non cliquable. */
+export function ToolBadge({ id, showLabel = true }: { id: ToolKey; showLabel?: boolean; link?: boolean }) {
   const t = tools[id]
   const inner = (
     <>
@@ -39,9 +35,6 @@ export function ToolBadge({ id, showLabel = true, link = true }: { id: ToolKey; 
     </>
   )
   const style = t.svg ? ({ ['--brand' as string]: `#${t.svg.hex}` }) : undefined
-  if (link && t.url) {
-    return <a className="tool-badge" href={t.url} target="_blank" rel="noreferrer" title={t.label} style={style}>{inner}</a>
-  }
   return <span className="tool-badge" title={t.label} style={style}>{inner}</span>
 }
 

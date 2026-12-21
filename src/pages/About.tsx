@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { projects } from '../data/projects'
 import { site } from '../data/site'
 import { Flag } from '../components/Flag'
 import { starterPack } from '../data/starterpack'
@@ -100,6 +101,46 @@ function StarterPack({ head }: { head: ReactNode }) {
           <p className="packz__hint mono">Faites glisser pour l’objet suivant</p>
         </div>
       )}
+    </div>
+  )
+}
+
+/** Compétences : une carte ouverte, les autres juste en dessous pour passer de l'une à l'autre. */
+function Skills() {
+  const [i, setI] = useState(0)
+  const s = site.skills[i]
+  const p = projects.find((x) => x.slug === s.demo)
+  return (
+    <div className="skc">
+      <div key={s.label} className="skc__card swap">
+        <div className="skc__top">
+          <span className="skc__ico"><Icon name={s.icon} size={26} weight="duotone" /></span>
+          <div>
+            <h3 className="skc__t">{s.label}</h3>
+            <span className="skill__meter" aria-label={`Niveau ${s.level} sur 5`}>
+              {[1, 2, 3, 4, 5].map((n) => <span key={n} className={n <= s.level ? 'is-on' : ''} />)}
+            </span>
+          </div>
+        </div>
+        <p className="skc__pitch"><Rich text={s.pitch} /></p>
+        <ul className="skc__kw">{s.items.map((k) => <li key={k}>{k}</li>)}</ul>
+        {p && (
+          <Link to={`/projets/${p.slug}#demo`} className="skc__demo" data-cursor="Démo →">
+            <span className="mono">La preuve en démo</span>
+            <strong>{p.short}</strong>
+            <span className="skc__go" aria-hidden="true">→</span>
+          </Link>
+        )}
+      </div>
+      <ul className="skc__list" aria-label="Choisir une compétence">
+        {site.skills.map((x, j) => (
+          <li key={x.label}>
+            <button type="button" aria-pressed={j === i} onClick={() => setI(j)}>
+              <Icon name={x.icon} size={18} weight="duotone" />{x.label}
+            </button>
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }
@@ -216,19 +257,7 @@ export default function About() {
           <p className="mono label">(03) Compétences</p>
           <SplitTitle as="h2" id="skills-title" className="display" onScroll>Ce que je sais faire.</SplitTitle>
         </div>
-        <div className="skills">
-          {site.skills.map((s) => (
-            <div key={s.label} className="skill">
-              <div className="skill__head">
-                <h3>{s.label}</h3>
-                <span className="skill__meter" aria-label={`Niveau ${s.level} sur 5`}>
-                  {[1, 2, 3, 4, 5].map((n) => <span key={n} className={n <= s.level ? 'is-on' : ''} />)}
-                </span>
-              </div>
-              <p className="mono skill__items">{s.items.join(' · ')}</p>
-            </div>
-          ))}
-        </div>
+        <Skills />
         <div className="stack">
           <p className="mono label">Outils du quotidien</p>
           <ToolRow ids={site.stack} />

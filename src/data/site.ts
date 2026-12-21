@@ -1,3 +1,4 @@
+import type { IconName } from '../components/Icon'
 import type { OrgKey, ToolKey } from './tools'
 
 // ────────────────────────────────────────────────────────────────
@@ -109,14 +110,27 @@ export const site = {
   ],
 
   skills: [
-    { label: 'Data science', level: 5, items: ['Python', 'pandas', 'scikit-learn', 'Statistiques', 'Monte Carlo'] },
-    { label: 'Données & SQL', level: 4, items: ['SQL', 'Qualité de données', 'Modèles en étoile', 'API'] },
-    { label: 'Visualisation', level: 5, items: ['Power BI', 'Tableau', 'Excel avancé', 'Data storytelling'] },
-    { label: 'Stratégie énergie', level: 5, items: ['TCO', 'Trajectoires bas-carbone', "Plans d'investissement", 'Veille'] },
-    { label: 'Management', level: 4, items: ['Équipes de 5 à 10', 'PMO', 'Ateliers', 'Passation'] },
-  ],
+    { label: 'Data science', icon: 'spark', level: 5, demo: 'edf-ps-prediction-eolien',
+      pitch: 'Je transforme des données brutes en **prévisions** et en **décisions chiffrées**.',
+      items: ['Python', 'Machine learning', 'Statistiques', 'Monte Carlo', 'Prévision'] },
+    { label: 'Qualité des données', icon: 'db', level: 5, demo: 'sncf-reseau-qualite-donnees',
+      pitch: 'Je rends des bases **fiables** avant de les faire parler : doublons, trous, incohérences.',
+      items: ['Nettoyage', 'Fiabilisation', 'Rapprochement', 'Gouvernance'] },
+    { label: 'Visualisation', icon: 'bars', level: 5, demo: 'edf-maintenance-cnpe',
+      pitch: 'Je fais des **tableaux de bord** que les directions ouvrent vraiment.',
+      items: ['Power BI', 'Excel avancé', 'Data storytelling', 'Indicateurs'] },
+    { label: 'Stratégie', icon: 'target', level: 5, demo: 'eau-grand-lyon-secheresse',
+      pitch: 'J’éclaire des **choix d’investissement** et des **arbitrages** avec des critères clairs.',
+      items: ['Business case', 'Analyse multicritère', 'Aide à la décision', 'Benchmark'] },
+    { label: 'Énergie', icon: 'bolt', level: 5, demo: 'trajectoire-carbone',
+      pitch: 'Je connais les **métiers**, les **données** et les **enjeux** de la transition.',
+      items: ['Trajectoire bas carbone', 'Mobilité électrique', 'TCO', 'Veille'] },
+    { label: 'Encadrement', icon: 'team', level: 4, demo: 'enedis-veille-mobilite',
+      pitch: 'J’ai piloté des équipes de **5 à 10 personnes** et animé des **ateliers** de direction.',
+      items: ['Pilotage de projet', 'Ateliers', 'Équipes de 5 à 10', 'Passation'] },
+  ] as { label: string; icon: IconName; level: number; demo: string; pitch: string; items: string[] }[],
 
-  stack: ['python', 'pandas', 'sklearn', 'numpy', 'scipy', 'jupyter', 'sql', 'powerbi', 'tableau', 'excel', 'git', 'react', 'typescript'] as ToolKey[],
+  stack: ['python', 'jupyter', 'excel', 'powerbi', 'git', 'react'] as ToolKey[],
 
   /** Parcours antichronologique */
   experience: [
