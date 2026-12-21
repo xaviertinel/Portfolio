@@ -57,10 +57,10 @@ export function Footer() {
           </div>
           <div>
             <p className="mono footer__h">Le saviez-vous ?</p>
-            <p className="footer__note">{arcade ? 'Cinq mini-jeux contre Strobi. Chaque victoire vous ouvre un projet.' : 'Douze postes électriques sont cachés dans le site. Lancez Black-out et rétablissez le réseau avant 49 Hz.'}</p>
+            <p className="footer__note">{arcade ? 'Cinq mini-jeux. Chacun réussi ouvre une page, que Bola vous présente.' : 'Douze postes électriques sont cachés dans le site. Lancez Black-out et rétablissez le réseau avant 49 Hz.'}</p>
             <button type="button" className={`switch${game.on ? ' is-on' : ''}`} aria-pressed={game.on} onClick={() => (arcade && !game.on ? openArcade() : game.toggle())}>
               <span className="switch__knob" aria-hidden="true" />
-              <span className="mono">{game.on ? 'Partie en cours' : arcade ? 'Défier Strobi' : 'Jouer à Black-out'}</span>
+              <span className="mono">{game.on ? 'Partie en cours' : arcade ? 'Lancer le tour' : 'Jouer à Black-out'}</span>
             </button>
           </div>
           <div>

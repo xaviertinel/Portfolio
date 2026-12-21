@@ -364,9 +364,7 @@ export function GameBanner() {
   const [arcade, setArcade] = useState(false)
   useEffect(() => setArcade(prefersArcade()), [])
   if (status !== 'off') return null
-  const copy = arcade
-    ? { kick: 'Mini-jeux · 5 duels', title: 'Une pause ? Battez Strobi.', text: 'Quatre en ligne, fusion, coup de vent, dé… Cinq duels rapides contre l’avatar du site. Chaque victoire débloque un projet.', cta: 'Défier Strobi', go: () => openArcade() }
-    : { kick: 'Mini-jeu · 5 minutes', title: 'Le réseau décroche. Rétablissez-le avant le black-out.', text: 'La nuit tombe sur le site et votre souris devient une lampe torche. Douze postes électriques sont cachés dans le portfolio : retrouvez-les avant que la fréquence tombe à 49 Hz.', cta: 'Lancer la partie', go: start }
+  const copy = { kick: 'Mini-jeux · 5 étapes', title: 'Cinq mini-jeux, cinq pages.', text: 'Gagnez un jeu : Bola vous ouvre une page du portfolio et vous la présente. Blocs à fusionner, fioles à trier, nuances à repérer, un hérisson à faire traverser et un mot à trouver.', cta: 'Lancer le tour', go: () => openArcade() }
   return (
     <section className="shell">
       <div className="game-banner">
@@ -380,7 +378,10 @@ export function GameBanner() {
           <h3>{copy.title}</h3>
           <p>{copy.text}</p>
         </div>
-        <button type="button" className="game-banner__go" onClick={copy.go}><span aria-hidden="true">▶</span> {copy.cta}</button>
+        <div className="game-banner__cta">
+          <button type="button" className="game-banner__go" onClick={copy.go}><span aria-hidden="true">▶</span> {copy.cta}</button>
+          {!arcade && <button type="button" className="game-banner__alt" onClick={start}>Ou le black-out, à la lampe torche</button>}
+        </div>
       </div>
     </section>
   )

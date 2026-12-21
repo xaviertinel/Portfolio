@@ -212,7 +212,7 @@ html { transition: background-color 0.35s var(--ease); }
 }
 
 /* ───────── Assistant ───────── */
-/* Strobi : un seul avatar. Fermé, il attend dans le coin ; ouvert, il saute au-dessus de la
+/* Bola : un seul avatar. Fermé, il attend dans le coin ; ouvert, il saute au-dessus de la
    fenêtre et lui parle depuis le haut. Sa position découle de la taille de la fenêtre. */
 :root { --chat-w: min(390px, calc(100vw - 36px)); --chat-h: min(560px, calc(100dvh - 140px)); }
 .chat-bot {
@@ -294,7 +294,7 @@ html { transition: background-color 0.35s var(--ease); }
 .chat__turn.is-me { align-items: flex-end; }
 .chat__turn.is-bot { align-items: flex-start; }
 
-/* Cartes sous les réponses de Strobi */
+/* Cartes sous les réponses de Bola */
 .ccard { display: flex; flex-direction: column; gap: 8px; width: 86%; padding: 12px 14px; border-radius: 14px; background: var(--paper); box-shadow: 0 0 0 1px var(--line-2), 0 8px 22px rgba(0, 0, 0, 0.06); font-size: 0.86rem; animation: ccard 0.35s var(--ease) both; }
 @keyframes ccard { from { opacity: 0; transform: translateY(6px) scale(0.98); } }
 .ccard > .mono { color: var(--muted); display: flex; align-items: center; gap: 6px; }

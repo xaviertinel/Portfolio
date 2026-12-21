@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import type { DuelProps } from './types'
+import type { GameProps } from './types'
+import { CFG } from './config'
 
-// Fusion : faites glisser le plateau, les blocs identiques fusionnent.
-// Atteignez le bloc de 128 avant que la grille ne soit pleine.
+// Fusion : faites glisser le plateau, deux blocs identiques fusionnent.
+// Jeu infini : le palier débloque la page, la partie continue jusqu'à la grille pleine.
 
-const N = 4, GOAL = 128
+const { size: N, goal: GOAL } = CFG.fusion
 type T = { id: number; v: number; r: number; c: number; born?: boolean; merged?: boolean }
 let uid = 0
 
@@ -34,8 +35,7 @@ function slide(ts: T[], d: Dir): { next: T[]; moved: boolean; gained: number } {
         return { ...x, r, c, born: false, merged: false }
       }
       if (u && u.v === t.v) {
-        const m = place(t)
-        next.push({ ...m, v: t.v * 2, merged: true })
+        next.push({ ...place(t), v: t.v * 2, merged: true })
         gained += t.v * 2; moved = true; i++
       } else next.push(place(t))
       pos++
@@ -46,14 +46,13 @@ function slide(ts: T[], d: Dir): { next: T[]; moved: boolean; gained: number } {
 
 const stuck = (ts: T[]) => ts.length === N * N && (['l', 'r', 'u', 'd'] as Dir[]).every((d) => !slide(ts, d).moved)
 
-export default function Merge({ say, end }: DuelProps) {
+export default function Fusion({ say, end, unlock }: GameProps) {
   const [ts, setTs] = useState<T[]>(() => spawn(spawn([])))
   const [pts, setPts] = useState(0)
   const over = useRef(false)
+  const reached = useRef(false)
   const start = useRef<{ x: number; y: number } | null>(null)
   const best = ts.reduce((m, t) => Math.max(m, t.v), 0)
-
-  useEffect(() => { say('Je parie que vous n’atteignez pas 128. Glissez dans un sens, tout le plateau suit.', 'playful') }, [say])
 
   const go = (d: Dir) => {
     if (over.current) return
@@ -63,9 +62,17 @@ export default function Merge({ say, end }: DuelProps) {
     setTs(after)
     setPts((p) => p + gained)
     const top = after.reduce((m, t) => Math.max(m, t.v), 0)
-    if (top >= GOAL) { over.current = true; say('128… je n’y croyais pas.', 'confused'); window.setTimeout(() => end(true), 1100); return }
-    if (top > best && top >= 32) say(top === 64 ? 'Plus qu’une fusion avant 128.' : `${top} ! Continuez.`, 'excited', 'bounce')
-    if (stuck(after)) { over.current = true; say('Grille pleine. J’avais raison !', 'laughing'); window.setTimeout(() => end(false), 1200) }
+    if (top >= GOAL && !reached.current) {
+      reached.current = true
+      unlock()
+      say(`${GOAL} ! La page est débloquée. Continuez si le cœur vous en dit.`, 'excited', 'spin')
+    } else if (top > best && top >= 32 && !reached.current) say(top * 2 === GOAL ? `Plus qu’une fusion avant ${GOAL}.` : `${top} ! Continuez.`, 'happy', 'bounce')
+    else if (top > best && reached.current) say(`${top}. Vous visez le record ?`, 'proud', 'nod')
+    if (stuck(after)) {
+      over.current = true
+      say(reached.current ? 'Grille pleine. Belle partie !' : 'Grille pleine. On recommence ?', reached.current ? 'proud' : 'confused')
+      window.setTimeout(() => end(reached.current), 1200)
+    }
   }
 
   useEffect(() => {
@@ -80,7 +87,7 @@ export default function Merge({ say, end }: DuelProps) {
   return (
     <div className="mg">
       <div className="duel__score">
-        <div className="duel__bar" style={{ ['--p' as string]: Math.log2(best) / Math.log2(GOAL) }}><span /></div>
+        <div className="duel__bar" style={{ ['--p' as string]: Math.min(1, Math.log2(best) / Math.log2(GOAL)) }}><span /></div>
         <p className="mono">Meilleur bloc <b>{best}</b> / {GOAL} · {pts} pts</p>
       </div>
       <div className="mg__board" role="application" aria-label="Plateau de fusion : glissez ou utilisez les flèches"
@@ -94,7 +101,7 @@ export default function Merge({ say, end }: DuelProps) {
         }}>
         {Array.from({ length: N * N }, (_, i) => <span key={i} className="mg__cell" />)}
         {ts.map((t) => (
-          <span key={t.id} className={`mg__t v${Math.min(t.v, 256)}${t.born ? ' is-born' : ''}${t.merged ? ' is-merged' : ''}`} style={{ ['--r' as string]: t.r, ['--c' as string]: t.c }}>
+          <span key={t.id} className={`mg__t v${Math.min(t.v, 256)}${t.v > 256 ? ' vbig' : ''}${t.born ? ' is-born' : ''}${t.merged ? ' is-merged' : ''}`} style={{ ['--r' as string]: t.r, ['--c' as string]: t.c }}>
             <span>{t.v}</span>
           </span>
         ))}

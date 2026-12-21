@@ -1,5 +1,6 @@
 import { useRef, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { startVisit } from '../game/tour/state'
 import { site } from '../data/site'
 import { projects } from '../data/projects'
 import { articles } from '../data/articles'
@@ -21,13 +22,16 @@ const CLIENTS: OrgKey[] = ['edf', 'enedis', 'cre', 'onee', 'edfps']
 
 function Hero() {
   const { audience } = useAudience()
+  const navigate = useNavigate()
   const h = site.hero[audience]
   return (
     <section className="hero" aria-labelledby="hero-title">
       <HeroLight />
       <div className="hero__meta shell mono">
         <span>Data · IA · Stratégie · Énergie</span>
-        <span className="hide-sm">Défilez ↓</span>
+        <button type="button" className="hero__visit" onClick={() => startVisit(navigate)}>
+          <span className="hero__visitdot" aria-hidden="true" /> Visite guidée
+        </button>
       </div>
       <h1 id="hero-title" className="hero__name">
         <SplitTitle as="span" className="hero__line" delay={0.55}>{site.first}</SplitTitle>
@@ -280,7 +284,7 @@ export default function Home() {
   )
 }
 
-/** Libellé long sur grand écran, court sur mobile (les boutons y partagent la ligne avec Strobi). */
+/** Libellé long sur grand écran, court sur mobile (les boutons y partagent la ligne avec Bola). */
 function Lbl({ full, short }: { full: string; short: string }) {
   return <><span className="lbl-full">{full}</span><span className="lbl-short">{short}</span></>
 }

@@ -241,7 +241,7 @@ export default function About() {
       </section>
 
       {/* Les objets */}
-      <section className="shell about__sec about__pack">
+      <section id="objets" className="shell about__sec about__pack">
         <StarterPack head={
           <div className="pack__head">
             <p className="mono label">(02) En neuf objets</p>

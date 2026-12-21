@@ -39,7 +39,7 @@ const CONTEXT = () => [
 
 type Intent = { k: string[]; a: () => ReactNode; raw: string; card?: Card }
 
-/** L'expression de Strobi pour chaque sujet de réponse. */
+/** L'expression de Bola pour chaque sujet de réponse. */
 const MOOD: Record<string, string> = {
   salut: 'happy', dispo: 'happy', cv: 'approving', parcours: 'proud', competences: 'proud',
   cnpe: 'excited', flotte: 'excited', onee: 'excited', eolien: 'excited', mc: 'excited', dataviz: 'excited', ml: 'excited',
@@ -171,11 +171,11 @@ export function Chatbot() {
   const bot = useRef<AvatarController | null>(null)
   const calm = useRef(0)
 
-  // Strobi : un seul avatar, qui passe du coin de l'écran au haut de la fenêtre de discussion.
+  // Bola : un seul avatar, qui passe du coin de l'écran au haut de la fenêtre de discussion.
   useEffect(() => {
     if (!stage.current) return
     try {
-      bot.current = createAvatar(stage.current, { character: strobi, state: 'idle', size: '100%', followPointer: true, ariaLabel: 'Strobi' })
+      bot.current = createAvatar(stage.current, { character: strobi, state: 'idle', size: '100%', followPointer: true, ariaLabel: 'Bola' })
     } catch { bot.current = null }
     return () => { bot.current?.destroy(); bot.current = null; window.clearTimeout(calm.current) }
   }, [])
@@ -258,7 +258,7 @@ export function Chatbot() {
         onMouseEnter={() => !open && react('curious', 1400)}
         aria-expanded={open}
         aria-controls="chat"
-        aria-label={open ? 'Strobi, l’assistant' : t('Une question ?')}
+        aria-label={open ? 'Bola, l’assistant' : t('Une question ?')}
         data-cursor={open ? 'Chatouiller' : 'Discuter'}
       >
         <span ref={stage} className="chat-bot__stage" aria-hidden="true" />
@@ -266,7 +266,7 @@ export function Chatbot() {
       </button>
       <section id="chat" className={`chat${open ? ' is-open' : ''}`} aria-label="Assistant" aria-hidden={!open} {...(!open && { inert: '' })} data-lenis-prevent>
         <header className="chat__head">
-          <strong>Strobi</strong>
+          <strong>Bola</strong>
           <span className="mono">Assistant · {aiAvailable() ? 'IA' : 'réponses du site'}</span>
           <button type="button" className="chat__close" onClick={() => { setOpen(false); btn.current?.focus({ preventScroll: true }) }} aria-label="Fermer l’assistant" tabIndex={open ? 0 : -1}><span aria-hidden="true">×</span></button>
         </header>
