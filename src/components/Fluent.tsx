@@ -23,7 +23,7 @@ const FLAT = {
   pin: 'Round pushpin', clipboard: 'Clipboard', page: 'Page facing up', rising: 'Chart increasing', cap: 'Graduation cap',
   game: 'Video game', joystick: 'Joystick', trophy: 'Trophy', die: 'Game die', puzzle: 'Puzzle piece', busts: 'Busts in silhouette',
   handshake: 'Handshake', memo: 'Memo', gear: 'Gear', brain: 'Brain', briefcase: 'Briefcase', rocket: 'Rocket', bulb: 'Light bulb',
-  hedgehog: 'Hedgehog', frog: 'Frog', car: 'Automobile', truck: 'Delivery truck', bus: 'Bus', clover: 'Four leaf clover', herb: 'Herb',
+  hedgehog: 'Hedgehog', frog: 'Frog', rabbit: 'Rabbit face', car: 'Automobile', truck: 'Delivery truck', bus: 'Bus', clover: 'Four leaf clover', herb: 'Herb',
   testtube: 'Test tube', party: 'Party popper', envelope: 'Envelope', sparkles: 'Sparkles',
 } as const
 export type FlatName = keyof typeof FLAT

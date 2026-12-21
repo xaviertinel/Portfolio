@@ -1,6 +1,8 @@
 // Icônes plates des cinq mini-jeux, dessinées pour le menu : chacune
 // montre le jeu lui-même, dans ses propres couleurs.
 
+import { BUNNY_FACE, BUNNY_PAL } from './bunny'
+
 const SVG = { width: 34, height: 34, viewBox: '0 0 32 32', 'aria-hidden': true } as const
 
 export default function GameIcon({ id }: { id: string }) {
@@ -33,18 +35,10 @@ export default function GameIcon({ id }: { id: string }) {
           <rect x="17" y="17" width="12" height="12" rx="3" fill="#5cc777" />
         </svg>
       )
-    case 'traversee': // la grenouille
+    case 'traversee': // le lapin, de face
       return (
-        <svg {...SVG}>
-          <ellipse cx="16" cy="20" rx="11" ry="8.5" fill="#57c23e" />
-          <circle cx="9.5" cy="10" r="5" fill="#57c23e" />
-          <circle cx="22.5" cy="10" r="5" fill="#57c23e" />
-          <circle cx="9.5" cy="10" r="2.8" fill="#fff" />
-          <circle cx="22.5" cy="10" r="2.8" fill="#fff" />
-          <circle cx="10" cy="10.4" r="1.4" fill="#23252b" />
-          <circle cx="22" cy="10.4" r="1.4" fill="#23252b" />
-          <path d="M10 19.5q6 4.5 12 0" stroke="#2f7d22" strokeWidth="1.8" fill="none" strokeLinecap="round" />
-          <ellipse cx="16" cy="25" rx="6.5" ry="2.6" fill="#a6e88f" />
+        <svg width={34} height={34} viewBox="0 0 20 20" shapeRendering="crispEdges" aria-hidden>
+          {BUNNY_FACE.flatMap((row, y) => [...row].map((c, x) => c === '.' ? null : <rect key={`${x}-${y}`} x={x} y={y + 0.5} width={1.04} height={1.04} fill={BUNNY_PAL[c]} />))}
         </svg>
       )
     case 'mot': // une ligne de lettres : verte, jaune, grise

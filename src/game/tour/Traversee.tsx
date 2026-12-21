@@ -1,13 +1,14 @@
 import { useEffect, useRef } from 'react'
 import type { GameProps } from './types'
 import { CFG, type Lane, type Look } from './config'
+import { BUNNY_BACK, BUNNY_PAL } from './bunny'
 
 // ────────────────────────────────────────────────────────────────
-//  Traversée : une grenouille, un seul geste. Toucher l'écran (ou
-//  Espace / flèche haut) la fait sauter d'une case vers l'avant.
-//  Elle ne va ni à gauche ni à droite : seuls les rondins et les
-//  nénuphars la déportent. Routes, piste cyclable, voie ferrée et
-//  rivière ; un faux pas, et elle repart du début.
+//  Traversée : un lapin quitte sa forêt pour rejoindre l'autre, à
+//  travers ce que les humains ont construit entre les deux : routes,
+//  voies ferrées, tram, pistes cyclables. Un seul geste : toucher
+//  l'écran (ou Espace / flèche haut) le fait bondir d'une case.
+//  Un choc, et il repart de sa forêt.
 //  Rendu : petits voxels en vue de trois quarts (dessus + face avant),
 //  dessinés en basse définition puis agrandis sans lissage.
 // ────────────────────────────────────────────────────────────────
@@ -32,38 +33,16 @@ const K = {
   road: '#4b4e58', roadEdge: '#5c5f6a', curb: '#d9d8cf', dash: '#eceae2', zebra: '#e9f1f7',
   bike: '#a76470', bikeEdge: '#8f5560',
   gravel: '#8d847a', sleeper: '#6a4a33', rail: '#c9cdd4',
-  water: '#5cc6ec', waterDeep: '#49b4dc', foam: '#b9ecfb', bank: '#9b6b43',
-  log: '#9a5f3c', logTop: '#b9784e', logEnd: '#d39a6c',
-  lily: '#4fae45', lilyTop: '#6fcc58', lilyEdge: '#2f7a2c', lilyVein: '#3d9438', lotus: '#ff8fb8', ink: 'rgba(28, 32, 48, 0.55)',
-  trunk: '#7a4d2e', leaf: '#6fc04a', leafTop: '#8ed865',
+  pave: '#a3a3ab', paveEdge: '#8c8c95', wire: '#3a3d45', ink: 'rgba(28, 32, 48, 0.55)',
+  trunk: '#7a4d2e', leaf: '#6fc04a', leafTop: '#8ed865', forest: ['#6cbf52', '#64b74b'], pine: '#3f9a45', pineTop: '#5bb85a',
   cone: '#f07a2b', white: '#f4f6f8', dark: '#23252b', glass: '#2c3e57', glassHi: '#5b7fa6', shadow: 'rgba(20,30,20,0.22)',
-  frog: '#57c23e', frogTop: '#74dc58', frogDark: '#3c9a2a', eye: '#ffffff',
   bodies: [['#3d8fe0', '#5aa8f2'], ['#f2c230', '#ffd75a'], ['#e25541', '#f2735f'], ['#6b6f7a', '#8a8e99']],
 }
 
 
-// Petits sprites en pixels : une lettre = une couleur, un point = vide.
-const FROG = [
-  '..ooo....ooo..',
-  '.owwwo..owwwo.',
-  '.owwko..okwwo.',
-  'oowkkooookkwoo',
-  'olllllllllllgo',
-  'oplggggggggpgo',
-  'ogggdggggdgggo',
-  'oggggddddggggo',
-  'ogggyyyyyygggo',
-  'oggyyyyyyyyggo',
-  'odgoyyyyyyogdo',
-  'oddooooooooddo',
-  '.oo........oo.',
-]
-const FROG_C: Record<string, string> = { o: '#2c6a24', l: '#9ce672', g: '#74d14f', d: '#2c6a24', y: '#dff7b0', w: '#ffffff', k: '#1c2619', p: '#ff9db5' }
-const FROG_DEAD: Record<string, string> = { ...FROG_C, l: '#f0a090', g: '#e7735f', y: '#f6c9bd', o: '#8a2f24', d: '#8a2f24' }
-
 export default function Traversee({ say, end }: GameProps) {
   const canvas = useRef<HTMLCanvasElement>(null)
-  const st = useRef({ movers: lay(), row: 0, x: Math.floor(COLS / 2), from: 0, t: 1, queued: false, cam: 0, dead: 0, wet: false, over: false })
+  const st = useRef({ movers: lay(), row: 0, x: Math.floor(COLS / 2), from: 0, t: 1, queued: false, cam: -2, dead: 0, over: false })
   const triesRef = useRef(1)
 
   const jump = () => {
@@ -71,7 +50,6 @@ export default function Traversee({ say, end }: GameProps) {
     if (s.over || s.dead > 0) return
     if (s.t < 1) { s.queued = true; return }
     s.from = s.row; s.row += 1; s.t = 0
-    if (LANES[s.row]?.kind !== 'water') s.x = Math.round(s.x)
   }
 
   useEffect(() => {
@@ -85,34 +63,11 @@ export default function Traversee({ say, end }: GameProps) {
     /** Le même bloc, cerné d'un trait sombre : les objets se détachent du sol. */
     const voxo = (x: number, y: number, w: number, d: number, h: number, top: string, side: string) => { R(x - 1, y - h - 1, w + 2, d + 2, K.ink); vox(x, y, w, d, h, top, side) }
     const sprite = (rows: string[], pal: Record<string, string>, x: number, y: number) => rows.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] !== '.') R(x + i, y + j, 1, 1, pal[row[i]]) })
-    /** Un nénuphar vu de trois quarts : disque ovale, une encoche, des nervures. */
-    const lily = (x: number, y: number, flower: boolean) => {
-      const cx = 7, cy = 3.5, rx = 7.4, ry = 3.9
-      R(x + 1, y + 5, 13, 3, 'rgba(20, 60, 90, 0.3)') // reflet sombre sous la feuille
-      for (let j = 0; j < 8; j++) for (let i = 0; i < 15; i++) {
-        const u = (i - cx) / rx, v = (j - cy) / ry, r = u * u + v * v
-        if (r > 1) continue
-        const a = Math.atan2(v, u)
-        if (a > 0.15 && a < 0.75) continue // l'encoche, en V vers l'avant droit
-        R(x + i, y + j, 1, 1, r > 0.72 ? K.lilyEdge : v < -0.2 ? K.lilyTop : K.lily)
-      }
-      // Nervures qui partent du centre.
-      R(x + 3, y + 3, 4, 1, K.lilyVein); R(x + 8, y + 2, 4, 1, K.lilyVein); R(x + 5, y + 5, 2, 1, K.lilyVein)
-      if (flower) {
-        R(x + 4, y - 2, 5, 3, '#ffb3cf'); R(x + 5, y - 3, 3, 1, '#ffb3cf'); R(x + 3, y - 1, 1, 1, K.lotus); R(x + 9, y - 1, 1, 1, K.lotus)
-        R(x + 5, y, 3, 1, K.lotus); R(x + 6, y - 2, 1, 1, '#fff3a8')
-      }
-    }
-
-    const die = (why: string, wet = false) => {
+    const die = (why: string) => {
       const s = st.current
-      s.dead = 0.5; s.wet = wet
+      s.dead = 0.6
       triesRef.current += 1
       say(why, 'confused')
-    }
-    const onBoard = (k: number, x: number) => {
-      const l = LANES[k]
-      return l.kind === 'water' && st.current.movers[k].some((m) => x + 0.5 > m.x + 0.05 && x + 0.5 < m.x + l.len - 0.05)
     }
     const hits = (k: number, x: number) => {
       const l = LANES[k]
@@ -133,20 +88,15 @@ export default function Traversee({ say, end }: GameProps) {
         if (s.t >= 1) {
           if (s.row >= GOAL) {
             s.over = true
-            say(triesRef.current === 1 ? 'Du premier coup ! La grenouille vous remercie.' : 'Arrivée ! La grenouille vous remercie.', 'excited', 'spin')
+            say(triesRef.current === 1 ? 'Du premier coup ! Le lapin a rejoint la forêt.' : 'Arrivé ! Le lapin a rejoint la forêt.', 'excited', 'spin')
             window.setTimeout(() => end(true), 1100)
             return
           }
-          if (LANES[s.row]?.kind === 'water' && !onBoard(s.row, s.x)) { die('Plouf ! On repart du début.', true); return }
           if (s.queued) { s.queued = false; jump() }
         }
       }
       const l = LANES[s.row]
-      if (s.t >= 1 && l && l.kind === 'water') {
-        s.x += l.speed * l.dir * dt
-        if (s.x < -0.3 || s.x > COLS - 0.7) { die('Emportée par le courant ! On repart.', true); return }
-      }
-      if (s.t > 0.5 && l && hits(s.row, s.x)) die(l.kind === 'rail' ? 'Le train ! On repart du début.' : 'Aïe ! On repart du début.')
+      if (s.t > 0.5 && l && hits(s.row, s.x)) die(l.kind === 'rail' ? (l.look === 'tram' ? 'Le tram ! On repart de la forêt.' : 'Le train ! On repart de la forêt.') : 'Aïe ! On repart de la forêt.')
     }
 
     // ── Mobiles : x à gauche, y haut de la rangée, w largeur en pixels, dir sens de marche.
@@ -154,14 +104,6 @@ export default function Traversee({ say, end }: GameProps) {
       const [side, top] = K.bodies[i % K.bodies.length]
       const front = dir > 0 ? x + w : x
       const wheel = (wx: number) => R(wx, y + 13, 3, 2, K.dark)
-      if (look === 'log') {
-        R(x + 2, y + 12, w - 3, 2, 'rgba(20, 60, 90, 0.35)')
-        voxo(x + 1, y + 5, w - 2, 7, 3, K.logTop, K.log)
-        for (let k = x + 5; k < x + w - 5; k += 7) R(k, y + 3, 4, 1, K.log)
-        R(x + 1, y + 8, 3, 4, K.logEnd); R(x + 2, y + 9, 1, 2, K.log); R(x + w - 4, y + 8, 3, 4, K.logEnd); R(x + w - 3, y + 9, 1, 2, K.log)
-        return
-      }
-      if (look === 'lily') { lily(x, y + 6, i % 2 === 0); return }
       R(x + 2, y + 11, w - 3, 4, K.shadow)
       if (look === 'car') {
         voxo(x + 1, y + 6, w - 2, 7, 4, top, side)
@@ -189,6 +131,12 @@ export default function Traversee({ say, end }: GameProps) {
         P(7, 6, 1, 3, '#3a3d45'); P(8, 9, 1, 2, '#3a3d45') // jambe
         P(6, 2, 3, 5, top); P(9, 4, 2, 1, top); P(10, 5, 1, 2, '#f1c8a0') // buste, bras
         P(6, -1, 3, 3, '#f1c8a0'); P(5, -2, 5, 2, side); P(8, 0, 1, 1, K.dark) // tête, casque, œil
+      } else if (look === 'tram') {
+        voxo(x + 1, y + 4, w - 2, 9, 11, '#f4f6f8', '#e2e6ea')
+        for (let k = 0; k < (w - 8) / 7; k++) R(x + 5 + k * 7, y + 3, 5, 4, K.glass)
+        R(x + 1, y + 9, w - 2, 2, '#2fae6a'); R(x + 1, y + 11, w - 2, 1, '#258c55')
+        R(dir > 0 ? front - 4 : front + 1, y + 2, 3, 7, K.glass)
+        R(x + w / 2 - 4, y - 10, 8, 1, K.wire); R(x + w / 2 - 1, y - 9, 2, 3, K.wire) // pantographe
       } else if (look === 'train') {
         voxo(x + 1, y + 4, w - 2, 9, 12, '#e9edf2', '#cfd6de')
         for (let k = 0; k < (w - 10) / 7; k++) { R(x + 5 + k * 7, y + 3, 5, 4, K.glass); R(x + 5 + k * 7, y + 3, 1, 4, K.glassHi) }
@@ -200,40 +148,40 @@ export default function Traversee({ say, end }: GameProps) {
     const draw = () => {
       const s = st.current
       const hopRow = s.from + (s.row - s.from) * s.t
-      s.cam += (Math.max(0, Math.min(GOAL + 2 - ROWS, hopRow - 3)) - s.cam) * 0.12
+      s.cam += (Math.max(-2, Math.min(GOAL + 3 - ROWS, hopRow - 2)) - s.cam) * 0.12
       const yTop = (r: number) => H - (r - s.cam + 1) * C
       const lo = Math.floor(s.cam) - 1, hi = Math.ceil(s.cam) + ROWS
       const now = performance.now()
-      // La grenouille est peinte avec sa rangée : ce qui est devant elle (plus bas à l'écran) la cache.
-      const frogRow = Math.round(hopRow)
-      const drawFrog = () => {
+      // Le lapin est peint avec sa rangée : ce qui est devant lui (plus bas à l'écran) le cache.
+      const hopperRow = Math.round(hopRow)
+      const drawBunny = () => {
         const fy = yTop(hopRow)
-        const lift = Math.sin(Math.PI * s.t) * 7
+        const lift = Math.sin(Math.PI * s.t) * 8
         const fx = (s.x + 1) * C
-        if (s.dead > 0 && s.wet) {
-          const k = (0.5 - s.dead) * 24
-          R(fx + 8 - k, fy + 9, k * 2, 1, K.foam); R(fx + 8 - k / 2, fy + 6, k, 1, K.foam)
-          return
-        }
-        R(fx + 3, fy + 12, 11, 3, K.shadow)
-        if (s.dead > 0) { sprite(FROG.slice(4), FROG_DEAD, fx + 1, fy + 6); return }
-        // Un peu d'étirement en l'air, tassée à l'atterrissage.
-        sprite(FROG, FROG_C, fx + 1, fy + 2 - lift)
+        R(fx + 2, fy + 13, 12, 3, K.shadow)
+        if (s.dead > 0 && Math.floor(now / 90) % 2 === 0) return // il clignote après un choc
+        sprite(BUNNY_BACK, BUNNY_PAL, fx - 2, fy - 4 - lift)
+      }
+      /** Un arbre de la forêt : sapin ou feuillu, selon la case. */
+      const tree = (x: number, y: number, h: number) => {
+        R(x + 1, y + 12, 13, 3, K.shadow)
+        vox(x + 6, y + 11, 3, 2, 4, K.trunk, K.trunk)
+        if (h < 0.5) voxo(x + 1, y + 6, 13, 7, 10 + Math.round(h * 6), K.leafTop, K.leaf)
+        else { voxo(x + 2, y + 6, 11, 6, 8, K.pineTop, K.pine); voxo(x + 4, y - 1, 7, 4, 6, K.pineTop, K.pine) }
       }
       for (let r = hi; r >= lo; r--) {
         const y = yTop(r)
         const l: Lane | undefined = LANES[r]
         const kind = r >= GOAL || r < 0 || !l ? 'grass' : l.kind
         // Le sol.
+        const wild = r <= 0 || r >= GOAL // les deux forêts
         if (kind === 'grass') {
-          R(0, y, W, C, K.grass[((r % 2) + 2) % 2])
+          R(0, y, W, C, wild ? K.forest[((r % 2) + 2) % 2] : K.grass[((r % 2) + 2) % 2])
           for (let c = 0; c < VIEW; c++) {
             const h = hash(r, c)
             if (h < 0.35) R(c * C + 3 + h * 20, y + 5 + h * 12, 1, 2, K.tuft)
             if (h > 0.9 && c > 0 && c < VIEW - 1) R(c * C + 6, y + 6, 2, 2, K.flower[Math.floor(h * 30) % 3])
           }
-          if (LANES[r - 1]?.kind === 'water') R(0, y + C - 3, W, 3, K.bank)
-          if (r === GOAL) for (let i = 0; i < W / 4; i++) for (let j = 0; j < 2; j++) R(i * 4, y + C - 8 + j * 4, 4, 4, (i + j) % 2 ? '#2b2c30' : '#f4f2ec')
         } else if (kind === 'road') {
           R(0, y, W, C, K.road); R(0, y, W, 1, K.roadEdge)
           if (LANES[r + 1]?.kind === 'road') { for (let i = 0; i < W; i += 12) R(i + 2, y, 6, 1, K.dash) } else R(0, y - 1, W, 2, K.curb)
@@ -242,18 +190,24 @@ export default function Traversee({ say, end }: GameProps) {
         } else if (kind === 'bike') {
           R(0, y, W, C, K.bike); R(0, y, W, 1, K.bikeEdge); R(0, y + C - 1, W, 1, K.bikeEdge)
           for (let i = 0; i < W; i += 10) R(i, y + 8, 5, 1, '#f3e7e9')
+        } else if (kind === 'rail' && l && l.kind === 'rail' && l.look === 'tram') {
+          R(0, y, W, C, K.pave); R(0, y, W, 1, K.paveEdge); R(0, y + C - 1, W, 1, K.paveEdge)
+          R(0, y + 5, W, 1, K.rail); R(0, y + 11, W, 1, K.rail)
+          R(0, y - 10, W, 1, K.wire) // la ligne aérienne
         } else if (kind === 'rail') {
           R(0, y, W, C, K.gravel)
           for (let i = 0; i < W; i += 5) R(i, y + 3, 3, 11, K.sleeper)
           R(0, y + 5, W, 1, K.rail); R(0, y + 11, W, 1, K.rail)
-        } else {
-          R(0, y, W, C, K.water)
-          const dir = l && l.kind !== 'grass' ? l.dir : 1
-          for (let i = 0; i < 5; i++) R((((i * 37 + r * 23 + (now / 90) * dir) % (W + 20)) + W + 20) % (W + 20) - 10, y + 3 + ((i + r) % 3) * 4, 5, 1, K.foam)
-          R(0, y + C - 1, W, 1, K.waterDeep)
         }
         // Décor des bords : arbres, cônes, réverbères, signal du train.
-        if (kind === 'grass' && r !== GOAL) {
+        if (wild) {
+          // Forêt dense au-delà, lisière ouverte sur la rangée de départ et d'arrivée.
+          const edge = r === 0 || r === GOAL
+          if (r === -1) {
+            // Juste devant le lapin, une haie basse : elle ne le cache pas.
+            for (let c = 0; c < VIEW; c++) if (hash(r, c) > 0.3) voxo(c * C + 2, y + 8, 12, 5, 4, K.leafTop, K.leaf)
+          } else for (let c = 0; c < VIEW; c++) if (!edge || c === 0 || c === VIEW - 1 || (r === 0 && (c === 1 || c === VIEW - 2))) tree(c * C, y, hash(r, c))
+        } else if (kind === 'grass') {
           for (const c of [0, VIEW - 1]) if (hash(r, c + 7) > 0.25) {
             const x = c * C + 2
             R(x + 1, y + 12, 12, 3, K.shadow); vox(x + 5, y + 10, 4, 3, 4, K.trunk, K.trunk); voxo(x + 1, y + 6, 12, 7, 10, K.leafTop, K.leaf)
@@ -261,14 +215,14 @@ export default function Traversee({ say, end }: GameProps) {
         }
         if (kind === 'road') for (const c of [0, VIEW - 1]) if (hash(r, c) > 0.5) { R(c * C + 6, y + 6, 4, 2, K.cone); R(c * C + 7, y + 3, 2, 3, K.cone); R(c * C + 7, y + 4, 2, 1, K.white) }
         if (kind === 'bike') for (const c of [0, VIEW - 1]) { R(c * C + 7, y - 10, 2, 22, '#3a3d45'); R(c * C + 5, y - 12, 6, 3, '#3a3d45'); R(c * C + 6, y - 10, 4, 1, '#ffe28a') }
-        if (kind === 'rail' && l && l.kind === 'rail') {
+        if (kind === 'rail' && l && l.kind === 'rail' && l.look === 'train') {
           const near = s.movers[r].some((m) => m.x > -10 && m.x < COLS + 3)
           const blink = near && Math.floor(now / 250) % 2 === 0
           R(4, y - 12, 2, 16, '#3a3d45'); R(2, y - 15, 6, 5, '#2b2c30'); R(4, y - 14, 2, 3, blink ? '#ff4b3a' : '#5a1c18')
         }
         // Les mobiles de la rangée.
         if (l && l.kind !== 'grass') s.movers[r].forEach((m, i) => drawMover(l.look, (m.x + 1) * C, y, l.len * C, l.dir, i + r))
-        if (r === frogRow) drawFrog()
+        if (r === hopperRow) drawBunny()
       }
     }
 
@@ -299,7 +253,7 @@ export default function Traversee({ say, end }: GameProps) {
 
   return (
     <div className="tv">
-      <canvas ref={canvas} className="tv__cv" width={W} height={H} role="img" aria-label="Traversée : touchez l’écran pour faire sauter la grenouille vers l’avant" />
+      <canvas ref={canvas} className="tv__cv" width={W} height={H} role="img" aria-label="Traversée : touchez l’écran pour faire bondir le lapin vers l’autre forêt" />
     </div>
   )
 }

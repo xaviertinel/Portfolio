@@ -20,8 +20,9 @@ export const CFG = {
     /** Durée d'un saut, en secondes. */
     hop: 0.13,
     /** Voies, du bas vers le haut. Vitesse en cases par seconde, dir 1 = vers la droite.
-     *  road, bike, rail : ce qui roule est à éviter ; water : rondins et nénuphars où sauter ; grass : repos.
-     *  look : le dessin des mobiles ; gap : de l'espace en plus entre deux passages (le train).
+     *  Le lapin part d'une forêt et rejoint l'autre : routes, voies ferrées, tram et pistes cyclables
+     *  sont à éviter, l'herbe est un répit. look : le dessin des mobiles ; gap : de l'espace en plus
+     *  entre deux passages (le train).
      *  Après la dernière voie vient la ligne d'arrivée. */
     lanes: [
       { kind: 'grass' },
@@ -30,17 +31,17 @@ export const CFG = {
       { kind: 'grass' },
       { kind: 'rail', look: 'train', speed: 9, dir: 1, len: 7, count: 1, gap: 20 },
       { kind: 'grass' },
-      { kind: 'water', look: 'log', speed: 1.3, dir: 1, len: 3, count: 2 },
-      { kind: 'water', look: 'lily', speed: 1.0, dir: -1, len: 1, count: 4 },
-      { kind: 'water', look: 'log', speed: 1.7, dir: 1, len: 3, count: 2 },
+      { kind: 'bike', look: 'bike', speed: 2.0, dir: -1, len: 1, count: 2 },
+      { kind: 'rail', look: 'tram', speed: 2.6, dir: 1, len: 4, count: 1, gap: 4 },
       { kind: 'grass' },
-      { kind: 'bike', look: 'bike', speed: 2.0, dir: 1, len: 1, count: 2 },
+      { kind: 'road', look: 'car', speed: 3.6, dir: -1, len: 1, count: 3 },
+      { kind: 'road', look: 'truck', speed: 2.8, dir: -1, len: 2, count: 2 },
       { kind: 'grass' },
-      { kind: 'road', look: 'bus', speed: 1.6, dir: -1, len: 3, count: 2 },
-      { kind: 'road', look: 'car', speed: 3.0, dir: 1, len: 1, count: 2 },
-      { kind: 'grass' },
-      { kind: 'road', look: 'truck', speed: 1.5, dir: 1, len: 2, count: 2 },
+      { kind: 'road', look: 'bus', speed: 1.6, dir: 1, len: 3, count: 2 },
       { kind: 'road', look: 'car', speed: 2.6, dir: -1, len: 1, count: 3 },
+      { kind: 'grass' },
+      { kind: 'rail', look: 'train', speed: 10, dir: -1, len: 7, count: 1, gap: 22 },
+      { kind: 'bike', look: 'bike', speed: 2.4, dir: 1, len: 1, count: 3 },
     ] as Lane[],
   },
   /** Le mot : essais, et les mots possibles (5 lettres, sans accent). */
@@ -50,10 +51,10 @@ export const CFG = {
   },
 }
 
-export type Look = 'car' | 'van' | 'bus' | 'truck' | 'bike' | 'train' | 'log' | 'lily'
+export type Look = 'car' | 'van' | 'bus' | 'truck' | 'bike' | 'train' | 'tram'
 export type Lane =
   | { kind: 'grass' }
-  | { kind: 'road' | 'bike' | 'rail' | 'water'; look: Look; speed: number; dir: 1 | -1; len: number; count: number; gap?: number }
+  | { kind: 'road' | 'bike' | 'rail'; look: Look; speed: number; dir: 1 | -1; len: number; count: number; gap?: number }
 
 export type StepId = 'fusion' | 'fioles' | 'nuance' | 'traversee' | 'mot'
 
@@ -101,8 +102,8 @@ export const STEPS: Step[] = [
     visit: 'Xavier partage aussi ses outils, gratuitement. Celui-ci aide à choisir le bon graphique en trois questions, parmi 32 fiches, puis à le désencombrer pas à pas.',
   },
   {
-    id: 'traversee', name: 'Traversée', icon: 'frog', endless: false,
-    rule: 'Aidez la grenouille à traverser la route.',
+    id: 'traversee', name: 'Traversée', icon: 'rabbit', endless: false,
+    rule: 'Aidez le lapin à rejoindre l’autre forêt.',
     intro: 'Quatrième jeu. Touchez l’écran pour sauter. Évitez ce qui roule !',
     to: '/articles/impact-energie-vivant', page: 'L’énergie et le vivant', pageIcon: 'seedling',
     arrive: 'Routes, lignes, barrages : le vivant traverse nos infrastructures tous les jours. Dans cet article, Xavier passe chaque filière en revue, son impact sur la biodiversité et les mesures qui marchent.',
