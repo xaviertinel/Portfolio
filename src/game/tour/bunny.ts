@@ -17,3 +17,9 @@ export const BUNNY_BACK = mirror([
   '...owwwwww', '..owwwwwww', '..owwwwwww', '...owwwwww', '..owwwwwww', '.owwwwwwww', '.owswwwwoo', '.owsswwohh',
   '.owsswwohh', '..oooooooo', '..oPPo..oo', '..oooo....',
 ])
+
+/** De dos, en petit : le lapin tel qu'il tient dans une case du jeu (14 × 15). */
+export const BUNNY_SMALL = mirror([
+  '....oo.', '...owwo', '...owso', '...owso', '...owwo', '..owwww', '.owwwww', '.owwwww',
+  '..owwww', '.owwwww', 'owswwww', 'owsswoo', 'owsswoh', '.oooooo', '.oPPo..',
+])

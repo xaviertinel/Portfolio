@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import type { GameProps } from './types'
 import { CFG, type Lane, type Look } from './config'
-import { BUNNY_BACK, BUNNY_PAL } from './bunny'
+import { BUNNY_SMALL, BUNNY_PAL } from './bunny'
 
 // ────────────────────────────────────────────────────────────────
 //  Traversée : un lapin quitte sa forêt pour rejoindre l'autre, à
@@ -33,8 +33,8 @@ const K = {
   road: '#4b4e58', roadEdge: '#5c5f6a', curb: '#d9d8cf', dash: '#eceae2', zebra: '#e9f1f7',
   bike: '#a76470', bikeEdge: '#8f5560',
   gravel: '#8d847a', sleeper: '#6a4a33', rail: '#c9cdd4',
-  pave: '#a3a3ab', paveEdge: '#8c8c95', wire: '#3a3d45', ink: 'rgba(28, 32, 48, 0.55)',
-  trunk: '#7a4d2e', leaf: '#6fc04a', leafTop: '#8ed865', forest: ['#6cbf52', '#64b74b'], pine: '#3f9a45', pineTop: '#5bb85a',
+  pave: '#a3a3ab', paveEdge: '#8c8c95', wire: '#3a3d45',
+  trunk: '#6b4226', leaf: '#2f6f29', leafTop: '#3f8a35', forest: ['#6cbf52', '#64b74b'], pine: '#2b6f31', pineTop: '#3b8a3e',
   cone: '#f07a2b', white: '#f4f6f8', dark: '#23252b', glass: '#2c3e57', glassHi: '#5b7fa6', shadow: 'rgba(20,30,20,0.22)',
   bodies: [['#3d8fe0', '#5aa8f2'], ['#f2c230', '#ffd75a'], ['#e25541', '#f2735f'], ['#6b6f7a', '#8a8e99']],
 }
@@ -60,8 +60,6 @@ export default function Traversee({ say, end }: GameProps) {
     const R = (x: number, y: number, w: number, h: number, c: string) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)) }
     /** Un voxel : emprise au sol (x, y, w, d), hauteur h. On voit le dessus et la face avant. */
     const vox = (x: number, y: number, w: number, d: number, h: number, top: string, side: string) => { R(x, y + d - h, w, h, side); R(x, y - h, w, d, top) }
-    /** Le même bloc, cerné d'un trait sombre : les objets se détachent du sol. */
-    const voxo = (x: number, y: number, w: number, d: number, h: number, top: string, side: string) => { R(x - 1, y - h - 1, w + 2, d + 2, K.ink); vox(x, y, w, d, h, top, side) }
     const sprite = (rows: string[], pal: Record<string, string>, x: number, y: number) => rows.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] !== '.') R(x + i, y + j, 1, 1, pal[row[i]]) })
     const die = (why: string) => {
       const s = st.current
@@ -106,18 +104,18 @@ export default function Traversee({ say, end }: GameProps) {
       const wheel = (wx: number) => R(wx, y + 13, 3, 2, K.dark)
       R(x + 2, y + 11, w - 3, 4, K.shadow)
       if (look === 'car') {
-        voxo(x + 1, y + 6, w - 2, 7, 4, top, side)
+        vox(x + 1, y + 6, w - 2, 7, 4, top, side)
         vox(x + 4, y + 4, w - 8, 4, 3, K.white, '#d5dbe2'); R(x + 5, y + 7, w - 10, 2, K.glass)
         R(dir > 0 ? front - 3 : front + 1, y + 9, 2, 1, '#ffe9a6')
         wheel(x + 2); wheel(x + w - 5)
       } else if (look === 'van' || look === 'truck') {
         const cab = 9, bx = dir > 0 ? x + 1 : x + cab + 1, cx = dir > 0 ? x + w - cab - 1 : x + 1
-        R(x, y - 6, w, 20, K.ink); vox(bx, y + 5, w - cab - 2, 8, 10, K.white, '#d8dde4')
+        vox(bx, y + 5, w - cab - 2, 8, 10, K.white, '#d8dde4')
         vox(cx, y + 6, cab, 7, 6, top, side); R(cx + 2, y + 7, cab - 4, 2, K.glass)
         if (look === 'van') R(bx + 4, y + 6, 6, 2, '#6fcf6b')
         wheel(x + 3); wheel(x + w - 6); if (w > 30) wheel(x + w / 2)
       } else if (look === 'bus') {
-        voxo(x + 1, y + 5, w - 2, 8, 11, K.white, '#e3e7ec')
+        vox(x + 1, y + 5, w - 2, 8, 11, K.white, '#e3e7ec')
         for (let k = 0; k < (w - 8) / 6; k++) R(x + 4 + k * 6, y + 4, 4, 3, K.glass)
         R(x + 1, y + 9, w - 2, 1, '#57c27a'); R(x + w / 2 - 4, y - 7, 8, 2, '#57c27a')
         wheel(x + 4); wheel(x + w - 7)
@@ -132,13 +130,13 @@ export default function Traversee({ say, end }: GameProps) {
         P(6, 2, 3, 5, top); P(9, 4, 2, 1, top); P(10, 5, 1, 2, '#f1c8a0') // buste, bras
         P(6, -1, 3, 3, '#f1c8a0'); P(5, -2, 5, 2, side); P(8, 0, 1, 1, K.dark) // tête, casque, œil
       } else if (look === 'tram') {
-        voxo(x + 1, y + 4, w - 2, 9, 11, '#f4f6f8', '#e2e6ea')
+        vox(x + 1, y + 4, w - 2, 9, 11, '#f4f6f8', '#e2e6ea')
         for (let k = 0; k < (w - 8) / 7; k++) R(x + 5 + k * 7, y + 3, 5, 4, K.glass)
         R(x + 1, y + 9, w - 2, 2, '#2fae6a'); R(x + 1, y + 11, w - 2, 1, '#258c55')
         R(dir > 0 ? front - 4 : front + 1, y + 2, 3, 7, K.glass)
         R(x + w / 2 - 4, y - 10, 8, 1, K.wire); R(x + w / 2 - 1, y - 9, 2, 3, K.wire) // pantographe
       } else if (look === 'train') {
-        voxo(x + 1, y + 4, w - 2, 9, 12, '#e9edf2', '#cfd6de')
+        vox(x + 1, y + 4, w - 2, 9, 12, '#e9edf2', '#cfd6de')
         for (let k = 0; k < (w - 10) / 7; k++) { R(x + 5 + k * 7, y + 3, 5, 4, K.glass); R(x + 5 + k * 7, y + 3, 1, 4, K.glassHi) }
         R(x + 1, y + 9, w - 2, 1, '#3b73d6'); R(dir > 0 ? front - 5 : front + 1, y + 2, 4, 6, '#2b2c30')
         for (let k = 0; k < w / 16; k++) R(x + 8 + k * 16, y + 4, 1, 9, '#a7b0bb')
@@ -158,16 +156,16 @@ export default function Traversee({ say, end }: GameProps) {
         const fy = yTop(hopRow)
         const lift = Math.sin(Math.PI * s.t) * 8
         const fx = (s.x + 1) * C
-        R(fx + 2, fy + 13, 12, 3, K.shadow)
+        R(fx + 3, fy + 13, 10, 3, K.shadow)
         if (s.dead > 0 && Math.floor(now / 90) % 2 === 0) return // il clignote après un choc
-        sprite(BUNNY_BACK, BUNNY_PAL, fx - 2, fy - 4 - lift)
+        sprite(BUNNY_SMALL, BUNNY_PAL, fx + 1, fy + 1 - lift)
       }
       /** Un arbre de la forêt : sapin ou feuillu, selon la case. */
       const tree = (x: number, y: number, h: number) => {
         R(x + 1, y + 12, 13, 3, K.shadow)
         vox(x + 6, y + 11, 3, 2, 4, K.trunk, K.trunk)
-        if (h < 0.5) voxo(x + 1, y + 6, 13, 7, 10 + Math.round(h * 6), K.leafTop, K.leaf)
-        else { voxo(x + 2, y + 6, 11, 6, 8, K.pineTop, K.pine); voxo(x + 4, y - 1, 7, 4, 6, K.pineTop, K.pine) }
+        if (h < 0.5) vox(x + 1, y + 6, 13, 7, 10 + Math.round(h * 6), K.leafTop, K.leaf)
+        else { vox(x + 2, y + 6, 11, 6, 8, K.pineTop, K.pine); vox(x + 4, y - 1, 7, 4, 6, K.pineTop, K.pine) }
       }
       for (let r = hi; r >= lo; r--) {
         const y = yTop(r)
@@ -205,12 +203,12 @@ export default function Traversee({ say, end }: GameProps) {
           const edge = r === 0 || r === GOAL
           if (r === -1) {
             // Juste devant le lapin, une haie basse : elle ne le cache pas.
-            for (let c = 0; c < VIEW; c++) if (hash(r, c) > 0.3) voxo(c * C + 2, y + 8, 12, 5, 4, K.leafTop, K.leaf)
+            for (let c = 0; c < VIEW; c++) if (hash(r, c) > 0.3) vox(c * C + 2, y + 8, 12, 5, 4, K.leafTop, K.leaf)
           } else for (let c = 0; c < VIEW; c++) if (!edge || c === 0 || c === VIEW - 1 || (r === 0 && (c === 1 || c === VIEW - 2))) tree(c * C, y, hash(r, c))
         } else if (kind === 'grass') {
           for (const c of [0, VIEW - 1]) if (hash(r, c + 7) > 0.25) {
             const x = c * C + 2
-            R(x + 1, y + 12, 12, 3, K.shadow); vox(x + 5, y + 10, 4, 3, 4, K.trunk, K.trunk); voxo(x + 1, y + 6, 12, 7, 10, K.leafTop, K.leaf)
+            R(x + 1, y + 12, 12, 3, K.shadow); vox(x + 5, y + 10, 4, 3, 4, K.trunk, K.trunk); vox(x + 1, y + 6, 12, 7, 10, K.leafTop, K.leaf)
           } else R(c * C + 5, y + 7, 6, 4, '#a7a9ad')
         }
         if (kind === 'road') for (const c of [0, VIEW - 1]) if (hash(r, c) > 0.5) { R(c * C + 6, y + 6, 4, 2, K.cone); R(c * C + 7, y + 3, 2, 3, K.cone); R(c * C + 7, y + 4, 2, 1, K.white) }
