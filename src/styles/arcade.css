@@ -346,3 +346,8 @@ html.has-guide .chat-bot, html.has-guide .chat { display: none !important; }
 .duel .duel__ok button { height: 30px; padding: 0 12px; white-space: nowrap; }
 .arcade__tickle { display: block; padding: 0; background: none; border-radius: 50%; flex: none; -webkit-tap-highlight-color: transparent; user-select: none; outline: none; cursor: pointer; }
 .arcade__tickle:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+/* Bulle ouverte : Bola s'installe dans la carte, en bas à droite, à côté du bouton principal. */
+.guide.is-open .guide__card { border-radius: 22px; }
+.guide.is-open .guide__btns { padding-right: 66px; }
+.guide.is-open .guide__dock { position: absolute; right: 10px; bottom: 22px; z-index: 2; }
+.guide.is-open .guide__bot { width: 60px; height: 60px; }
