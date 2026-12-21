@@ -2,85 +2,55 @@ import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 
 import { mountFleetFig } from './fleetFigs'
 
 // ────────────────────────────────────────────────────────────────
-//  Dix expérimentations de mobilité électrique, toutes publiques et
+//  Cinq expérimentations de mobilité électrique, toutes publiques et
 //  sourcées. Aucune donnée issue d'une mission n'est utilisée ici.
 // ────────────────────────────────────────────────────────────────
 
 type Exp = {
   where: string; when: string; idea: string; ok: boolean; verdict: string
-  fact: string; lesson: string; src: string; url: string
+  fact: string; more: string; lesson: string; src: string; url: string
 }
 
 const EXPS: Exp[] = [
   {
     where: 'Amazon et Rivian, États-Unis', when: '2022 · 2024', ok: true, verdict: 'Ça a marché',
     idea: 'Des fourgons électriques conçus sur mesure pour la livraison de colis.',
-    fact: 'Plus de **1 milliard de colis** livrés en 2024 aux États-Unis. Plus de **50 000 fourgons** dans le monde, **50 000 bornes** dans plus de 250 dépôts.',
+    fact: 'Plus de **1 milliard de colis** livrés en 2024 aux États-Unis. Plus de **50 000 fourgons** dans le monde.',
+    more: 'Les fourgons rentrent chaque soir au dépôt, où les attendent plus de **50 000 bornes**, dans plus de 250 sites. Amazon vise au moins **100 000 fourgons électriques** d’ici 2030.',
     lesson: 'Tournées prévisibles et recharge au dépôt : le cas d’usage idéal.',
     src: 'About Amazon', url: 'https://www.aboutamazon.com/news/transportation/everything-you-need-to-know-about-amazons-electric-delivery-vans-from-rivian',
   },
   {
-    where: 'Autolib’, Paris', when: '2011 · 2018', ok: false, verdict: 'Ça a coincé',
-    idea: 'Des voitures électriques en libre-service, à prendre et rendre en station.',
-    fact: 'Déficit estimé à **293,6 M€** par l’exploitant. Le contrat est résilié, le service s’arrête le **31 juillet 2018**.',
-    lesson: 'Une flotte électrique ne sauve pas un modèle économique fragile.',
-    src: 'Banque des Territoires', url: 'https://www.banquedesterritoires.fr/fin-de-partie-pour-le-service-dautopartage-autolib-en-region-parisienne',
-  },
-  {
-    where: 'Bus de Shenzhen, Chine', when: '2017', ok: true, verdict: 'Ça a marché',
-    idea: 'Passer 100 % des bus d’une métropole chinoise à l’électrique.',
-    fact: '**16 359 bus** électriques fin 2017, avant l’échéance prévue. Environ **48 % de CO₂ en moins** qu’en diesel, selon le WRI.',
-    lesson: 'Une décision publique forte et des aides massives font basculer une flotte entière.',
-    src: 'World Resources Institute', url: 'https://www.wri.org/insights/how-did-shenzhen-china-build-worlds-largest-electric-bus-fleet',
-  },
-  {
     where: 'Better Place, Israël', when: '2008 · 2013', ok: false, verdict: 'Ça a coincé',
     idea: 'Échanger la batterie vide contre une pleine en station, en quelques minutes.',
-    fact: 'Faillite en **mai 2013**, après environ **850 M$** dépensés. Un seul constructeur, Renault, a suivi.',
+    fact: 'Début 2013 : **moins de 750 voitures** vendues et **37 stations** d’échange, pour environ **850 M$** levés et plus de 500 M$ de pertes.',
+    more: 'Un seul constructeur, Renault, a fabriqué une voiture compatible. Sans aide de l’État à l’achat, et avec des stations lentes à construire, le pari demandait trop de confiance aux clients.',
     lesson: 'Un standard que personne d’autre n’adopte reste une impasse.',
     src: 'Yale Environment 360', url: 'https://e360.yale.edu/features/gunther_why_israel_electric_car_startup_better_place_failed',
   },
   {
-    where: 'La Poste, France', when: 'Aujourd’hui', ok: true, verdict: 'Ça a marché',
-    idea: 'Électrifier les tournées des facteurs : voitures, utilitaires et vélos.',
-    fact: 'Près de **39 000 véhicules électriques**, vélos compris : **58 % de la flotte**.',
-    lesson: 'Des trajets courts et réguliers, parfaits pour l’électrique.',
-    src: 'La Poste, politique RSE', url: 'https://www.laposte.fr/entreprise-collectivites/map-rse',
+    where: 'Bus de Shenzhen, Chine', when: '2017', ok: true, verdict: 'Ça a marché',
+    idea: 'Passer 100 % des bus d’une métropole chinoise à l’électrique.',
+    fact: '**16 359 bus** électriques fin 2017 : la première flotte de bus 100 % électrique au monde.',
+    more: 'Les subventions couvraient plus de la moitié du prix d’un bus. Certains opérateurs louaient les bus au lieu de les acheter, et la recharge se faisait surtout **la nuit**, au tarif le plus bas.',
+    lesson: 'Une décision publique forte et des aides massives font basculer une flotte entière.',
+    src: 'World Resources Institute', url: 'https://www.wri.org/insights/how-did-shenzhen-china-build-worlds-largest-electric-bus-fleet',
   },
   {
     where: 'Taxis Hype, Paris', when: '2025', ok: false, verdict: 'Ça a coincé',
     idea: 'Une flotte de taxis zéro émission roulant à l’hydrogène.',
     fact: 'En 2025, Hype abandonne l’hydrogène pour ses taxis : jusqu’à **5 fois plus cher au kilomètre** que la recharge d’une batterie.',
+    more: 'Le kilo d’hydrogène est passé d’environ **9 €** en 2021 à **16 à 18 €** en 2025. En juin 2025, McPhy, partenaire de Hype pour ses stations, est placé en redressement judiciaire.',
     lesson: 'Le coût de l’énergie au kilomètre décide de tout.',
-    src: 'Automobile Propre', url: 'https://www.automobile-propre.com/articles/pourquoi-hype-abandonne-definitivement-lhydrogene-pour-les-taxis-franciliens/',
+    src: 'Bevolt (ex Automobile Propre)', url: 'https://www.bevolt.com/fr-fr/entreprises/actualites/taxis-et-vtc/275585-pourquoi-hype-abandonne-definitivement-lhydrogene-pour-les-taxis-franciliens/',
   },
   {
     where: 'Electric Nation, Royaume-Uni', when: '2017 · 2018', ok: true, verdict: 'Ça a marché',
     idea: 'Piloter à distance la recharge de 673 voitures pour soulager le réseau le soir.',
-    fact: 'La recharge pilotée fonctionne. Généralisée, elle éviterait **2,2 Md£** de renforcement de réseau d’ici 2050.',
+    fact: '**140 000 recharges** en 18 mois. Branchées plus de **12 heures** en moyenne, les voitures chargent quand le réseau est calme, la nuit plutôt qu’en début de soirée.',
+    more: 'Quand 40 à 70 % des foyers rouleront à l’électrique, au moins **32 %** des câbles de quartier pourraient devoir être renforcés. La recharge pilotée éviterait **2,2 Md£** de travaux d’ici 2050.',
     lesson: 'Recharger au bon moment coûte moins cher que changer les câbles.',
     src: 'Zapmap', url: 'https://www.zapmap.com/news/electric-nation-finds-smart-home-ev-charging-is-key-to-infrastructure-savings',
-  },
-  {
-    where: 'Arrival et UPS, Royaume-Uni', when: '2020 · 2024', ok: false, verdict: 'Ça a coincé',
-    idea: 'Une start-up doit fabriquer jusqu’à 10 000 fourgons électriques pour UPS.',
-    fact: 'Arrival entre en procédure collective en **2024**, **sans avoir vendu** de véhicule.',
-    lesson: 'Miser une flotte sur un fournisseur non éprouvé est un risque industriel.',
-    src: 'TechCrunch', url: 'https://techcrunch.com/2024/02/05/arrival-uk-administration-sale-assets',
-  },
-  {
-    where: 'Bus électriques de la RATP', when: '2022', ok: true, verdict: 'Ça a marché, après un rappel',
-    idea: 'Garder des bus électriques sur les lignes parisiennes, après deux incendies en avril.',
-    fact: '**149 bus** retirés par précaution, rappel du constructeur. Ils reviennent ensuite en service, et la RATP prévoit d’en faire rouler **232** pour les Jeux.',
-    lesson: 'Un incident se gère : retrait préventif, analyse, correctif.',
-    src: 'Connaissance des Énergies (AFP)', url: 'https://www.connaissancedesenergies.org/afp/ratp-retour-des-bus-electriques-bollore-qui-avaient-ete-retires-apres-deux-incendies-240415',
-  },
-  {
-    where: 'Leasing social, France', when: '2024', ok: true, verdict: 'Ça a marché, trop vite',
-    idea: 'Une voiture électrique à environ 100 € par mois pour les ménages modestes.',
-    fact: 'Environ **50 000 ménages** équipés en quelques semaines. Le dispositif est suspendu, **victime de son succès**.',
-    lesson: 'Quand la mensualité baisse, la demande suit tout de suite.',
-    src: 'info.gouv.fr', url: 'https://www.info.gouv.fr/actualite/fin-du-dispositif-de-location-a-100-euros-par-mois-pour-les-voitures-electriques',
   },
 ]
 
@@ -149,8 +119,8 @@ export default function Fleet() {
       <div className="demo tn">
         <div className="tn__end">
           <p className="mono tn__k">Votre flair</p>
-          <p className="tn__score"><b>{score}</b>/10 <span>bien vus</span></p>
-          <p className="tn__rank">{score >= 9 ? 'Directeur de flotte' : score >= 7 ? 'Bon instinct terrain' : score >= 5 ? 'À moitié convaincu' : 'Encore sceptique'}</p>
+          <p className="tn__score"><b>{score}</b>/{EXPS.length} <span>bien vus</span></p>
+          <p className="tn__rank">{score >= 5 ? 'Directeur de flotte' : score >= 4 ? 'Bon instinct terrain' : score >= 3 ? 'À moitié convaincu' : 'Encore sceptique'}</p>
           <div className="tn__cols">
             <div className="tn__col is-ok">
               <p className="mono">Ce qui a marché</p>
@@ -168,7 +138,7 @@ export default function Fleet() {
             ))}
           </ul>
           <p className="tn__moral">À retenir : l’électrique gagne quand <b>l’usage est prévisible</b>, que <b>la recharge se fait au dépôt</b> et que <b>le coût au kilomètre</b> est calculé avant de se lancer.</p>
-          <button type="button" className="tn__again" onClick={restart}>Rejouer les 10 expériences</button>
+          <button type="button" className="tn__again" onClick={restart}>Rejouer les 5 expériences</button>
         </div>
       </div>
     )
@@ -207,6 +177,7 @@ export default function Fleet() {
             <p className="tn__verdict">{e.verdict}</p>
             <h3 className="tn__where">{e.where}</h3>
             <p className="tn__fact"><B t={e.fact} /></p>
+            <p className="tn__more"><B t={e.more} /></p>
             <p className="tn__lesson"><span className="mono">La leçon</span>{e.lesson}</p>
             <a className="mono tn__src" href={e.url} target="_blank" rel="noreferrer">Source : {e.src} ↗</a>
           </div>

@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // ────────────────────────────────────────────────────────────────
-//  Dix scènes au trait isométrique, une par expérience de flotte.
+//  Cinq scènes au trait isométrique, une par expérience de flotte.
 //  Moteur : le noyau de Hairline (Lucas Marques, licence MIT,
 //  src/lib/hairline/LICENSE), chargé tel quel. Chaque scène est un
 //  socle et trois ou quatre objets ; celui qu'approche le pointeur se
@@ -17,98 +17,92 @@ type Shape =
   | { k: 'taper'; foot: number[]; top: number[]; z0: number; z1: number; r?: number }
   | { k: 'cyl'; cx: number; cy: number; R: number; z0: number; z1: number }
   | { k: 'wheel'; cx: number; y: number; R: number }
+  | { k: 'ball'; cx: number; cy: number; cz: number; R: number }
+  | { k: 'wire'; pts: number[][] }
 type Part = { name: string; shapes: Shape[]; hero?: boolean; under?: boolean }
-type Scene = { plinth: [number, number]; parts: Part[] }
+type Scene = { parts: Part[] }
 
-// ── Le vocabulaire : véhicules et équipements, tous orientés le long de x (l'avant vers +x).
+// ── Le vocabulaire. Les véhicules sont orientés le long de x (l'avant vers +x).
 const box = (x0: number, y0: number, x1: number, y1: number, z0: number, z1: number, r = 3): Shape => ({ k: 'box', x0, y0, x1, y1, z0, z1, r })
-const wheels = (x: number, y: number, at: number[], R: number): Shape[] => at.map((dx) => ({ k: 'wheel', cx: x + dx, y, R }))
-
-function van(x: number, y: number, L = 46, W = 20): Shape[] {
-  return [
-    box(x, y, x + L, y + W, 4, 26, 4),
-    { k: 'taper', foot: [x + L, y, x + L + 10, y + W], top: [x + L, y + 1, x + L + 3, y + W - 1], z0: 4, z1: 16, r: 3 },
-    ...wheels(x, y + W, [9, L - 3], 4.6),
-  ]
+const cyl = (cx: number, cy: number, R: number, z0: number, z1: number): Shape => ({ k: 'cyl', cx, cy, R, z0, z1 })
+const ball = (cx: number, cy: number, cz: number, R: number): Shape => ({ k: 'ball', cx, cy, cz, R })
+const wheel = (cx: number, y: number, R: number): Shape => ({ k: 'wheel', cx, y, R })
+/** Un câble tendu entre deux points, avec un peu de mou. */
+const wire = (a: number[], b: number[], sag: number): Shape => ({
+  k: 'wire', pts: Array.from({ length: 13 }, (_, i) => { const t = i / 12; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t - sag * 4 * t * (1 - t)] }),
+})
+/** Un colis : un carton, et la bande adhésive qui le traverse. */
+const parcel = (x0: number, y0: number, x1: number, y1: number, z0: number, z1: number): Shape[] => {
+  const m = (x0 + x1) / 2
+  return [box(x0, y0, x1, y1, z0, z1, 1.2), box(m - 1.6, y0 - 0.3, m + 1.6, y1 + 0.3, z1, z1 + 0.5, 0.4)]
 }
+/** Une pile de cellule : corps, coiffe, borne. */
+const cell = (cx: number, cy: number, R: number, h: number): Shape[] => [cyl(cx, cy, R, 0, h * 0.84), cyl(cx, cy, R, h * 0.84, h), cyl(cx, cy, R * 0.36, h, h + R * 0.34)]
+/** Un éclair dessiné sur la face avant d'un cylindre (centre cx, cy, rayon R), centré à la hauteur z. */
+const bolt = (cx: number, cy: number, R: number, z: number, k = 1): Shape => {
+  const fx = cx + R / Math.SQRT2 + 0.4, fy = cy + R / Math.SQRT2 + 0.4
+  const at = ([u, h]: number[]) => [fx + (u * k) / Math.SQRT2, fy - (u * k) / Math.SQRT2, z + h * k]
+  return { k: 'wire', pts: [[2, 12], [-3.5, 0], [0.5, 0], [-2, -12], [4, 3], [0, 3], [2, 12]].map(at) }
+}
+/** Une bouteille de gaz : fût, épaule conique, robinet. */
+const bottle = (cx: number, cy: number, R: number, z0: number, h: number): Shape[] => [
+  cyl(cx, cy, R, z0, z0 + h),
+  { k: 'taper', foot: [cx - R, cy - R, cx + R, cy + R], top: [cx - R * 0.4, cy - R * 0.4, cx + R * 0.4, cy + R * 0.4], z0: z0 + h, z1: z0 + h + R * 0.9, r: R },
+  box(cx - 1.4, cy - 1.4, cx + 1.4, cy + 1.4, z0 + h + R * 0.9, z0 + h + R * 0.9 + 4, 0.6),
+]
 function car(x: number, y: number, L = 38, W = 18): Shape[] {
   return [
     box(x, y, x + L, y + W, 3, 12, 4),
     { k: 'taper', foot: [x + 8, y + 1.5, x + 29, y + W - 1.5], top: [x + 12, y + 3, x + 25, y + W - 3], z0: 12, z1: 21, r: 3 },
-    ...wheels(x, y + W, [8, L - 8], 4),
-  ]
-}
-function bus(x: number, y: number, L = 76, W = 20): Shape[] {
-  return [
-    box(x, y, x + L, y + W, 4, 30, 5),
-    box(x + 22, y + 4, x + 52, y + W - 4, 30, 34, 2),
-    ...wheels(x, y + W, [12, L - 12], 4.8),
+    wheel(x + 8, y + W, 4), wheel(x + L - 8, y + W, 4),
   ]
 }
 const post = (x: number, y: number, h = 30): Shape[] => [box(x, y, x + 7, y + 7, 0, h, 2), box(x - 1, y - 1, x + 8, y + 8, h, h + 4, 2)]
-const parcel = (x: number, y: number, s: number, z: number): Shape => box(x, y, x + s, y + s, z, z + s * 0.8, 1.5)
-const coins = (x: number, y: number, n: number): Shape[] => Array.from({ length: n }, (_, i) => ({ k: 'cyl', cx: x, cy: y, R: 8, z0: i * 3.4, z1: i * 3.4 + 3 }))
 function house(x: number, y: number, L = 34, W = 26): Shape[] {
   return [box(x, y, x + L, y + W, 0, 20, 2), { k: 'taper', foot: [x - 2, y - 2, x + L + 2, y + W + 2], top: [x - 2, y + W / 2 - 0.6, x + L + 2, y + W / 2 + 0.6], z0: 20, z1: 34, r: 1 }]
 }
-function factory(x: number, y: number): Shape[] {
-  const out: Shape[] = [box(x, y, x + 66, y + 34, 0, 22, 2)]
-  for (let i = 0; i < 3; i++) out.push({ k: 'taper', foot: [x + 2 + i * 21, y + 2, x + 22 + i * 21, y + 32], top: [x + 19 + i * 21, y + 2, x + 22 + i * 21, y + 32], z0: 22, z1: 32, r: 1 })
-  out.push(box(x + 52, y + 4, x + 60, y + 12, 22, 44, 2))
-  return out
-}
-const pylon = (x: number, y: number): Shape[] => [{ k: 'taper', foot: [x, y, x + 12, y + 12], top: [x + 4.5, y + 4.5, x + 7.5, y + 7.5], z0: 0, z1: 64, r: 1.5 }, box(x - 8, y + 4, x + 20, y + 8, 50, 53, 1)]
 
-// ── Les dix scènes, dans l'ordre des cartes.
+// ── Les cinq scènes, dans l'ordre des cartes : un objet différent pour chacune.
 export const SCENES: Scene[] = [
-  { plinth: [150, 96], parts: [ // Amazon et Rivian : fourgon au dépôt, colis, borne
-    { name: 'borne', shapes: post(14, 14) },
-    { name: 'colis', shapes: [parcel(104, 14, 14, 0), parcel(122, 16, 12, 0), parcel(108, 16, 11, 11.2)] },
-    { name: 'fourgon', hero: true, shapes: van(40, 52) },
+  { parts: [ // Amazon et Rivian : des colis, un diable, la borne du dépôt
+    { name: 'borne du dépôt', shapes: post(14, 12, 28) },
+    { name: 'diable', shapes: [
+      wheel(106, 24, 5), box(104, 24, 118, 40, 0, 2, 1), box(103, 24, 106, 40, 2, 42, 1),
+      ...parcel(107, 26, 121, 39, 2, 14), ...parcel(108, 27, 120, 38, 14, 24),
+      box(102, 27, 107, 37, 42, 45, 1), wheel(106, 40.5, 5),
+    ] },
+    { name: 'colis', hero: true, shapes: [
+      ...parcel(46, 36, 70, 58, 0, 17), ...parcel(52, 41, 66, 54, 17, 29),
+      ...parcel(48, 61, 66, 78, 0, 13), ...parcel(73, 39, 91, 56, 0, 15), ...parcel(76, 42, 88, 53, 15, 24),
+    ] },
   ] },
-  { plinth: [150, 96], parts: [ // Autolib' : une station, trois bornes, une voiture
-    { name: 'bornes', shapes: [...post(20, 14, 26), ...post(52, 14, 26), ...post(84, 14, 26)] },
-    { name: 'voiture', hero: true, shapes: car(48, 54) },
-    { name: 'abri', shapes: [box(114, 12, 140, 34, 0, 30, 2), box(110, 8, 144, 38, 30, 33, 2)] },
+  { parts: [ // Better Place : la batterie, son module plat qu'on échange
+    { name: 'module de batterie', shapes: [
+      box(16, 54, 66, 82, 0, 9, 3), cyl(28, 58, 2.4, 9, 12.5), cyl(54, 58, 2.4, 9, 12.5),
+      box(22, 63, 60, 65, 9, 10.2, 0.8), box(22, 69, 60, 71, 9, 10.2, 0.8), box(22, 75, 60, 77, 9, 10.2, 0.8),
+    ] },
+    { name: 'batterie', hero: true, shapes: [...cell(90, 34, 17, 50), bolt(90, 34, 17, 24, 1.15)] },
+    { name: 'petite batterie', shapes: cell(128, 70, 9, 28) },
   ] },
-  { plinth: [170, 100], parts: [ // Shenzhen : toute la flotte de bus, au dépôt
-    { name: 'bornes', shapes: [...post(16, 10, 30), ...post(150, 10, 30)] },
-    { name: 'bus', shapes: bus(30, 22) },
-    { name: 'bus électrique', hero: true, shapes: bus(54, 62) },
+  { parts: [ // Shenzhen : un bus électrique, son mât de recharge, l'abri
+    { name: 'abri', shapes: [box(14, 12, 46, 14, 0, 30, 1), box(18, 15, 42, 20, 9, 11, 1), box(43, 22, 45, 24, 0, 30, 0.8), box(12, 10, 48, 26, 30, 33, 1.5)] },
+    { name: 'mât de recharge', shapes: [box(150, 14, 157, 21, 0, 50, 2), box(149, 16, 158, 50, 46, 50, 2), box(146, 38, 160, 48, 40, 46, 2)] },
+    { name: 'bus électrique', hero: true, shapes: [
+      box(56, 34, 136, 56, 5, 32, 5), box(60, 33.4, 131, 56.6, 17, 27, 3),
+      { k: 'taper', foot: [133, 34.5, 140, 55.5], top: [134, 35, 136, 55], z0: 5, z1: 31, r: 3 },
+      box(78, 38, 118, 52, 32, 36, 2), wheel(71, 56.5, 5), wheel(121, 56.5, 5),
+    ] },
   ] },
-  { plinth: [150, 100], parts: [ // Better Place : la batterie qu'on échange sous la voiture
-    { name: 'station', under: true, shapes: [box(20, 14, 100, 40, 0, 4, 3), box(30, 18, 90, 36, 4, 6, 2)] },
-    { name: 'voiture', shapes: car(40, 18) },
-    { name: 'batterie', hero: true, shapes: [box(56, 62, 94, 82, 0, 7, 2.5), box(62, 66, 70, 70, 7, 9, 1), box(80, 66, 88, 70, 7, 9, 1)] },
+  { parts: [ // Hype : la molécule d'hydrogène devant ses bouteilles
+    { name: 'bouteilles', shapes: [box(14, 22, 72, 40, 0, 3, 1.5), ...bottle(26, 31, 6.5, 3, 30), ...bottle(43, 31, 6.5, 3, 30), ...bottle(60, 31, 6.5, 3, 30)] },
+    { name: 'hydrogène', hero: true, shapes: [ball(78, 84, 13, 12), box(86, 82, 108, 86, 11, 15, 2), ball(116, 84, 13, 12)] },
   ] },
-  { plinth: [150, 96], parts: [ // La Poste : utilitaire, boîte aux lettres, courrier
-    { name: 'boîte aux lettres', shapes: [box(18, 20, 22, 24, 0, 22, 1), box(12, 14, 28, 30, 22, 36, 4)] },
-    { name: 'utilitaire', hero: true, shapes: van(48, 46, 40, 18) },
-    { name: 'courrier', shapes: [box(112, 16, 132, 30, 0, 2, 1), box(114, 18, 130, 28, 2, 4, 1), box(113, 17, 131, 29, 4, 6, 1)] },
-  ] },
-  { plinth: [150, 96], parts: [ // Hype : un taxi et la pompe à hydrogène
-    { name: 'pompe à hydrogène', shapes: [box(18, 14, 34, 34, 0, 32, 3), { k: 'cyl', cx: 50, cy: 22, R: 9, z0: 0, z1: 40 }] },
-    { name: 'taxi', hero: true, shapes: [...car(64, 50), box(83, 56, 91, 62, 21, 25, 1.5)] },
-  ] },
-  { plinth: [160, 100], parts: [ // Electric Nation : la maison, la voiture qui charge, le réseau
-    { name: 'réseau', shapes: pylon(124, 10) },
-    { name: 'maison', shapes: house(14, 14) },
-    { name: 'borne', shapes: post(56, 26, 24) },
-    { name: 'voiture', hero: true, shapes: car(60, 62) },
-  ] },
-  { plinth: [160, 100], parts: [ // Arrival et UPS : l'usine, et un fourgon jamais livré
-    { name: 'usine', shapes: factory(12, 10) },
-    { name: 'châssis', shapes: [box(92, 60, 140, 80, 3, 6, 2), ...wheels(92, 80, [9, 40], 4.6)] },
-    { name: 'carrosserie', hero: true, shapes: [box(94, 60, 138, 80, 16, 36, 4)] },
-  ] },
-  { plinth: [160, 100], parts: [ // RATP : un bus au dépôt, sous son pantographe
-    { name: 'pantographe', shapes: [box(20, 8, 28, 16, 0, 44, 2), box(20, 8, 120, 16, 44, 48, 2), box(64, 16, 72, 40, 41, 44, 1.5)] },
-    { name: 'bus', hero: true, shapes: bus(28, 26) },
-    { name: 'balise', shapes: [{ k: 'taper', foot: [128, 70, 138, 80], top: [132, 74, 134, 76], z0: 0, z1: 14, r: 1 }] },
-  ] },
-  { plinth: [150, 96], parts: [ // Leasing social : une voiture, une pile de pièces
-    { name: 'mensualité', shapes: coins(34, 30, 4) },
-    { name: 'voiture', hero: true, shapes: car(58, 46, 44, 20) },
+  { parts: [ // Electric Nation : le réseau, la maison, la voiture qui charge au bon moment
+    { name: 'câbles', under: true, shapes: [wire([124, 15, 51], [49, 41, 29], 7), wire([124, 18, 51], [49, 45, 29], 7)] },
+    { name: 'réseau', shapes: [{ k: 'taper', foot: [130, 10, 142, 22], top: [134.5, 14.5, 137.5, 17.5], z0: 0, z1: 64, r: 1.5 }, box(122, 14, 150, 19, 50, 53, 1)] },
+    { name: 'maison', shapes: house(14, 30) },
+    { name: 'borne', shapes: [...post(58, 54, 22), wire([61, 61, 16], [72, 66, 9], 4)] },
+    { name: 'voiture', hero: true, shapes: car(66, 66) },
   ] },
 ]
 
@@ -117,6 +111,8 @@ function extent(s: Shape, lift: number): number[][] {
   if (s.k === 'box') return [...pts4([s.x0, s.y0, s.x1, s.y1], s.z0), ...pts4([s.x0, s.y0, s.x1, s.y1], s.z1 + lift)]
   if (s.k === 'taper') return [...pts4(s.foot, s.z0), ...pts4(s.top, s.z1 + lift)]
   if (s.k === 'cyl') return [[s.cx - s.R, s.cy - s.R, s.z0], [s.cx + s.R, s.cy + s.R, s.z1 + lift]]
+  if (s.k === 'ball') return [[s.cx - s.R, s.cy - s.R, s.cz - s.R], [s.cx + s.R, s.cy + s.R, s.cz + s.R + lift]]
+  if (s.k === 'wire') return s.pts.map((q, i) => (i === 0 ? q : [q[0], q[1], q[2] + lift]))
   return [[s.cx - s.R, s.y, 0], [s.cx + s.R, s.y, 2 * s.R + lift]]
 }
 
@@ -174,6 +170,16 @@ export function mountFleetFig(host: HTMLElement, n: number, label: string): () =
     } else if (s.k === 'cyl') {
       const shift = (ring: any[]) => ring.map((q) => ({ ...q, u: q.u + s.cx, v: q.v + s.cy }))
       put(el, prism(P, front, shift(circ(s.R, 40)), shift(circ(s.R - 1, 40)), s.z0 + dz, s.z1 + dz))
+    } else if (s.k === 'ball') {
+      // Une sphère : un cercle à l'écran, et l'équateur vu de face pour le volume.
+      const c = P(s.cx, s.cy, s.cz + dz), e = P(s.cx + s.R / Math.SQRT2, s.cy - s.R / Math.SQRT2, s.cz + dz)
+      const rs = Math.hypot(e[0] - c[0], e[1] - c[1])
+      el.sil.setAttribute('d', poly(Array.from({ length: 48 }, (_, k) => { const a = (k / 48) * Math.PI * 2; return [c[0] + rs * Math.cos(a), c[1] + rs * Math.sin(a)] })))
+      const eq = circ(s.R * 0.97, 48).map((q: any) => ({ ...q, u: q.u + s.cx, v: q.v + s.cy }))
+      el.cr.setAttribute('d', open(ringAt(P, run(eq, front), s.cz + dz)))
+    } else if (s.k === 'wire') {
+      el.sil.setAttribute('d', open(s.pts.map((q) => P(q[0], q[1], q[2] + dz))))
+      el.sil.classList.add('nf')
     } else {
       const disc = (R: number) => Array.from({ length: 22 }, (_, k) => { const a = (k / 22) * Math.PI * 2; return P(s.cx + R * Math.cos(a), s.y + 0.4, s.R + R * Math.sin(a) + dz) })
       el.sil.setAttribute('d', poly(disc(s.R)))

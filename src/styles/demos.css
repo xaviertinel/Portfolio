@@ -1290,7 +1290,7 @@ html.is-night .tok--acro { color: var(--blue-2); }
 .demo-frame__short { display: none; }
 @media (max-width: 760px) { .demo-frame__long { display: none; } .demo-frame__short { display: inline; } .demo-frame__more { white-space: nowrap; margin-left: auto; } }
 
-/* ════════ Flotte : 10 expériences à swiper ════════ */
+/* ════════ Flotte : 5 expériences à swiper ════════ */
 .tn { display: flex; flex-direction: column; gap: 14px; max-width: 560px; margin-inline: auto; }
 .tn__top { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; }
 .tn__k { font-size: 0.64rem; color: var(--fg-m); }
@@ -1360,7 +1360,9 @@ html.is-night .tok--acro { color: var(--blue-2); }
   .tn__cols, .tn__why { grid-template-columns: 1fr; }
   .tn__why li { display: grid; grid-template-columns: 84px 1fr; column-gap: 12px; align-items: center; }
   .tn__why a { grid-column: 2; }
-  .tn__stage { min-height: min(54svh, 460px); }
+  .tn__stage { min-height: 380px; flex: 1; }
+  .case__demo .demo-frame__body:has(> .tn) { display: flex; flex-direction: column; }
+  .case__demo .demo-frame__body > .tn { flex: 1; width: 100%; }
   .tn__where { font-size: 1.9rem; }
   .tn__idea { font-size: 1.15rem; }
 }
@@ -1401,3 +1403,24 @@ html.is-night .tok--acro { color: var(--blue-2); }
 .pc__edit { white-space: normal; text-align: center; line-height: 1.25; max-width: 100%; }
 /* Illustration au trait (Hairline) dans le blanc de la carte, avant la réponse. */
 .tn__fig { flex: 1 1 auto; width: 100%; max-width: 420px; min-height: 0; margin: -6px auto -4px; --hairline-plate: var(--paper); --hairline-stroke: 1.1; --hairline-edge: #7b7b84; --hairline-mid: #a3a3ab; --hairline-lo: #cfccc4; --hairline-hi: #2b2c30; }
+.tn__more { font-size: 0.95rem; line-height: 1.45; color: var(--fg-2); }
+.tn__more b { font-weight: 700; color: var(--fg); }
+/* La réponse occupe toute la carte : texte un peu plus grand, source en pied. */
+.tn__card.is-reveal .tn__fact { font-size: 1.12rem; }
+.tn__card.is-reveal .tn__more { font-size: 1.02rem; }
+.tn__card.is-reveal .tn__src { margin-top: auto; }
+/* Le bilan tient dans un écran de téléphone : noms seuls (les leçons ont été lues), chiffres sur trois colonnes. */
+@media (max-width: 760px) {
+  .tn__end { gap: 10px; }
+  .tn__score b { font-size: 2.8rem; }
+  .tn__cols { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tn__col { padding: 10px 12px; }
+  .tn__col ul { gap: 6px; }
+  .tn__col li span { display: none; }
+  .tn__why { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .tn__why li { display: flex; flex-direction: column; gap: 4px; padding: 10px; }
+  .tn__why b { font-size: 1.25rem; text-align: left; }
+  .tn__why span { font-size: 0.72rem; line-height: 1.25; }
+  .tn__why a { grid-column: auto; font-size: 0.5rem; }
+  .tn__moral { font-size: 0.92rem; }
+}

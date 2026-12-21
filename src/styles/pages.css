@@ -821,7 +821,7 @@ select.field { cursor: pointer; }
   .case__more-tools { display: grid; gap: 10px; }
   .case__more-tools .tool-row { flex-wrap: wrap; }
   /* La démo occupe tout l'écran sous l'en-tête */
-  .case__demo { min-height: calc(100svh - 16px); display: flex; flex-direction: column; }
+  .case__demo { min-height: calc(100svh - 44px); display: flex; flex-direction: column; }
   .case__demo .demo-frame { flex: 1; display: flex; flex-direction: column; }
   .case__demo .demo-frame__body { flex: 1; }
 }

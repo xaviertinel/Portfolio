@@ -24,7 +24,7 @@ export function toDemo(smooth = true) {
   // En descendant, l'en-tête se cache : la démo peut alors coller au haut de l'écran.
   const down = el.getBoundingClientRect().top > 0
   const head = down ? 0 : parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 64
-  const top = el.getBoundingClientRect().top + window.scrollY - head - 8
+  const top = el.getBoundingClientRect().top + window.scrollY - head - 14
   const l = getLenis()
   if (l) l.scrollTo(top, smooth ? { duration: 1.1 } : { immediate: true, force: true })
   else window.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' })

@@ -18,8 +18,10 @@ function goTo(id: string) {
   const sec = document.getElementById(id)
   if (!sec) return
   const el = sec.querySelector('.demo-frame') ?? sec
-  const head = document.querySelector('.header')?.getBoundingClientRect().height ?? 64
-  scrollToEl(el, -(head + 10))
+  // En descendant, l'en-tête se cache : on garde juste une marge au-dessus du bloc.
+  const down = el.getBoundingClientRect().top > 0
+  const head = down ? 0 : document.querySelector('.header')?.getBoundingClientRect().height ?? 64
+  scrollToEl(el, -(head + 14))
 }
 
 export function Guide({ openGame }: { openGame: (step: number) => void }) {
