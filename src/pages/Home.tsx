@@ -7,7 +7,7 @@ import type { OrgKey } from '../data/tools'
 import { useAudience } from '../lib/audience'
 import { gsap, reduced, ScrollTrigger, useGSAP } from '../lib/motion'
 import { AudienceSwitch } from '../components/AudienceSwitch'
-import { HeroLight } from '../components/HeroLight'
+import { HeroStar } from '../components/HeroStar'
 import { OrgLogo } from '../components/Logos'
 import { Counter, Magnetic, Marquee, ScrubText, SplitTitle } from '../components/Motion'
 import { ProjectThumb } from '../components/ProjectThumb'
@@ -24,7 +24,7 @@ function Hero() {
   const h = site.hero[audience]
   return (
     <section className="hero" aria-labelledby="hero-title">
-      <HeroLight />
+      <HeroStar />
       <div className="hero__meta shell mono">
         <span>Data · IA · Stratégie · Énergie</span>
       </div>
@@ -32,7 +32,12 @@ function Hero() {
         <SplitTitle as="span" className="hero__line" delay={0.55}>{site.first}</SplitTitle>
         <SplitTitle as="span" className="hero__line hero__line--right" delay={0.65}>{site.last}</SplitTitle>
       </h1>
-      <div className="hero__stage">
+      <div className="hero__stage shell">
+        <div className="hero__copy">
+          <p className="hero__big">1&nbsp;000&nbsp;000 mesures.<span>1 décision.</span></p>
+          <p className="hero__sub">Attirer les <em>bonnes données</em>.</p>
+          <p className="hero__line2">Je transforme vos données de terrain en décisions claires.</p>
+        </div>
         <Kwh id="home-hero" style={{ top: '30%', left: '62%' }} />
       </div>
       <div className="hero__bar shell">

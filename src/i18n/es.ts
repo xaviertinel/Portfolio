@@ -321,4 +321,11 @@ export const es: Record<string, string> = {
   "Ou le black-out, à la lampe torche": "O el apagón, con linterna",
   "Gagnez un jeu : Bola vous ouvre une page du portfolio et vous la présente. Blocs à fusionner, fioles à trier, nuances à repérer, un lapin à faire traverser et un mot à trouver.": "Gane un juego: Bola le abre una página del portfolio y se la presenta. Bloques que fusionar, frascos que ordenar, matices que encontrar, un conejo que cruzar y una palabra que adivinar.",
   "Cinq mini-jeux. Chacun réussi ouvre une page, que Bola vous présente.": "Cinco minijuegos. Cada uno que gane abre una página, y Bola se la presenta.",
+  // Accueil : hero de l'étoile de données
+  "1\u00a0000\u00a0000 mesures.": "1\u00a0000\u00a0000 mediciones.",
+  "1 décision.": "1 decisión.",
+  "Attirer les": "Atraer los",
+  "bonnes données": "datos correctos",
+  "Je transforme vos données de terrain en décisions claires.": "Convierto sus datos de campo en decisiones claras.",
+  "Fond interactif : des grains de données. Le pointeur attire les bons ; un clic, ou la touche Entrée, les rassemble en un cœur dense, un nouveau clic le fait éclater.": "Fondo interactivo: granos de datos. El puntero atrae los buenos; un clic, o la tecla Intro, los reúne en un núcleo denso, y otro clic lo hace estallar.",
 }

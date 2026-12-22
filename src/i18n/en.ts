@@ -313,4 +313,11 @@ export const en: Record<string, string> = {
   "Ou le black-out, à la lampe torche": "Or the blackout, by torchlight",
   "Gagnez un jeu : Bola vous ouvre une page du portfolio et vous la présente. Blocs à fusionner, fioles à trier, nuances à repérer, un lapin à faire traverser et un mot à trouver.": "Win a game: Bola opens a page of the portfolio and walks you through it. Blocks to merge, vials to sort, shades to spot, a rabbit to get across and a word to find.",
   "Cinq mini-jeux. Chacun réussi ouvre une page, que Bola vous présente.": "Five mini-games. Each one you win opens a page, and Bola walks you through it.",
+  // Accueil : hero de l'étoile de données
+  "1\u00a0000\u00a0000 mesures.": "1,000,000 readings.",
+  "1 décision.": "1 decision.",
+  "Attirer les": "Attract the",
+  "bonnes données": "right data",
+  "Je transforme vos données de terrain en décisions claires.": "I turn your field data into clear decisions.",
+  "Fond interactif : des grains de données. Le pointeur attire les bons ; un clic, ou la touche Entrée, les rassemble en un cœur dense, un nouveau clic le fait éclater.": "Interactive background: grains of data. The pointer attracts the good ones; a click, or the Enter key, gathers them into a dense core, and another click bursts it.",
 }
