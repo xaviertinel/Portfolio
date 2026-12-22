@@ -159,12 +159,11 @@ export function HeroSim(opt) {
     for (let i = 0; i < S.N; i++) {
       const amp = 4 + dia[i] * 2.5, p = thr[i] * 6.2832
       let gx = hx[i] + Math.sin(now * 0.19 + p) * amp, gy = hy[i] + Math.cos(now * 0.15 + p * 1.3) * amp
-      let m = 0, c0 = 0, kS = 10, damp = 3.6, swirl = 0, cx = 0, cy = 0
+      // Retour au repos amorti, sans dépassement : un grain relâché revient en douceur,
+      // il ne donne jamais l'impression d'être repoussé.
+      let m = 0, c0 = 0, kS = 4, damp = 4.4, swirl = 0, cx = 0, cy = 0
       if (red[i]) {
-        if (att.k > 0.01) {
-          const dx = gx - att.x, dy = gy - att.y, d = Math.hypot(dx, dy) || 1
-          if (d < reach) { const push = Math.pow(1 - d / reach, 2) * 34 * att.k; gx += dx / d * push; gy += dy / d * push }
-        }
+        // Le pointeur ne repousse rien : les mauvaises données restent simplement en place.
         if (ball.on) {
           // Le cœur rejette les mauvaises données vers sa périphérie.
           const dx = gx - ball.x, dy = gy - ball.y, d = Math.hypot(dx, dy) || 1, Rr = R * 2.2
