@@ -92,7 +92,8 @@ export function HeroSim(opt) {
 
   S.click = (x, y) => {
     const R = ball.R
-    if (ball.on && Math.hypot(x - ball.x, y - ball.y) < R * 1.4) { burst(); return }
+    // Une étoile existe : tout clic la disperse, où qu'il tombe.
+    if (ball.on) { burst(); return }
     ball.x = Math.min(S.W - R * 1.2, Math.max(R * 1.2, x)); ball.y = Math.min(S.H - R * 1.2, Math.max(R * 1.2, y))
     ball.on = true; ball.t0 = S.now
     const far = Math.hypot(S.W, S.H)
@@ -145,12 +146,12 @@ export function HeroSim(opt) {
       ty = S.small ? H * (0.22 + 0.05 * Math.sin(t * 1.7 + 1)) : H * (0.28 + 0.09 * Math.sin(t * 1.6 + 1))
     }
     const ax0 = att.x, ay0 = att.y
-    const f = 1 - Math.exp(-dt * (idle ? 1.2 : 8))
+    const f = 1 - Math.exp(-dt * (idle ? 1.2 : 30))
     att.x += (tx - att.x) * f; att.y += (ty - att.y) * f
     const spd = Math.hypot(att.x - ax0, att.y - ay0) / Math.max(dt, 1e-3)
-    // La gravité du pointeur s'installe lentement quand il s'attarde, se dilue quand il file.
-    const want = ball.on ? 0 : (idle ? 0.7 : 1) / (1 + spd / 900)
-    att.k += (want - att.k) * (1 - Math.exp(-dt * (want > att.k ? 0.3 : 1.4)))
+    // La gravité du pointeur prend tout de suite, même en mouvement.
+    const want = ball.on ? 0 : (idle ? 0.7 : 1) / (1 + spd / 5000)
+    att.k += (want - att.k) * (1 - Math.exp(-dt * (want > att.k ? 6 : 2.5)))
 
     const reach = S.small ? 150 : 230, core = S.small ? 30 : 42
     const since = now - ball.t0, wob = now * 0.6
@@ -158,7 +159,7 @@ export function HeroSim(opt) {
     for (let i = 0; i < S.N; i++) {
       const amp = 4 + dia[i] * 2.5, p = thr[i] * 6.2832
       let gx = hx[i] + Math.sin(now * 0.19 + p) * amp, gy = hy[i] + Math.cos(now * 0.15 + p * 1.3) * amp
-      let m = 0, c0 = 0, kS = 10, damp = 5, swirl = 0, cx = 0, cy = 0
+      let m = 0, c0 = 0, kS = 10, damp = 3.6, swirl = 0, cx = 0, cy = 0
       if (red[i]) {
         if (att.k > 0.01) {
           const dx = gx - att.x, dy = gy - att.y, d = Math.hypot(dx, dy) || 1
@@ -189,7 +190,7 @@ export function HeroSim(opt) {
             gx += (att.x + ox[i] * core * br - gx) * c
             gy += (att.y + oy[i] * core * br - gy) * c
             m = c; c0 = c * Math.exp(-Math.hypot(ox[i], oy[i]) * 2.2) * 0.6
-            kS = 4.5; damp = 2.9; swirl = 0.7; cx = att.x; cy = att.y
+            kS = 30; damp = 4.4; swirl = 0.8; cx = att.x; cy = att.y
           }
         }
       }
