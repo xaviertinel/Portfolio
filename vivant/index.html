@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>L’énergie propre a un prix. Demandez-lui</title>
+<meta name="claude:search" content="Article interactif en français sur l’impact des énergies renouvelables sur les animaux : éolien, solaire, barrages, réseau électrique. Édition de jour et édition de nuit, douze figures interactives (peindre une pale, faucher une prairie, dresser un rideau de bulles), un atlas illustré de photographies animalières et les études citées. Fond blanc ou nuit, grandes photos, accent jaune.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="jour">
+<header class="barre">
+  <a href="#debut" class="marque">Le prix du kWh</a>
+  <nav aria-label="Sections"><a href="#histoires">Études de cas</a><a href="#atlas">Atlas</a><a href="#sources">Références</a></nav>
+  <div class="bascule" role="group" aria-label="Édition"><button data-mode="jour">Jour</button><button data-mode="nuit">Nuit</button></div>
+  <button class="fermer" id="fermer" hidden>Fermer</button>
+  <i class="avance" aria-hidden="true"></i>
+</header>
+
+<main>
+<section class="une" id="debut" data-k="debut">
+  <img class="ph jour-seul" src="img/vautourface.webp" alt="Vautour fauve de face, le regard fixé sur l’objectif">
+  <img class="ph nuit-seul" src="img/grandduc.webp" alt="Grand-duc d’Europe, de face, yeux orange grands ouverts">
+  <div class="noir nuit-seul" aria-hidden="true"></div>
+  <div class="titre"><h1>L’énergie propre a un prix. <span>Demandez-lui.</span></h1>
+    <p class="jour-seul">Éoliennes, panneaux solaires, barrages, lignes électriques : ce que la recherche a mesuré sur six espèces du jour, et ce qui fonctionne pour les protéger.</p>
+    <p class="nuit-seul">Édition de nuit. Déplacez votre lampe. Six espèces actives la nuit, et ce que la recherche a mesuré quand personne ne regarde.</p></div>
+</section>
+
+<section class="texte" data-k="intro">
+  <p class="chapo">Une éolienne ne rejette pas de fumée, un panneau solaire ne fait pas de bruit. Nous en avons besoin, et vite. Mais aucune de ces machines n’est installée dans le vide : elle occupe toujours l’habitat de quelqu’un.</p>
+  <p>Ce quelqu’un a des plumes, des poils, des écailles ou six pattes. Il n’a pas été consulté. Des équipes de recherche ont donc mesuré ce qui lui arrive : elles ont recensé des cadavres, posé des balises, enregistré des ultrasons et testé des solutions. Certaines fonctionnent remarquablement. D’autres échouent.</p>
+  <dl class="resume">
+    <div><dt>Objet</dt><dd>Les effets des énergies renouvelables et du réseau électrique sur les animaux, et l’efficacité des mesures de protection</dd></div>
+    <div><dt>Méthode</dt><dd>Douze études de cas et un atlas de vingt-cinq autres situations, tirés de la littérature scientifique et de rapports d’organismes. La sélection est éditoriale et ne prétend pas être exhaustive</dd></div>
+    <div><dt>Résultat</dt><dd>Quand une mesure vise le bon mécanisme, la mortalité ou le dérangement peut reculer fortement : 92,8 % de vautours tués en moins à Cadix, 83 à 84 % de chauves-souris en France</dd></div>
+    <div><dt>Limite</dt><dd>Certains effets ne se corrigent pas après la construction. L’emplacement reste la première décision</dd></div>
+  </dl>
+</section>
+
+<section class="quiz" data-k="quiz" id="quiz"></section>
+<div id="histoires"></div>
+
+<section class="large" data-k="echelle" id="echelle">
+  <h2>Et le chat ?</h2>
+  <p class="intro">Quatre causes de mortalité des oiseaux, et des écarts immenses. Classez-les, <b>de la plus forte à la plus faible</b>.</p>
+  <div class="suspects" id="suspects"></div>
+  <p class="lecture" id="verdict" aria-live="polite"></p>
+  <div class="suite" id="suite">
+    <p>L’argument du chat est donc exact. Il est aussi incomplet, car un total ne dit pas qui meurt. Les chats capturent surtout de petits oiseaux communs. Un couple de rouges-gorges peut élever une dizaine de jeunes dans l’année. Un couple de vautours fauves en élève un seul, et ne se reproduit pas avant quatre ou cinq ans.</p>
+    <p>Un même nombre d’oiseaux tués peut donc être sans conséquence pour une espèce et critique pour une autre. Avant de compter les morts, il faut savoir de qui l’on parle.</p>
+  </div>
+</section>
+
+<section class="large" data-k="climat" id="climat">
+  <h2>Faut-il y renoncer ?</h2>
+  <div class="duo"><div><p>Non. Le réchauffement menace aussi la faune, et à une tout autre échelle. Le GIEC a estimé la part des espèces terrestres étudiées qui feraient face à un risque très élevé d’extinction selon le niveau de réchauffement. Déplacez le curseur.</p>
+  <label class="curseur">Réchauffement <output id="deg">+ 1,5 °C</output><input id="therm" type="range" min="0" max="4" value="0" aria-label="Réchauffement mondial"></label>
+  <p class="lecture" id="gl" aria-live="polite"></p></div>
+  <div class="cent" id="cent" role="img" aria-label="Cent points, un pour cent des espèces chacun"></div></div>
+  <p>Produire une électricité peu carbonée et protéger les espèces locales sont des objectifs souvent conciliables, à un coût connu : moins de 0,51 % de la production pour l’arrêt ciblé des éoliennes à Cadix, 3,5 à 4,9 % selon les estimations pour un bridage protégeant 90 % de l’activité des chauves-souris. Le plongeon rappelle que ce n’est pas toujours possible. Aucun réglage ne le fait revenir.</p>
+</section>
+
+<section class="large" data-k="regles">
+  <h2>Quatre principes</h2>
+  <ol class="regles">
+    <li><b>Choisir l’emplacement</b> Le plongeon ne s’habitue pas à la silhouette d’un parc. C’est la décision la plus efficace, et la seule qu’on ne peut plus prendre après la construction</li>
+    <li><b>Choisir le moment</b> Pour les vautours et les chauves-souris, des arrêts courts et bien placés évitent la plupart des morts. Pour les migrateurs en mer, l’efficacité reste à mesurer</li>
+    <li><b>Modifier l’objet</b> Une pale peinte, un câble écarté, une bordure claire. L’animal ne s’adaptera pas à la machine, mais la machine peut s’adapter à lui</li>
+    <li><b>Vérifier</b> La pale noire a échoué à Eemshaven. On le sait parce qu’une équipe a compté, puis publié un résultat négatif</li>
+  </ol>
+</section>
+
+<section class="autre" data-k="autre" id="autre"></section>
+
+<section class="large" data-k="atlas" id="atlas">
+  <h2>Atlas</h2>
+  <p class="intro" id="ditatlas"></p>
+  <div class="filtres" id="filtres" role="group" aria-label="Filtrer par énergie"></div>
+  <div class="cartes" id="cartes"></div>
+</section>
+
+<section class="large fin" data-k="sources" id="sources">
+  <h2>Références et méthode</h2>
+  <p class="intro">Les chiffres viennent des études et organismes cités, contrôlés dans le texte ou dans le résumé d’origine. Les figures interactives simplifient. Sous les chiffres tirés des études, une mention distingue ce qui est mesuré de ce qui est interpolé, calculé ou illustratif. Chaque légende précise la méthode.</p>
+  <div id="biblio"></div>
+  <p class="petit">Article de Xavier Tinel. Photographies : Wikimedia Commons, sous licences libres. Certains animaux ont été photographiés en captivité. Le rotor de la figure 1 est animé à partir d’une photographie, et la vue éteinte de New York est une retouche.</p>
+</section>
+</main>
+<dialog id="fiche" aria-labelledby="fn"></dialog>
+<div id="note" role="dialog" aria-label="Référence" hidden></div>
+<script src="credits.js"></script><script src="donnees.js"></script><script src="jouets.js"></script><script src="app.js"></script>
+</body>
+</html>
