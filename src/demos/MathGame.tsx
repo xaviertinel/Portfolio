@@ -35,15 +35,15 @@ export default function MathGame() {
     if (!open) return
     lockScroll(true)
     // Sur Android, la barre de navigation prend la couleur de la page : on la fond dans le jeu.
-    const root = document.documentElement, bg = root.style.background
-    root.style.background = 'hsl(248 40% 12%)'
+    const root = document.documentElement, body = document.body, bg = [root.style.background, body.style.background]
+    root.style.background = body.style.background = 'hsl(248 40% 12%)'
     const onMsg = (e: MessageEvent) => { if (e.data?.type === 'mathware:close') close() }
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close() }
     window.addEventListener('message', onMsg)
     window.addEventListener('keydown', onKey)
     return () => {
       lockScroll(false)
-      root.style.background = bg
+      root.style.background = bg[0]; body.style.background = bg[1]
       window.removeEventListener('message', onMsg)
       window.removeEventListener('keydown', onKey)
     }
