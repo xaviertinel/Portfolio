@@ -19,8 +19,8 @@ const CHAPITRES = [
   fin:[
     'Trois essais sur quatre concluent à une forte baisse^1,2,3. Le quatrième, mené à Eemshaven sur quatorze éoliennes, ne trouve aucun effet^4. Les communautés d’oiseaux diffèrent : à Eemshaven, les 436 oiseaux ramassés appartenaient à 81 espèces.',
     'Une expérience française de 2026 éclaire cet écart. Des milans noirs et des pigeons ont été entraînés à signaler la rotation d’une éolienne miniature. Un même motif n’aide pas toutes les espèces. Au-dessous de cinq tours par minute, plus de la moitié des oiseaux ne détectaient pas le mouvement^5.'],
-  sait:'Une pale contrastée a réduit la mortalité sur trois sites sur quatre',
-  ignore:'Le motif efficace pour chaque espèce, et la cause de l’échec d’Eemshaven',
+  sait:'Trois essais sur quatre mesurent une forte baisse de la mortalité',
+  ignore:'Le motif efficace pour chaque espèce, et la raison de l’absence d’effet à Eemshaven',
   remede:'Peindre la pale au sol, avant le montage. L’opération devient coûteuse sur une machine déjà debout',
   force:'Prometteur', preuve:'Trois essais favorables, un essai nul, et des effectifs parfois très faibles',
   src:[['May et al., 2020, Ecology and Evolution (Smøla)',doi('10.1002/ece3.6592')],['El Ruedo, Cadix, 2026, Ecology and Evolution',doi('10.1002/ece3.74017')],['Simmons et al., 2026, Scientific Reports (Hopefield)',doi('10.1038/s41598-026-77065-9')],['Klop et al., 2025, Eemshaven','https://tethys.pnnl.gov/publications/onderzoek-zwarte-wiek-eemshaven'],['Blary et al., 2026, Journal of Applied Ecology (milans et pigeons)',doi('10.1111/1365-2664.70476')]] },
@@ -35,9 +35,9 @@ const CHAPITRES = [
   jeu:'stop', consigne:'Mesurez votre temps de réaction',
   fig:'Distance parcourue par l’extrémité d’une pale (75 m/s) pendant votre temps de réaction. Le ralentissement du rotor, bien plus long, n’est pas compté',
   apres:[
-    'Dans 20 parcs, soit 269 éoliennes, la mortalité enregistrée des vautours fauves a chuté de 92,8 % en treize ans. Dans le même temps, le nombre de vautours comptés dans le ciel a été multiplié par sept.',
+    'Dans 20 parcs, soit 269 éoliennes, la mortalité enregistrée des vautours fauves a chuté de 92,8 % en treize ans. Pour l’ensemble des oiseaux planeurs, la baisse est de 61,7 %. Dans le même temps, le nombre de vautours comptés dans le ciel a été multiplié par sept.',
     'Le coût est inférieur à 0,51 % de la production annuelle^1, soit l’équivalent de moins de deux jours de fonctionnement moyen.'],
-  sait:'L’arrêt ciblé protège les grands planeurs pour un coût très faible',
+  sait:'L’arrêt ciblé réduit fortement la mortalité des vautours, et plus modérément celle des autres planeurs, pour un coût très faible',
   ignore:'L’efficacité de la méthode sur les petits oiseaux, difficiles à détecter aux jumelles',
   remede:'Des observateurs formés sur les couloirs de migration, relayés par des systèmes de détection automatique',
   force:'Solide', preuve:'Treize ans de suivi sur 269 éoliennes, dans une seule région',
@@ -53,7 +53,7 @@ const CHAPITRES = [
   fig:'Part des plongeons encore présents selon la distance au parc. Valeur mesurée jusqu’à 1 km. Au-delà, courbe interpolée, calée pour qu’il manque en moyenne 52 % des oiseaux dans un rayon de 10 km, comme dans l’étude (moyenne pondérée par la surface, parc assimilé à un point)',
   apres:[
     'C’est le travail qu’ont mené Stefan Garthe et ses collègues dans la partie allemande de la mer du Nord. Dans les parcs et jusqu’à un kilomètre autour, 94 % des plongeons ont disparu. Dans un rayon de dix kilomètres, la perte moyenne est encore de 52 %^1.',
-    'Ces oiseaux ne sont pas morts. Ils se sont regroupés plus loin. Reste à savoir s’ils s’y nourrissent aussi bien, et personne ne peut encore l’affirmer.'],
+    'Une partie de ces oiseaux se regroupe plus loin. Personne ne peut encore affirmer qu’ils s’y nourrissent aussi bien.'],
   sait:'Les plongeons évitent les parcs jusqu’à une dizaine de kilomètres',
   ignore:'Le coût de ce déplacement en énergie, en survie et en reproduction',
   remede:'Le choix de l’emplacement, avant la construction. Aucun réglage ne corrige ensuite la fuite d’un oiseau devant une silhouette',
@@ -67,7 +67,7 @@ const CHAPITRES = [
     'Un parc solaire au sol peut ressembler à une prairie : pas de labour, peu de passage, souvent peu de pesticides. Pour un papillon, c’est un habitat possible au milieu de terres cultivées.',
     'Mais l’herbe pousse et finit par ombrager les modules. Il faut donc faucher. Lorsque tout le parc est coupé le même jour, toutes les fleurs disparaissent le même jour, et avec elles la nourriture.'],
   jeu:'tondeuse', consigne:'Fauchez, mais gardez un refuge',
-  fig:'Fauche d’une prairie avec zone refuge. La plage de 10 à 20 % non fauchés est celle testée dans douze prairies suisses, et non dans un parc solaire',
+  fig:'Fauche d’une prairie avec zone refuge. La plage de 10 à 20 % non fauchés est celle testée dans douze prairies suisses, et non dans un parc solaire. La photographie montre une prairie fleurie ordinaire',
   apres:[
     'Dans quinze parcs solaires anglais, une équipe a compté 1 397 pollinisateurs, dont 899 papillons. À l’intérieur des parcs, le facteur dominant était le nombre d’espèces de fleurs. Dans le paysage, c’était la présence de haies^1.',
     'Un modèle appliqué aux parcs britanniques va dans le même sens. Un parc géré en prairie fleurie abriterait deux fois plus de bourdons qu’un parc où seules les bordures sont fleuries^2.',
@@ -103,10 +103,10 @@ const CHAPITRES = [
     'Pour être électrocuté, un oiseau doit toucher deux éléments à la fois : deux câbles, ou un câble et une pièce reliée au sol. Le moineau posé sur un fil n’en touche qu’un. Le courant ne traverse pas son corps.',
     'L’aigle ibérique mesure environ deux mètres d’une aile à l’autre. Dans une plaine sans arbres, le poteau électrique est aussi son meilleur perchoir. Le danger apparaît lorsqu’il ouvre les ailes.'],
   jeu:'poteau', consigne:'Choisissez un oiseau, puis écartez les câbles',
-  fig:'Envergures et écartement des câbles à la même échelle. Schéma de principe : les distances réelles dépendent du type de poteau. Le contact entre un câble et une pièce reliée au sol, tout aussi mortel, n’est pas représenté. La buse photographiée est une buse à queue rousse',
+  fig:'Envergures et écartement des câbles à la même échelle, vus de dessous. Schéma de principe : les distances réelles dépendent du type de poteau. Le contact entre un câble et une pièce reliée au sol, tout aussi mortel, n’est pas représenté. La buse photographiée est une buse à queue rousse',
   apres:[
     'En Andalousie, 158 aigles ibériques ont été retrouvés morts entre 1974 et 2009, dont près de quatre sur dix électrocutés. L’espèce est l’un des rapaces les plus rares du monde.',
-    'En 1990, la région a rendu obligatoires des poteaux plus sûrs, et 6 560 supports ont été corrigés. Dans l’aire de Doñana, les électrocutions recensées ont reculé d’environ 97 % alors que le réseau s’étendait. La population d’aigles a recommencé à croître^1.'],
+    'En 1990, la région a rendu obligatoires des poteaux plus sûrs, et 6 560 supports ont été corrigés. Les électrocutions recensées ont reculé de 62 % dans toute l’Andalousie et de 97 % dans l’aire de Doñana, alors que le réseau s’étendait. La population d’aigles a recommencé à croître^1.'],
   sait:'La géométrie du poteau détermine presque tout le risque, et on sait la corriger',
   ignore:'Le nombre d’oiseaux qui meurent sous les poteaux que personne ne surveille',
   remede:'Écarter ou isoler les câbles, placer les isolateurs sous la traverse, et traiter d’abord les poteaux où les rapaces se posent',
@@ -119,7 +119,7 @@ const CHAPITRES = [
   accroche:'Trente grammes, le poids de six feuilles de papier. Elle chasse à hauteur de pale.',
   avant:[
     'La plupart des chauves-souris suivent les haies. La noctule chasse en plein ciel, vite et haut, là où tournent les rotors.',
-    'Le choc n’est pas la seule cause de mort. Derrière la pale, la pression chute brusquement et peut léser les poumons. Une équipe canadienne l’a établi en 2008 sur des animaux sans blessure apparente^4.',
+    'Le choc direct tue. En 2008, une équipe canadienne a proposé une seconde cause : la chute brutale de pression derrière la pale léserait les poumons^4. Une modélisation de 2020 juge cet effet trop faible pour expliquer une part importante des morts^6. Le débat n’est pas clos.',
     'Une observation ouvre une solution. Les chauves-souris volent surtout par nuit calme, quand une éolienne produit peu. Par vent fort, l’éolienne produit et elles restent au gîte. Il suffit de relever la vitesse de vent à partir de laquelle la machine démarre. Cette mesure s’appelle le bridage.'],
   jeu:'bridage', consigne:'Relevez le seuil de démarrage',
   fig:'Mortalité évitée selon le seuil de démarrage, comparée à un démarrage dès 3 m/s, réglage d’origine courant. Valeur à 5 m/s mesurée (méta-analyse nord-américaine, intervalle de 54 à 69 %). Autres valeurs interpolées ou calculées',
@@ -131,7 +131,7 @@ const CHAPITRES = [
   ignore:'L’effectif réel des noctules et la part prélevée chaque année par les pales',
   remede:'Un bridage calé sur l’activité mesurée. Protéger 90 % de cette activité coûterait de 3,5 à 4,9 % de la production',
   force:'Solide', preuve:'Des essais convergents en Amérique du Nord et en France, sur de nombreux sites',
-  src:[['Ravache et al., 2026, Journal of Applied Ecology',doi('10.1111/1365-2664.70591')],['Muséum national d’Histoire naturelle, octobre 2026','https://www.mnhn.fr/fr/actualites/comment-reduire-la-mortalite-des-chauves-souris-dans-les-parcs-eoliens'],['Méta-analyse nord-américaine, 2024',doi('10.1002/2688-8319.12371')],['Baerwald et al., 2008, Current Biology (barotraumatisme)',doi('10.1016/j.cub.2008.06.029')],['Vigie-Chiro, Muséum','https://www.mnhn.fr/fr/ou-et-comment-implanter-les-eoliennes-pour-epargner-les-chauves-souris']] },
+  src:[['Ravache et al., 2026, Journal of Applied Ecology',doi('10.1111/1365-2664.70591')],['Muséum national d’Histoire naturelle, octobre 2026','https://www.mnhn.fr/fr/actualites/comment-reduire-la-mortalite-des-chauves-souris-dans-les-parcs-eoliens'],['Méta-analyse nord-américaine, 2024',doi('10.1002/2688-8319.12371')],['Baerwald et al., 2008, Current Biology (barotraumatisme)',doi('10.1016/j.cub.2008.06.029')],['Vigie-Chiro, Muséum','https://www.mnhn.fr/fr/ou-et-comment-implanter-les-eoliennes-pour-epargner-les-chauves-souris'],['Lawson et al., 2020, PLoS ONE (barotraumatisme contesté)',doi('10.1371/journal.pone.0242485')]] },
 
 { id:'marsouin', mode:'nuit', img:'marsouin', pos:'50% 50%', sec:'Éolien en mer', nom:'Marsouin commun', lat:'Phocoena phocoena',
   titre:'Le rideau de bulles',
@@ -178,7 +178,7 @@ const CHAPITRES = [
   jeu:'quadrillage', consigne:'Tracez des lignes blanches d’un bord à l’autre',
   fig:'Fragmentation d’une surface réfléchissante. Le facteur de 10 à 26 est mesuré sur des surfaces d’essai. Votre tracé illustre le principe et ne prédit pas un nombre d’insectes',
   apres:[
-    'Gábor Horváth et son équipe ont exposé des surfaces d’essai près d’un ruisseau hongrois. Découpées par des lignes blanches, elles attiraient de 10 à 26 fois moins d’insectes que les surfaces noires continues^1. L’aire est presque la même. Le signal, lui, est rompu.'],
+    'Gábor Horváth et son équipe ont exposé des surfaces d’essai près d’un ruisseau hongrois. Découpées par des lignes blanches, elles attiraient de 10 à 26 fois moins d’insectes que les surfaces noires continues^1. L’aire réfléchissante est presque la même, mais elle ne ressemble plus à un plan d’eau.'],
   sait:'Des séparations blanches rendent les panneaux beaucoup moins attirants pour les insectes aquatiques',
   ignore:'L’effet de ces pontes perdues sur les populations d’une rivière',
   remede:'Éviter les berges, ou choisir des panneaux à bordures claires et peu réfléchissants',
