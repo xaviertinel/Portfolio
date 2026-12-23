@@ -216,7 +216,7 @@ export function Kwh({ id, style }: { id: string; style?: CSSProperties }) {
 export function PlayButton({ className = '' }: { className?: string }) {
   const { status, toggle } = useGame()
   const on = status !== 'off'
-  // Sur mobile, le jeu à la lampe torche n'a pas de sens : place à l'arcade de mini-jeux.
+  // Le bouton ouvre l'arcade de mini-jeux, sur ordinateur comme sur mobile.
   const click = () => (!on && prefersArcade() ? openArcade() : toggle())
   return (
     <button type="button" className={`play-btn ${className}${on ? ' is-on' : ''}`} onClick={click} aria-pressed={on}>

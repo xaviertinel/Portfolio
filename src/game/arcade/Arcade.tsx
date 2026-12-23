@@ -29,8 +29,8 @@ const KEY = 'xt:tour'
 type Screen = 'home' | 'play' | 'win' | 'lose'
 
 export function openArcade(next?: number) { window.dispatchEvent(new CustomEvent('xt:arcade', { detail: next })) }
-/** Écran tactile ou étroit : le bouton Jouer ouvre le tour plutôt que le black-out. */
-export const prefersArcade = () => window.matchMedia('(pointer: coarse), (max-width: 760px)').matches
+// Les mini-jeux partout : le black-out à la lampe torche n'est plus proposé.
+export const prefersArcade = () => true
 
 export function Arcade() {
   const [open, setOpen] = useState(false)
