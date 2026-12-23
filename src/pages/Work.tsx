@@ -89,7 +89,7 @@ export default function Work() {
                 <span className="work__n mono">{n}</span>
                 <span className="work__title">{p.title}</span>
                 <span className="work__client">
-                  {p.org ? <OrgLogo id={p.org} size={22} link={false} /> : <span className="mono">{p.client}</span>}
+                  {p.org ? <OrgLogo id={p.org} size={22} link={false} /> : p.logo ? <img src={p.logo} alt={p.short} width={22} height={22} /> : <span className="mono">{p.client}</span>}
                 </span>
                 <span className="work__kind mono">{p.kind}</span>
                 <span className="work__year mono">{p.year}</span>

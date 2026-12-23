@@ -26,8 +26,23 @@ const STEP_ICONS: [RegExp, IconName][] = [
   [/donnée|sql|base|collecte|api|era5|python/i, 'db'],
   [/statisti|test|analyse|usage/i, 'scatter'],
   [/carte|territoire|site/i, 'pin'],
+  [/vitesse|seconde|chrono|délai|rapide/i, 'timer'],
+  [/vies|boss|niveau|score/i, 'heart'],
+  [/expliqu|solution|explication|comprendre/i, 'info'],
+  [/écran|téléphone|mobile|plateau/i, 'mobile'],
+  [/geste|doigt|clic|souris/i, 'drag'],
 ]
-const iconFor = (t: string): IconName => STEP_ICONS.find(([r]) => r.test(t))?.[1] ?? 'spark'
+// Icônes de secours, toutes différentes, quand aucun motif ne correspond.
+const SPARE: IconName[] = ['spark', 'target', 'layers', 'bolt', 'gauge', 'atom', 'calc', 'globe', 'link', 'star', 'eye', 'scales', 'clock', 'box']
+/** Une icône par étape, jamais deux fois la même dans un projet. */
+function iconsFor(list: string[]): IconName[] {
+  const used = new Set<IconName>()
+  return list.map((t) => {
+    const ic = STEP_ICONS.filter(([r]) => r.test(t)).map(([, n]) => n).find((n) => !used.has(n)) ?? SPARE.find((n) => !used.has(n)) ?? 'spark'
+    used.add(ic)
+    return ic
+  })
+}
 
 /** Valeur chiffrée animée quand c'est possible (« 50+ », « 3,2 Md€ »). */
 function Metric({ value }: { value: string }) {
@@ -62,9 +77,9 @@ export function CaseStory({ p, b }: { p: Project; b: Brief }) {
         <div className="case__block story">
           <p className="mono label"><Icon name="tree" size={16} weight="duotone" /> La démarche</p>
           <ol className="story__steps">
-            {b.steps.map((a) => (
+            {b.steps.map((a, k) => (
               <li key={a}>
-                <span className="story__ico"><Icon name={iconFor(a)} size={18} weight="duotone" /></span>
+                <span className="story__ico"><Icon name={iconsFor(b.steps)[k]} size={18} weight="duotone" /></span>
                 <span><Rich text={a} /></span>
               </li>
             ))}
@@ -94,6 +109,7 @@ function Detail({ p }: { p: Project }) {
   const ctx = sentences(p.context)
   const res = sentences(p.result)
   const step = p.approach[at]
+  const icons = iconsFor(p.approach)
   const pct = (at + 1) / p.approach.length
 
   return (
@@ -106,7 +122,7 @@ function Detail({ p }: { p: Project }) {
           {ctx.length > 1 && <p className="dt__body"><Rich text={ctx.slice(1).join(' ')} /></p>}
           <dl className="dt__facts">
             <div><dt>Client</dt><dd>{p.client}</dd></div>
-            <div><dt>Rôle</dt><dd>{p.role}</dd></div>
+            {p.role && <div><dt>Rôle</dt><dd>{p.role}</dd></div>}
             <div><dt>Période</dt><dd>{p.year}</dd></div>
             <div><dt>Secteur</dt><dd>{p.sector}</dd></div>
           </dl>
@@ -121,7 +137,7 @@ function Detail({ p }: { p: Project }) {
             {p.approach.map((a, i) => (
               <li key={a} role="presentation">
                 <button type="button" role="tab" aria-selected={i === at} className={`dt__node${seen.has(i) ? ' is-seen' : ''}`} onClick={() => go(i)} aria-label={`Étape ${i + 1}`}>
-                  <Icon name={iconFor(a)} size={20} weight="duotone" />
+                  <Icon name={icons[i]} size={20} weight="duotone" />
                   <span className="mono">{String(i + 1).padStart(2, '0')}</span>
                 </button>
               </li>
@@ -135,10 +151,6 @@ function Detail({ p }: { p: Project }) {
             <div key={at} className="dt__step">
               <p className="mono dt__count">Étape {at + 1} sur {p.approach.length}</p>
               <p className="dt__steptext"><Rich text={step} /></p>
-            </div>
-            <div className="dt__nav">
-              <button type="button" onClick={() => go(at - 1)} disabled={at === 0} aria-label="Étape précédente">←</button>
-              <button type="button" onClick={() => go(at + 1)} disabled={at === p.approach.length - 1} aria-label="Étape suivante">→</button>
             </div>
           </div>
         </div>

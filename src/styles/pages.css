@@ -248,27 +248,47 @@ select.field { cursor: pointer; }
 .lever__name { font-weight: 500; }
 .lever__meta { font-family: var(--mono); font-size: 0.72rem; opacity: 0.7; }
 
-/* Math Rush : affiche puis plein écran */
+/* Math Rush : l'accueil du jeu en carré, puis le plein écran */
 .tat__poster {
-  position: relative; overflow: hidden; width: 100%; min-height: min(72vh, 560px);
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
-  padding: 48px 20px; border-radius: 22px; text-align: center; color: #f6f1e7;
+  position: relative; overflow: hidden; width: 100%; aspect-ratio: 1;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: clamp(10px, 1.6vh, 16px);
+  padding: 0 20px clamp(20px, 4%, 34px); border-radius: 24px; text-align: center; color: #f6f1e7;
   background: radial-gradient(120% 90% at 50% 0%, hsl(248 45% 30%), hsl(248 42% 17%) 62%, hsl(248 40% 12%));
-  font-family: 'Bricolage Grotesque Variable', var(--sans), system-ui, sans-serif;
+  font-family: 'Bricolage Grotesque Variable', 'Avenir Next', var(--sans), system-ui, sans-serif;
+  container-type: inline-size;
 }
 .tat__poster::before { content: ''; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.08) 1px, transparent 1.3px); background-size: 24px 24px; pointer-events: none; }
 .tat__glyphs { position: absolute; inset: 0; pointer-events: none; }
-.tat__glyphs i { position: absolute; font-style: normal; font-weight: 800; font-size: clamp(1.4rem, 3vw, 2.4rem); color: rgba(255, 197, 61, .22);
+.tat__glyphs i { position: absolute; font-style: normal; font-weight: 800; font-size: clamp(1.2rem, 6cqi, 2.2rem); color: rgba(255, 197, 61, .2);
   animation: tat-float 6s calc(var(--i) * -.5s) ease-in-out infinite alternate; }
-.tat__logo { position: relative; display: flex; flex-direction: column; align-items: center; font-size: clamp(3.4rem, 12vw, 7rem); font-weight: 800; letter-spacing: -.065em; line-height: .84; }
-.tat__logo span:first-child { transform: rotate(-4deg); }
-.tat__logo span:last-child { color: #ffc53d; transform: rotate(3deg) translateX(.18em); }
-.tat__tag { position: relative; max-width: 32ch; font-size: clamp(1rem, 2.2vw, 1.25rem); line-height: 1.35; opacity: .9; }
-.tat__play { position: relative; display: inline-flex; align-items: center; gap: 12px; min-height: 58px; padding: 0 28px; border-radius: 999px; background: #ffc53d; color: #2b2c30; font-weight: 800; font-size: 1.2rem; box-shadow: 0 6px 0 #d39a12; transition: transform .12s, box-shadow .12s; }
+.tat__euler { position: absolute; left: 50%; top: 0; height: 64%; width: auto; transform: translateX(-50%); pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 97%); mask-image: linear-gradient(to bottom, #000 62%, transparent 97%); }
+.tat__brand { position: relative; display: flex; flex-direction: column; align-items: center; font-size: clamp(2.6rem, 15cqi, 5.4rem); font-weight: 800; letter-spacing: -.06em; line-height: .88; text-shadow: 0 .04em .18em rgba(10, 8, 30, .55); }
+.tat__a { transform: rotate(-3deg) translateX(-.05em); }
+.tat__b { position: relative; color: #ffc53d; transform: rotate(2deg) translateX(.04em); }
+.tat__b small { position: absolute; left: calc(100% + .06em); top: -.18em; padding: .2em .42em .24em; border-radius: .6em; background: #ffc53d; color: #2b2c30; font-size: .26em; font-weight: 800; letter-spacing: -.01em; line-height: 1; text-shadow: none; transform: rotate(-6deg); box-shadow: 0 .14em 0 #d39a12; }
+.tat__hook { position: relative; font-size: clamp(1rem, 4.6cqi, 1.35rem); font-weight: 700; letter-spacing: -.02em; }
+.tat__play { position: relative; display: inline-flex; align-items: center; gap: 12px; min-height: clamp(50px, 11cqi, 62px); padding: 0 clamp(26px, 7cqi, 36px); border-radius: 999px; background: #ffc53d; color: #2b2c30; font-weight: 800; font-size: clamp(1.1rem, 4.6cqi, 1.35rem); box-shadow: 0 6px 0 #d39a12, 0 18px 30px -10px rgba(0,0,0,.5); transition: transform .12s, box-shadow .12s; }
 .tat__play i { font-style: normal; transition: transform .2s; }
 .tat__poster:hover .tat__play i { transform: translateX(4px); }
 .tat__poster:active .tat__play { transform: translateY(4px); box-shadow: 0 2px 0 #d39a12; }
-.tat__meta { position: relative; font-size: .82rem; opacity: .6; }
+/* Page d'un projet-jeu : titre et aperçu côte à côte, tout tient dans le premier écran */
+.case--play .case__intro { min-height: 0; grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding-block: clamp(8px, 2vh, 24px) clamp(24px, 4vh, 48px); }
+.case--play .case__title { max-width: none; font-size: clamp(2rem, min(3.5vw, 6.4vh), 4rem); text-wrap: balance; }
+.case--play .case__tagline { max-width: 40ch; }
+.case__play { width: min(44vw, calc(100svh - var(--header-h) - 96px), 600px); }
+.case__logo { display: inline-block; width: 38px; height: 38px; margin-right: 12px; vertical-align: middle; }
+.case__clientname { display: inline-flex; align-items: center; }
+.case__playfacts { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: clamp(18px, 3vh, 30px); color: var(--muted); font-size: .72rem; }
+.case__playfacts span + span::before { content: '·'; margin-right: 18px; }
+@media (max-width: 760px) {
+  .case--play .case__intro { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .case--play .case__title { font-size: clamp(1.8rem, 8.2vw, 2.4rem); max-width: none; }
+  .case--play .case__tagline { font-size: .98rem; }
+  .case--play .case__playfacts { display: none; }
+  .case__play { width: 100%; }
+  .case__logo { width: 30px; height: 30px; margin-right: 10px; }
+}
 .tat-ov { position: fixed; inset: 0; z-index: 2000; width: 100vw; height: 100vh; height: 100dvh; background: hsl(248 42% 14%); animation: tat-in .3s cubic-bezier(.2,.8,.2,1) both; }
 .tat-ov__frame { display: block; width: 100%; height: 100%; border: 0; }
 @keyframes tat-float { to { transform: translateY(-14px) rotate(8deg); } }
@@ -870,20 +890,14 @@ select.field { cursor: pointer; }
 .dt__node { display: grid; place-items: center; gap: 0; width: 52px; height: 52px; border-radius: 16px; background: var(--paper); color: var(--fg-m); box-shadow: inset 0 0 0 1.5px var(--line-2); transition: transform 0.3s var(--ease), background 0.3s, color 0.3s, box-shadow 0.3s; }
 .dt__node .mono { font-size: 0.56rem; line-height: 1; }
 .dt__node.is-seen { color: var(--blue); box-shadow: inset 0 0 0 1.5px var(--blue); }
-.dt__node[aria-selected='true'] { background: var(--blue); color: #fff; transform: scale(1.12); box-shadow: 0 10px 24px -10px var(--blue); }
-.dt__node:hover { transform: translateY(-2px); }
-.dt__node[aria-selected='true']:hover { transform: scale(1.12); }
-.dt__card { position: relative; display: grid; grid-template-columns: 56px 1fr auto; gap: 18px; align-items: center; min-height: 128px; padding: 20px 22px; border-radius: 18px; background: color-mix(in srgb, var(--paper-2) 70%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
+.dt__node[aria-selected='true'] { background: var(--blue); color: #fff; box-shadow: none; }
+.dt__card { position: relative; display: grid; grid-template-columns: 56px 1fr; gap: 18px; align-items: center; min-height: 128px; padding: 20px 22px; border-radius: 18px; background: color-mix(in srgb, var(--paper-2) 70%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
 .dt__ring { width: 56px; height: 56px; transform: rotate(-90deg); }
 .dt__ring circle { fill: none; stroke: var(--line-2); stroke-width: 4; }
 .dt__ring .dt__ring-on { stroke: var(--blue); stroke-linecap: round; transition: stroke-dasharray 0.5s var(--ease); }
 .dt__step { animation: swap 0.4s var(--ease) both; }
 .dt__count { font-size: 0.66rem; color: var(--fg-m); margin-bottom: 6px; }
 .dt__steptext { font-size: clamp(1.05rem, 1.5vw, 1.3rem); line-height: 1.35; letter-spacing: -0.015em; color: var(--fg); }
-.dt__nav { display: flex; gap: 6px; }
-.dt__nav button { width: 44px; height: 44px; border-radius: 12px; font-size: 1.1rem; box-shadow: inset 0 0 0 1px var(--line-2); transition: background 0.2s; }
-.dt__nav button:not(:disabled):hover { background: var(--fg); color: var(--bg); }
-.dt__nav button:disabled { opacity: 0.3; }
 
 .dt__result { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: clamp(18px, 3vw, 40px); align-items: start; padding: clamp(18px, 2.4vw, 28px); border-radius: 20px; background: color-mix(in srgb, #138a43 7%, var(--paper)); box-shadow: inset 0 0 0 1px color-mix(in srgb, #138a43 22%, transparent); }
 .dt__sec--result .dt__badge { color: #138a43; }
@@ -909,9 +923,8 @@ select.field { cursor: pointer; }
   .dt__rail::before, .dt__rail::after { display: none; }
   .dt__rail li { flex: none; }
   .dt__node { width: 48px; height: 48px; }
-  .dt__card { grid-template-columns: 1fr auto; padding: 16px; }
+  .dt__card { grid-template-columns: 1fr; padding: 16px; }
   .dt__ring { display: none; }
-  .dt__nav { flex-direction: column; }
   .story__big { font-size: 1.32rem; }
   .story__hero b { font-size: 2.4rem; }
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { lockScroll } from '../lib/motion'
+import euler from '../assets/mathrush/euler.webp'
 
 const GLYPHS = ['⋰', '↗', '∠', 'x̄', '◔', 'ℙ', '…', '◐', '√', 'ε', '◆', 'φ', '÷', '#', '∫']
 
@@ -18,6 +19,9 @@ export default function MathGame() {
 
   const launch = () => {
     setOpen(true)
+    // Sur téléphone, le calque couvre déjà tout l'écran : pas de plein écran,
+    // donc pas d'avertissement du navigateur (« faites glisser pour quitter »).
+    if (matchMedia('(pointer: coarse)').matches) return
     // Le plein écran doit être demandé pendant le clic.
     requestAnimationFrame(() => {
       const el = ov.current as (HTMLDivElement & { webkitRequestFullscreen?: () => void }) | null
@@ -43,16 +47,19 @@ export default function MathGame() {
 
   return (
     <div className="demo tat">
-      <button type="button" className="tat__poster" onClick={launch} data-cursor="Jouer">
+      <button type="button" className="tat__poster" onClick={launch} data-cursor="Jouer" aria-label="Jouer à Math Rush 2.71">
         <span className="tat__glyphs" aria-hidden="true">
           {GLYPHS.map((g, i) => (
             <i key={i} style={{ ['--i' as string]: i, left: `${6 + ((i * 37) % 86)}%`, top: `${6 + ((i * 53) % 84)}%` }}>{g}</i>
           ))}
         </span>
-        <span className="tat__logo"><span>Math</span><span>Rush</span></span>
-        <span className="tat__tag">15 mini-jeux de maths de quelques secondes, de plus en plus vite, et un boss tous les douze.</span>
-        <span className="tat__play">Jouer en plein écran <i aria-hidden="true">→</i></span>
-        <span className="tat__meta">4 vies · un doigt, la souris ou la barre espace · avec le son</span>
+        <img className="tat__euler" src={euler} alt="" draggable={false} />
+        <span className="tat__brand" aria-hidden="true">
+          <span className="tat__a">Math</span>
+          <span className="tat__b">Rush<small>2.71</small></span>
+        </span>
+        <span className="tat__hook">4 vies. Jusqu’où irez-vous ?</span>
+        <span className="tat__play">Jouer <i aria-hidden="true">→</i></span>
       </button>
       {open && createPortal(
         <div className="tat-ov" ref={ov} role="dialog" aria-modal="true" aria-label="Math Rush">

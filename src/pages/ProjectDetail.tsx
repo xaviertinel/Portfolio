@@ -59,7 +59,7 @@ export default function ProjectDetail() {
   const b = briefs[p.slug]
 
   return (
-    <article ref={ref} className="page case">
+    <article ref={ref} className={`page case${p.play ? ' case--play' : ''}`}>
       {/* Écran 1 : l'essentiel en un coup d'œil */}
       <header className="shell case__intro rel">
         <Kwh id={`projet-${p.slug}`} style={{ top: 30, right: '4%' }} />
@@ -71,11 +71,13 @@ export default function ProjectDetail() {
             <span className="case__kind">{p.kind}</span>
           </Reveal>
           <div className="case__client">
-            {p.org ? <OrgLogo id={p.org} size={38} className="is-color" target="site" /> : <span className="case__clientname">{p.client}</span>}
+            {p.org ? <OrgLogo id={p.org} size={38} className="is-color" target="site" /> : (
+              <span className="case__clientname">{p.logo && <img src={p.logo} alt="" width={38} height={38} className="case__logo" />}{p.client}</span>
+            )}
           </div>
           <SplitTitle className="case__title" delay={0.4}>{p.title}</SplitTitle>
           <Reveal delay={0.6}><p className="case__tagline">{p.tagline}</p></Reveal>
-          <Reveal delay={0.7} className="case__kpis">
+          {!p.play && <><Reveal delay={0.7} className="case__kpis">
             {p.metrics.map((m) => (
               <div key={m.label} className="kpi">
                 <span className="kpi__v"><Metric value={m.value} /></span>
@@ -86,12 +88,24 @@ export default function ProjectDetail() {
           <Reveal className="case__jump" delay={0.75}>
             <a href="#demo" className="btn btn--ink" onClick={(e) => { e.preventDefault(); toDemo() }}>Voir la démo ↓</a>
             <span className={`case__nature mono is-${p.data.nature}`}>{NATURE[p.data.nature]}</span>
-          </Reveal>
+          </Reveal></>}
+          {p.play && (
+            <Reveal delay={0.7} className="case__playfacts mono">
+              <span>{p.year}</span><span>{p.sector}</span><span>{p.jobs}</span>
+            </Reveal>
+          )}
         </div>
+
+        {p.play ? (
+          <Reveal className="case__play" delay={0.5}>
+            <h2 className="sr-only">Démo · {p.short}</h2>
+            <Demo />
+          </Reveal>
+        ) : (
 
         <Reveal as="aside" className="case__sheet" delay={0.5} aria-label="Fiche projet">
           <dl className="case__facts">
-            <div><dt className="mono">Rôle</dt><dd>{p.role}</dd></div>
+            {p.role && <div><dt className="mono">Rôle</dt><dd>{p.role}</dd></div>}
             <div><dt className="mono">Période</dt><dd>{p.year}</dd></div>
             <div><dt className="mono">Secteur</dt><dd>{p.sector}</dd></div>
             <div><dt className="mono">Pour qui</dt><dd>{p.jobs}</dd></div>
@@ -107,10 +121,11 @@ export default function ProjectDetail() {
             <ToolRow ids={p.tools} />
           </div>
         </Reveal>
+        )}
       </header>
 
       {/* Écran 2 : la démo, tenue dans la hauteur de la fenêtre */}
-      <section id="demo" className="shell case__demo" aria-labelledby="demo-title">
+      {!p.play && <section id="demo" className="shell case__demo" aria-labelledby="demo-title">
         <div className="demo-frame">
           <h2 id="demo-title" className="sr-only">Démo · {p.short}</h2>
           <div className="demo-frame__body"><Demo /></div>
@@ -127,7 +142,7 @@ export default function ProjectDetail() {
             )}
           </details>
         </div>
-      </section>
+      </section>}
 
       {/* Écran 3 : le problème, la démarche, le résultat */}
       <section className="shell case__story" aria-label="Le projet en détail">

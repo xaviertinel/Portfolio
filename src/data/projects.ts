@@ -1,3 +1,4 @@
+import mathIcon from '../assets/mathrush/icon.png'
 import type { OrgKey, ToolKey } from './tools'
 import type { IconName } from '../components/Icon'
 
@@ -23,7 +24,11 @@ export type Project = {
   short: string
   tagline: string
   year: string
-  role: string
+  role?: string
+  /** Logo propre au projet (un jeu, un produit), à défaut d'organisation. */
+  logo?: string
+  /** La démo est un jeu : son aperçu prend la place de la fiche, dès le premier écran. */
+  play?: boolean
   /** Entreprise cliente, ou nom du projet personnel */
   client: string
   org?: OrgKey
@@ -497,9 +502,10 @@ export const projects: Project[] = [
     client: 'Projet personnel',
     title: 'Math Rush, des maths en quelques secondes',
     short: 'Math Rush',
-    tagline: 'Quinze mini-jeux de maths de quelques secondes, enchaînés de plus en plus vite, et un boss tous les douze.',
+    tagline: 'Quinze mini-jeux de maths éclair, de plus en plus vite, et un boss tous les douze.',
     year: '2025 · 2026',
-    role: 'Game design et développement',
+    logo: mathIcon,
+    play: true,
     sector: 'Jeu web',
     kind: 'Produit',
     skill: 'Sens du produit',
