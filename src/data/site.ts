@@ -222,7 +222,7 @@ export const site = {
   passions: [
     { name: 'Cause animale', text: "Soins aux animaux sauvages à l'école vétérinaire d'Alfort, maraudes avec Cœur d'Artichaud." },
     { name: 'Judo et escalade', text: 'Discipline, résilience, lecture de l’adversaire ou de la voie : des réflexes qui servent aussi en mission.' },
-    { name: 'Jeux de stratégie', text: "D'où Math Rush, et le jeu Black-out caché dans ce site." },
+    { name: 'Jeux de stratégie', text: "D'où Math Rush, et les mini-jeux de ce site." },
     { name: 'Lecture et guitare', text: 'Une bibliothèque de 31 livres commentés, à parcourir sur ce site.' },
   ],
 

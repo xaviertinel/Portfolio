@@ -6,6 +6,7 @@ import { site } from '../data/site'
 import { lockScroll } from '../lib/motion'
 import { norm } from '../lib/util'
 import { useGame } from '../game/Game'
+import { openArcade } from '../game/arcade/Arcade'
 import { NAV } from './Header'
 import { useModal } from '../lib/a11y'
 import { Fluent } from './Fluent'
@@ -68,7 +69,7 @@ export function CommandPalette() {
       run: () => { navigator.clipboard?.writeText(site.email); setToast('Adresse copiée'); setTimeout(() => setToast(''), 1600) },
     },
     { id: 'cv', group: 'Actions', label: 'Télécharger le CV (PDF)', run: go('/cv') },
-    { id: 'game', group: 'Actions', label: game.on ? 'Quitter le jeu' : 'Jouer : Black-out, rétablir le réseau', run: () => { game.toggle(); setOpen(false) } },
+    { id: 'game', group: 'Actions', label: game.on ? 'Quitter le jeu' : 'Jouer : cinq mini-jeux', run: () => { if (game.on) game.toggle(); else openArcade(); setOpen(false) } },
   ], [game.on])
 
   const list = useMemo(() => {
