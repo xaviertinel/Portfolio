@@ -1,0 +1,41 @@
+/* ════════ Article « L'énergie propre a un prix » : prévisualisation jour / nuit, puis plein écran ════════ */
+.viv { --n: 50%; position: relative; display: block; width: 100%; height: min(86svh, 860px); min-height: 520px; overflow: hidden; background: #0c1115; color: #fff; text-align: left; cursor: pointer; touch-action: pan-y; }
+.viv__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 26%; }
+.viv__img--j { transform: scaleX(-1); object-position: 62% 96%; }
+.viv__img--n { object-position: 50% 24%; clip-path: inset(0 0 0 var(--n)); }
+.viv__line { position: absolute; top: 0; bottom: 0; left: var(--n); width: 2px; margin-left: -1px; background: #ffc933; }
+.viv__txt { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; padding: clamp(22px, 4.6vw, 72px); background: linear-gradient(20deg, rgb(8 11 13 / .84), rgb(8 11 13 / .12) 62%, transparent); }
+.viv__top { position: absolute; z-index: 1; inset: 0 0 auto; display: flex; justify-content: space-between; gap: 16px; padding: 20px clamp(22px, 4.6vw, 72px) 60px; background: linear-gradient(rgb(8 11 13 / .62), transparent); }
+/* Non opaque : sinon le navigateur saute la partie du canevas étoilé cachée dessous et décale le reste. */
+.viv-home { position: relative; opacity: .999; }
+/* Sur l'accueil, le haut de la photo dépasse sous le premier écran : on la voit dès l'arrivée. */
+.hero:has(+ .viv-home) { min-height: calc(100dvh - clamp(110px, 19vh, 190px)); }
+.viv__t { margin: 0; max-width: 11em; font-size: clamp(2.5rem, 6vw, 6rem); line-height: .96; letter-spacing: -.05em; font-weight: 500; text-wrap: balance; }
+.viv__s { margin-top: 18px; max-width: 40ch; font-size: clamp(1.02rem, 1.4vw, 1.3rem); line-height: 1.4; }
+.viv__go { display: inline-flex; align-items: center; gap: 12px; margin-top: 26px; min-height: 56px; padding: 0 26px; border-radius: 10px; background: #ffc933; color: #15181b; font-weight: 600; font-size: 1.08rem; }
+.viv__go i { font-style: normal; transition: transform .25s var(--ease); }
+.viv:hover .viv__go i { transform: translateX(5px); }
+.viv__fr { margin-top: 12px; font-size: .88rem; opacity: .85; }
+.viv:focus-visible { outline: 3px solid #ffc933; outline-offset: -6px; }
+.viv-feature { margin-block: 0 clamp(40px, 6vw, 80px); }
+.article .viv { height: min(74svh, 720px); border-radius: 10px; }
+.page__head--viv { padding-bottom: 24px; }
+.page:has(> .viv-feature) { padding-top: var(--header-h); }
+.article--wide { max-width: none; }
+.article--wide > :not(.viv) { max-width: 760px; }
+@media (max-width: 720px) {
+  .viv { height: calc(100svh - var(--header-h)); max-height: 760px; }
+  .viv__txt { background: linear-gradient(transparent 26%, rgb(8 11 13 / .88) 72%); padding-bottom: 30px; }
+  .viv__img { object-position: 64% 20%; }
+  .viv__img--n { object-position: 50% 20%; }
+  .viv__img--j { top: -26%; height: 126%; object-position: 70% 50%; }
+  .viv__top span:first-child { display: none; }
+  .viv__kind { white-space: nowrap; }
+  .hero:has(+ .viv-home) { min-height: calc(100dvh - 90px); }
+  .viv__top { padding: 16px 22px 40px; }
+  .article .viv { width: calc(100% + 2 * var(--pad)); margin-inline: calc(-1 * var(--pad)); border-radius: 0; height: min(78svh, 680px); }
+}
+.viv-ov { position: fixed; inset: 0; z-index: 2000; background: #0c1115; animation: viv-in .35s cubic-bezier(.2,.8,.2,1) both; }
+.viv-ov iframe { display: block; width: 100%; height: 100%; border: 0; }
+@keyframes viv-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .viv-ov { animation: none; } }

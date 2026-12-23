@@ -2,11 +2,13 @@ import { Link, Navigate, useParams } from 'react-router-dom'
 import { articles } from '../data/articles'
 import { articleBodies } from '../articles'
 import { Reveal, SplitTitle } from '../components/Motion'
+import { VivantPreview } from '../components/VivantPreview'
 import { Kwh } from '../game/Game'
 
 export default function Articles() {
   return (
     <div className="page">
+      <section className="viv-feature" aria-label="À la une"><VivantPreview /></section>
       <section className="shell rel">
         <Kwh id="articles" style={{ top: 20, right: '30%' }} />
         <div className="page__head">
@@ -36,18 +38,22 @@ export function ArticleDetail() {
   const meta = articles.find((a) => a.slug === slug)
   const Body = slug ? articleBodies[slug] : undefined
   if (!meta || !Body) return <Navigate to="/articles" replace />
+  const vedette = slug === 'impact-energie-vivant'
   const next = articles[(articles.indexOf(meta) + 1) % articles.length]
   return (
     <article className="page">
       <div className="shell">
-        <div className="page__head page__head--article">
+        <div className={`page__head page__head--article${vedette ? ' page__head--viv' : ''}`}>
           <Reveal className="case__crumbs mono" delay={0.4}>
             <Link to="/articles">Articles</Link><span>/</span><span>{meta.kind}</span><span>{meta.minutes} min de lecture</span>
           </Reveal>
-          <SplitTitle className="page__title page__title--md" delay={0.5}>{meta.title}</SplitTitle>
-          <Reveal delay={0.7}><p className="page__lede">{meta.summary}</p></Reveal>
+          {/* La prévisualisation porte déjà le titre et le résumé. */}
+          {vedette ? <h1 className="sr-only">{meta.title}</h1> : <>
+            <SplitTitle className="page__title page__title--md" delay={0.5}>{meta.title}</SplitTitle>
+            <Reveal delay={0.7}><p className="page__lede">{meta.summary}</p></Reveal>
+          </>}
         </div>
-        <div className="article"><Body /></div>
+        <div className={`article${vedette ? ' article--wide' : ''}`}><Body /></div>
       </div>
       <Link to={`/articles/${next.slug}`} className="next" data-cursor="Lire">
         <span className="shell next__inner">

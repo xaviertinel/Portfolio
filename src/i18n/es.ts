@@ -328,4 +328,12 @@ export const es: Record<string, string> = {
   "bonnes données": "datos correctos",
   "Je transforme vos données de terrain en décisions claires.": "Convierto sus datos de campo en decisiones claras.",
   "Fond interactif : des grains de données. Le pointeur attire les bons ; un clic, ou la touche Entrée, les rassemble en un cœur dense, un nouveau clic le fait éclater.": "Fondo interactivo: granos de datos. El puntero atrae los buenos; un clic, o la tecla Intro, los reúne en un núcleo denso, y otro clic lo hace estallar.",
+  "Article interactif · 12 études de cas": "Artículo interactivo · 12 casos de estudio",
+  "Article interactif": "Artículo interactivo",
+  "L’énergie propre a un prix. Demandez-lui.": "La energía limpia tiene un precio. Pregúntele a él.",
+  "Ce que la recherche a mesuré sur les animaux, le jour et la nuit, et ce qui les protège.": "Lo que la investigación ha medido en los animales, de día y de noche, y lo que los protege.",
+  "Éoliennes, panneaux solaires, barrages, lignes électriques : ce que la recherche a mesuré sur douze espèces, le jour et la nuit, et ce qui les protège.": "Aerogeneradores, paneles solares, presas, líneas eléctricas: lo que la investigación ha medido en doce especies, de día y de noche, y lo que las protege.",
+  "Lire en plein écran": "Leer a pantalla completa",
+  "À la une": "Destacado",
+  "En complément : comparer les filières": "Además: comparar las fuentes de energía",
 }

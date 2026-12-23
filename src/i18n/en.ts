@@ -320,4 +320,12 @@ export const en: Record<string, string> = {
   "bonnes données": "right data",
   "Je transforme vos données de terrain en décisions claires.": "I turn your field data into clear decisions.",
   "Fond interactif : des grains de données. Le pointeur attire les bons ; un clic, ou la touche Entrée, les rassemble en un cœur dense, un nouveau clic le fait éclater.": "Interactive background: grains of data. The pointer attracts the good ones; a click, or the Enter key, gathers them into a dense core, and another click bursts it.",
+  "Article interactif · 12 études de cas": "Interactive article · 12 case studies",
+  "Article interactif": "Interactive article",
+  "L’énergie propre a un prix. Demandez-lui.": "Clean energy has a price. Just ask him.",
+  "Ce que la recherche a mesuré sur les animaux, le jour et la nuit, et ce qui les protège.": "What research has measured in animals, by day and by night, and what protects them.",
+  "Éoliennes, panneaux solaires, barrages, lignes électriques : ce que la recherche a mesuré sur douze espèces, le jour et la nuit, et ce qui les protège.": "Wind turbines, solar panels, dams, power lines: what research has measured in twelve species, by day and by night, and what protects them.",
+  "Lire en plein écran": "Read in full screen",
+  "À la une": "Featured",
+  "En complément : comparer les filières": "Also: compare energy sources",
 }

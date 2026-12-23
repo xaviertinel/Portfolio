@@ -112,8 +112,8 @@ export const STEPS: Step[] = [
     rule: 'Aidez le lapin à rejoindre l’autre forêt.',
     intro: 'Touchez pour sauter. Évitez ce qui roule, montez sur ce qui flotte !',
     to: '/articles/impact-energie-vivant', page: 'L’énergie et le vivant', pageIcon: 'seedling',
-    arrive: 'Routes, lignes, barrages : le vivant traverse nos infrastructures tous les jours. Dans cet article, Xavier passe chaque filière en revue, son impact sur la biodiversité et les mesures qui marchent.',
-    visit: 'Il écrit, aussi. Cet article passe en revue chaque filière d’énergie, son impact sur la biodiversité et les mesures qui marchent. Six minutes de lecture.',
+    arrive: 'Routes, lignes, barrages : le vivant traverse nos infrastructures tous les jours. Dans cet article interactif, Xavier montre ce que la recherche a mesuré sur douze espèces, et ce qui les protège.',
+    visit: 'Il écrit, aussi. Cet article interactif montre ce que la recherche a mesuré sur douze espèces face aux énergies renouvelables, et ce qui les protège.',
   },
   {
     id: 'mot', name: 'Le mot', icon: 'speech', endless: false,

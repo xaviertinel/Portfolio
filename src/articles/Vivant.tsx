@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Seg } from '../demos/ui'
+import { VivantPreview } from '../components/VivantPreview'
 
 const AXES = ['Emprise au sol', 'Mortalité directe', 'Fragmentation des milieux', 'Effet sur le climat']
 const LEVEL = ['', 'Faible', 'Modérée', 'Forte']
@@ -30,8 +31,10 @@ export default function Vivant() {
   const d = DATA[k]
   return (
     <>
+      <VivantPreview />
+      <h2 className="xt-h2">En complément : comparer les filières</h2>
       <p>Aucune façon de produire de l'électricité n'est neutre pour le vivant. La bonne question n'est donc pas « quelle énergie est propre ? » mais « quelle pression, où, et comment la réduire ? ». Car les pressions ne se ressemblent pas : une éolienne tue par collision, un barrage coupe une rivière, une centrale à charbon dérègle le climat de toute la planète.</p>
-      <h2 className="xt-h2">Chaque filière a sa signature</h2>
+      <h3 className="xt-h3">Chaque filière a sa signature</h3>
       <p>Choisissez une filière pour voir ses pressions principales et les mesures qui les réduisent.</p>
 
       <div className="demo">
