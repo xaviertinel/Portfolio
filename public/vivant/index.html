@@ -34,7 +34,7 @@
   <dl class="resume">
     <div><dt>Objet</dt><dd>Les effets des énergies renouvelables et du réseau électrique sur les animaux, et l’efficacité des mesures de protection</dd></div>
     <div><dt>Méthode</dt><dd>Douze études de cas et un atlas de vingt-cinq autres situations, tirés de la littérature scientifique et de rapports d’organismes. La sélection est éditoriale et ne prétend pas être exhaustive</dd></div>
-    <div><dt>Résultat</dt><dd>Quand une mesure vise le bon mécanisme, la mortalité ou le dérangement peut reculer fortement : 92,8 % de vautours tués en moins à Cadix, 83 à 84 % de chauves-souris en France</dd></div>
+    <div><dt>Résultat</dt><dd>Plusieurs mesures ont fait reculer fortement la mortalité : 92,8 % de vautours tués en moins à Cadix, 83 à 84 % de chauves-souris en France</dd></div>
     <div><dt>Limite</dt><dd>Certains effets ne se corrigent pas après la construction. L’emplacement reste la première décision</dd></div>
   </dl>
 </section>
@@ -44,18 +44,18 @@
 
 <section class="large" data-k="echelle" id="echelle">
   <h2>Et le chat ?</h2>
-  <p class="intro">Quatre causes de mortalité des oiseaux, et des écarts immenses. Classez-les, <b>de la plus forte à la plus faible</b>.</p>
+  <p class="intro">On entend souvent que les chats tuent bien plus d’oiseaux que les éoliennes. Aux États-Unis, des chercheurs ont fait le compte. Classez ces quatre causes de mortalité, <b>de la plus forte à la plus faible</b>.</p>
   <div class="suspects" id="suspects"></div>
   <p class="lecture" id="verdict" aria-live="polite"></p>
-  <div class="suite" id="suite">
-    <p>L’argument du chat est donc exact. Il est aussi incomplet, car un total ne dit pas qui meurt. Les chats capturent surtout de petits oiseaux communs. Un couple de rouges-gorges peut élever une dizaine de jeunes dans l’année. Un couple de vautours fauves en élève un seul, et ne se reproduit pas avant quatre ou cinq ans.</p>
+  <div class="suite" id="suite" hidden>
+    <p>L’argument est donc exact. Il est aussi incomplet, car un total ne dit pas qui meurt. Les chats capturent surtout de petits oiseaux communs. Un couple de rouges-gorges peut élever une dizaine de jeunes dans l’année. Un couple de vautours fauves en élève un seul, et ne se reproduit pas avant quatre ou cinq ans.</p>
     <p>Un même nombre d’oiseaux tués peut donc être sans conséquence pour une espèce et critique pour une autre. Avant de compter les morts, il faut savoir de qui l’on parle.</p>
   </div>
 </section>
 
 <section class="large" data-k="climat" id="climat">
   <h2>Faut-il y renoncer ?</h2>
-  <div class="duo"><div><p>Non. Le réchauffement menace aussi la faune, et à une tout autre échelle. Le GIEC a estimé la part des espèces terrestres étudiées qui feraient face à un risque très élevé d’extinction selon le niveau de réchauffement. Déplacez le curseur.</p>
+  <div class="duo"><div><p>Non. Le réchauffement menace aussi la faune, et à une tout autre échelle. Le GIEC a estimé la part des espèces terrestres étudiées qui feraient face à un risque très élevé d’extinction selon le niveau de réchauffement. Déplacez le curseur. <a href="https://www.ipcc.ch/report/ar6/wg2/downloads/report/IPCC_AR6_WGII_SummaryForPolicymakers.pdf" target="_blank" rel="noopener">Source : GIEC, 2022, B.4.1</a></p>
   <label class="curseur">Réchauffement <output id="deg">+ 1,5 °C</output><input id="therm" type="range" min="0" max="4" value="0" aria-label="Réchauffement mondial"></label>
   <p class="lecture" id="gl" aria-live="polite"></p></div>
   <div class="cent" id="cent" role="img" aria-label="Cent points, un pour cent des espèces chacun"></div></div>
@@ -65,10 +65,10 @@
 <section class="large" data-k="regles">
   <h2>Quatre principes</h2>
   <ol class="regles">
-    <li><b>Choisir l’emplacement</b> Le plongeon ne s’habitue pas à la silhouette d’un parc. C’est la décision la plus efficace, et la seule qu’on ne peut plus prendre après la construction</li>
+    <li><b>Choisir l’emplacement</b> Pour le plongeon, on ne connaît aucune correction une fois le parc construit. L’effet se joue avant, sur la carte</li>
     <li><b>Choisir le moment</b> Pour les vautours et les chauves-souris, des arrêts courts et bien placés évitent la plupart des morts. Pour les migrateurs en mer, l’efficacité reste à mesurer</li>
-    <li><b>Modifier l’objet</b> Une pale peinte, un câble écarté, une bordure claire. L’animal ne s’adaptera pas à la machine, mais la machine peut s’adapter à lui</li>
-    <li><b>Vérifier</b> La pale noire a échoué à Eemshaven. On le sait parce qu’une équipe a compté, puis publié un résultat négatif</li>
+    <li><b>Modifier l’objet</b> Une pale peinte, un câble écarté, une bordure claire. Des changements simples, parfois décidés dès la fabrication</li>
+    <li><b>Vérifier</b> La pale noire n’a montré aucun effet détectable à Eemshaven. On le sait parce qu’une équipe a compté, puis publié ce résultat</li>
   </ol>
 </section>
 
@@ -85,7 +85,7 @@
   <h2>Références et méthode</h2>
   <p class="intro">Les chiffres viennent des études et organismes cités, contrôlés dans le texte ou dans le résumé d’origine. Les figures interactives simplifient. Sous les chiffres tirés des études, une mention distingue ce qui est mesuré de ce qui est interpolé, calculé ou illustratif. Chaque légende précise la méthode.</p>
   <div id="biblio"></div>
-  <p class="petit">Article de Xavier Tinel. Photographies : Wikimedia Commons, sous licences libres. Certains animaux ont été photographiés en captivité. Le rotor de la figure 1 est animé à partir d’une photographie, et la vue éteinte de New York est une retouche.</p>
+  <p class="petit">Article de Xavier Tinel, consultant dans le secteur de l’énergie. Version du 23 décembre 2026. Ce texte n’a pas fait l’objet d’une relecture par un comité scientifique. Photographies : Wikimedia Commons, sous licences libres. Certains animaux ont été photographiés en captivité. Le rotor de la figure 1 est animé à partir d’une photographie, et la vue éteinte de New York est une retouche.</p>
 </section>
 </main>
 <dialog id="fiche" aria-labelledby="fn"></dialog>

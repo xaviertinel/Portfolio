@@ -39,3 +39,11 @@
 .viv-ov iframe { display: block; width: 100%; height: 100%; border: 0; }
 @keyframes viv-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .viv-ov { animation: none; } }
+
+/* Raccourci dans le hero */
+.hero__meta:has(.viv-pill) { align-items: center; position: relative; z-index: 4; }
+.viv-pill { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 16px 4px 5px; border-radius: 10px; background: #0c1115; color: #fff; font: 500 .92rem var(--sans); letter-spacing: -.01em; text-transform: none; white-space: nowrap; }
+.viv-pill img { width: 36px; height: 36px; border-radius: 7px; object-fit: cover; object-position: 38% 30%; transform: scale(1); }
+.viv-pill i { font-style: normal; color: #ffc933; transition: transform .25s var(--ease); }
+.viv-pill:hover i { transform: translateX(4px); }
+@media (max-width: 720px) { .hero__meta:has(.viv-pill) > span { display: none; } .hero__meta:has(.viv-pill) { padding-top: 12px; } }

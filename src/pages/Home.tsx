@@ -15,7 +15,7 @@ import { RESOURCE_LIST } from './Resources'
 import { GameBanner, Kwh } from '../game/Game'
 import { AnimatedIcon, useAnimHost } from '../components/AnimatedIcon'
 import { Flat, type FlatName } from '../components/Fluent'
-import { VivantPreview } from '../components/VivantPreview'
+import { VivantPill, VivantPreview } from '../components/VivantPreview'
 import { ToolBadge } from '../components/Logos'
 
 const CLIENTS: OrgKey[] = ['edf', 'enedis', 'cre', 'onee', 'edfps']
@@ -28,6 +28,7 @@ function Hero() {
       <HeroStar />
       <div className="hero__meta shell mono">
         <span>Data · IA · Stratégie · Énergie</span>
+        <VivantPill />
       </div>
       <h1 id="hero-title" className="hero__name">
         <SplitTitle as="span" className="hero__line" delay={0.55}>{site.first}</SplitTitle>

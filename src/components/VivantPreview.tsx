@@ -35,6 +35,13 @@ export function VivantPreview({ heading: H = 'h2' }: { heading?: 'h2' | 'h3' }) 
     })
   }
 
+  // Le raccourci du hero ouvre la même fenêtre.
+  useEffect(() => {
+    const f = () => launch()
+    window.addEventListener('viv:open', f)
+    return () => window.removeEventListener('viv:open', f)
+  }, [])
+
   // La frontière jour / nuit suit la souris ; sur téléphone, elle glisse avec le défilement.
   useEffect(() => {
     const el = card.current
@@ -101,5 +108,16 @@ export function VivantPreview({ heading: H = 'h2' }: { heading?: 'h2' | 'h3' }) 
         document.body,
       )}
     </>
+  )
+}
+
+/** Raccourci visible dès l'arrivée sur l'accueil : ouvre l'article en plein écran. */
+export function VivantPill() {
+  return (
+    <button type="button" className="viv-pill" onClick={() => window.dispatchEvent(new Event('viv:open'))} data-cursor="Lire">
+      <img src={nuit} alt="" />
+      <span>À lire : l’énergie propre a un prix</span>
+      <i aria-hidden="true">→</i>
+    </button>
   )
 }

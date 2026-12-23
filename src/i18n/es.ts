@@ -336,4 +336,5 @@ export const es: Record<string, string> = {
   "Lire en plein écran": "Leer a pantalla completa",
   "À la une": "Destacado",
   "En complément : comparer les filières": "Además: comparar las fuentes de energía",
+  "À lire : l’énergie propre a un prix": "Para leer: la energía limpia tiene un precio",
 }

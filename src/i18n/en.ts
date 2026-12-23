@@ -328,4 +328,5 @@ export const en: Record<string, string> = {
   "Lire en plein écran": "Read in full screen",
   "À la une": "Featured",
   "En complément : comparer les filières": "Also: compare energy sources",
+  "À lire : l’énergie propre a un prix": "Read: clean energy has a price",
 }
