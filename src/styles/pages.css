@@ -289,7 +289,7 @@ select.field { cursor: pointer; }
   .case__play { width: 100%; }
   .case__logo { width: 30px; height: 30px; margin-right: 10px; }
 }
-.tat-ov { position: fixed; inset: 0; z-index: 2000; width: 100vw; height: 100vh; height: 100dvh; background: hsl(248 42% 14%); animation: tat-in .3s cubic-bezier(.2,.8,.2,1) both; }
+.tat-ov { position: fixed; inset: 0; z-index: 2000; background: hsl(248 42% 14%); animation: tat-in .3s cubic-bezier(.2,.8,.2,1) both; }
 .tat-ov__frame { display: block; width: 100%; height: 100%; border: 0; }
 @keyframes tat-float { to { transform: translateY(-14px) rotate(8deg); } }
 @keyframes tat-in { from { opacity: 0; transform: scale(.97); } }
