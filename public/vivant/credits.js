@@ -8,7 +8,7 @@ const CREDITS = {
   saumon: ["Hans-Petter Fjeld", "CC BY-SA 2.5", "https://commons.wikimedia.org/wiki/File:Salmo_salar-Atlantic_Salmon-Atlanterhavsparken_Norway_(cropped).JPG"],
   iberique: ["Juan Lacruz", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Aquila_adalberti_2014-02-08_1.jpg"],
   noctule: ["Kamran Safi", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Common_noctule_in_the_Seeburgpark_near_Konstanz.jpg"],
-  marsouin: ["Erik Christensen", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Phocoena_phocoena.2.jpg"],
+  marsouin: ["Ecomare/Sytske Dijksen", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Phocoena_phocoena_Ecomare_2.jpg"],
   rougegorge: ["Francis C. Franklin", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Erithacus_rubecula_with_cocked_head.jpg"],
   ephemere: ["Richard Bartz", "CC BY-SA 2.5", "https://commons.wikimedia.org/wiki/File:Ephemeroptera_2.jpg"],
   anguille: ["jujurenoult", "CC BY 4.0", "https://commons.wikimedia.org/wiki/File:Anguilla_anguilla_head.jpg"],
@@ -51,11 +51,10 @@ const CREDITS = {
   vautour2: ["Juan Lacruz", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Gyps_fulvus_3.jpg"],
   plongeon2: ["Hobbyfotowiki", "CC0", "https://commons.wikimedia.org/wiki/File:Red-throated_diver_(Gavia_stellata),_Seltjarnarnes,_Iceland.jpg"],
   noctule2: ["Kamran Safi", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Common_Noctule_Portrait.jpg"],
-  marsouin2: ["Ben Phalan", "CC BY 4.0", "https://commons.wikimedia.org/wiki/File:Phocoena_phocoena_ssp._vomerina.jpg"],
+  marsouin2: ["Ecomare/Salko de Wolf", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Ecomare_-_bruinvis_Berend_(berend3).jpg"],
   moineau: ["Rhododendrites", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:House_sparrow_male_in_Prospect_Park_(53532).jpg"],
   buse: ["Frank Schulenburg", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Buteo_jamaicensis_in_flight_at_Llano_Seco-1520.jpg"],
-  feuilles: ["Dietmar Rabich", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:D%C3%BClmen,_Wildpark_--_2020_--_3419.jpg"],
 };
 // photos des jeux, par jeu
-const PHOTOS_JEU = { peinture:["eolienne"], stop:["vautour2"], mer:["plongeon2","enmer"], tondeuse:["prairie","gazon"], escalier:["saumon"], poteau:["aigle","cigognevol","buse","moineau"], bridage:["noctule2"], bulles:["marsouin2"], faisceaux:["faisceaux"], quadrillage:["eau","panneau"], grille:["anguille","feuilles"], uv:["pylone"] };
-const NOMS_PHOTO = { eolienne:"Éolienne, rotor détouré et animé", prairie:"Prairie fleurie", gazon:"Gazon", panneau:"Panneau solaire", eau:"Surface de l’eau", faisceaux:"Tribute in Light, New York", pylone:"Pylône électrique", enmer:"Éoliennes de l’Afsluitdijk", aigle:"Aigle ibérique, figure", vautour2:"Vautour fauve, figure", plongeon2:"Plongeon catmarin, figure", noctule2:"Noctule commune, figure", marsouin2:"Marsouin commun, figure", moineau:"Moineau domestique", buse:"Buse à queue rousse", cigognevol:"Cigogne blanche en vol", feuilles:"Feuilles mortes" };
+const PHOTOS_JEU = { peinture:["eolienne"], stop:["vautour2"], mer:["plongeon2","enmer"], tondeuse:["prairie","gazon"], escalier:["saumon"], poteau:["aigle","cigognevol","buse","moineau"], bridage:["noctule2"], bulles:["marsouin2"], faisceaux:["faisceaux"], quadrillage:["eau","panneau"], grille:["anguille"], uv:["pylone"] };
+const NOMS_PHOTO = { eolienne:"Éolienne, rotor détouré et animé", prairie:"Prairie fleurie", gazon:"Gazon", panneau:"Panneau solaire", eau:"Surface de l’eau", faisceaux:"Tribute in Light, New York", pylone:"Pylône électrique", enmer:"Éoliennes de l’Afsluitdijk", aigle:"Aigle ibérique, figure", vautour2:"Vautour fauve, figure", plongeon2:"Plongeon catmarin, figure", noctule2:"Noctule commune, figure", marsouin2:"Marsouin commun, figure", moineau:"Moineau domestique", buse:"Buse à queue rousse", cigognevol:"Cigogne blanche en vol" };

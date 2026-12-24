@@ -133,7 +133,7 @@ const CHAPITRES = [
   force:'Solide', preuve:'Des essais convergents en Amérique du Nord et en France, sur de nombreux sites',
   src:[['Ravache et al., 2026, Journal of Applied Ecology',doi('10.1111/1365-2664.70591')],['Muséum national d’Histoire naturelle, octobre 2026','https://www.mnhn.fr/fr/actualites/comment-reduire-la-mortalite-des-chauves-souris-dans-les-parcs-eoliens'],['Méta-analyse nord-américaine, 2024',doi('10.1002/2688-8319.12371')],['Baerwald et al., 2008, Current Biology (barotraumatisme)',doi('10.1016/j.cub.2008.06.029')],['Vigie-Chiro, Muséum','https://www.mnhn.fr/fr/ou-et-comment-implanter-les-eoliennes-pour-epargner-les-chauves-souris'],['Lawson et al., 2020, PLoS ONE (barotraumatisme contesté)',doi('10.1371/journal.pone.0242485')]] },
 
-{ id:'marsouin', mode:'nuit', img:'marsouin', pos:'50% 50%', sec:'Éolien en mer', nom:'Marsouin commun', lat:'Phocoena phocoena',
+{ id:'marsouin', mode:'nuit', img:'marsouin', pos:'60% 6%', sec:'Éolien en mer', nom:'Marsouin commun', lat:'Phocoena phocoena',
   titre:'Le rideau de bulles',
   accroche:'Il voit avec ses oreilles. À dix kilomètres de lui, un marteau frappe un pieu d’acier.',
   avant:[
@@ -175,7 +175,7 @@ const CHAPITRES = [
     'L’éphémère adulte ne se nourrit pas : ses pièces buccales ne fonctionnent plus. Après des mois, parfois deux ans, passés sous l’eau à l’état de larve, il lui reste une soirée ou deux pour se reproduire.',
     'Pour trouver l’eau, la femelle utilise un indice que nous ne voyons pas, la polarisation de la lumière, c’est-à-dire la direction dans laquelle elle vibre. Un plan d’eau renvoie une lumière polarisée de 30 à 70 %. Sous certains angles, un panneau solaire approche 100 %.',
     'À ses yeux, le panneau ressemble donc davantage à une rivière que la rivière elle-même. Les écologues parlent de piège écologique : un signal fiable depuis des millions d’années conduit soudain au mauvais endroit.'],
-  jeu:'quadrillage', consigne:'Tracez des lignes blanches d’un bord à l’autre',
+  jeu:'quadrillage', consigne:'Rompez le reflet en quatre traits',
   fig:'Fragmentation d’une surface réfléchissante. Le facteur de 10 à 26 est mesuré sur des surfaces d’essai. Votre tracé illustre le principe et ne prédit pas un nombre d’insectes',
   apres:[
     'Gábor Horváth et son équipe ont exposé des surfaces d’essai près d’un ruisseau hongrois. Découpées par des lignes blanches, elles attiraient de 10 à 26 fois moins d’insectes que les surfaces noires continues^1. L’aire réfléchissante est presque la même, mais elle ne ressemble plus à un plan d’eau.'],
