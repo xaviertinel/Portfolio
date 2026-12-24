@@ -121,3 +121,4 @@ html,main{overflow-x:clip}.cartes{align-items:start}.cartes button{align-self:st
 @media(max-width:760px){.nuee{grid-template-columns:repeat(10,1fr)}.stop .lecture{min-height:7em!important}.stop .fort{width:100%}}
 @media(min-width:761px){.nuee{right:auto;width:min(calc(100% - 2*clamp(16px,4vw,56px)),124svh)}}.marches b{color:#fff;text-shadow:0 1px 5px rgb(10 30 50/.85),0 0 2px rgb(10 30 50/.7)}
 @media(min-aspect-ratio:1/1) and (max-width:1180px){.une h1{font-size:clamp(42px,6.6vw,80px)}}
+.nuit .autre img{object-position:84% 40%}

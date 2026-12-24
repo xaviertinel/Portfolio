@@ -1,7 +1,7 @@
 /* ════════ Article « L'énergie propre a un prix » : prévisualisation jour / nuit, puis plein écran ════════ */
 .viv { --n: 50%; position: relative; display: block; width: 100%; height: min(86svh, 860px); min-height: 520px; overflow: hidden; background: #0c1115; color: #fff; text-align: left; cursor: pointer; touch-action: pan-y; }
 .viv__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 26%; }
-.viv__img--j { transform: scaleX(-1); left: -13%; object-position: 50% 34%; }
+.viv__img--j { object-position: 0 30%; }
 .viv__img--n { object-position: 50% 24%; clip-path: inset(0 0 0 var(--n)); }
 .viv__line { position: absolute; top: 0; bottom: 0; left: var(--n); width: 2px; margin-left: -1px; background: #ffc933; }
 .viv__txt { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; padding: clamp(22px, 4.6vw, 72px); background: linear-gradient(20deg, rgb(8 11 13 / .84), rgb(8 11 13 / .12) 62%, transparent); }
@@ -28,7 +28,7 @@
   .viv__txt { background: linear-gradient(transparent 26%, rgb(8 11 13 / .88) 72%); padding-bottom: 30px; }
   .viv__img { object-position: 64% 20%; }
   .viv__img--n { object-position: 50% 20%; }
-  .viv__img--j { left: 0; object-position: 78% 0; }
+  .viv__img--j { object-position: 17% 0; }
   .viv__top span:first-child { display: none; }
   .viv__kind { white-space: nowrap; }
   .hero:has(+ .viv-home) { min-height: calc(100dvh - 90px); }

@@ -1,14 +1,14 @@
 // Photographies : auteur, licence, page Wikimedia Commons
 const CREDITS = {
-  pygargue: ["Gzen92", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Pygargue_%C3%A0_queue_blanche_(Haliaeetus_albicilla)_-_t%C3%AAte.jpg"],
+  pygargue: ["Christoph Müller", "CC BY 4.0", "https://commons.wikimedia.org/wiki/File:White_tailed_eagle_raftsund_square_crop.jpg"],
   vautour: ["Pierre Dalous", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Gyps_fulvus_in_flight_-_Spain.jpg"],
-  milan: ["Isiwal", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Obernberg_am_Inn_Adlerwarte_Rotmilan-0136.jpg"],
+  milan: ["Frank Sengpiel", "CC BY 4.0", "https://www.inaturalist.org/observations/32790975"],
   plongeon: ["Hobbyfotowiki", "CC0", "https://commons.wikimedia.org/wiki/File:Red-throated_diver_(Gavia_stellata).jpg"],
   myrtil: ["Böhringer", "CC BY-SA 3.0 at", "https://commons.wikimedia.org/wiki/File:Gro%C3%9Fes_Ochsenauge_Maniola_jurtina_3.JPG"],
   saumon: ["Jarle Vines", "CC BY 3.0", "https://commons.wikimedia.org/wiki/File:Laks_i_laksetrappa.JPG"],
   iberique: ["Juan Lacruz", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Aquila_adalberti_2014-02-08_1.jpg"],
   noctule: ["Kamran Safi", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Common_noctule_in_the_Seeburgpark_near_Konstanz.jpg"],
-  marsouin: ["Ecomare/Sytske Dijksen", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Phocoena_phocoena_Ecomare_2.jpg"],
+  marsouin: ["National Park Service", "domaine public", "https://commons.wikimedia.org/wiki/File:Harbor_porpoise_in_Glacier_Bay_(38a04a5d-1dd8-b71c-0728-33257acd330a).jpg"],
   rougegorge: ["Francis C. Franklin", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Erithacus_rubecula_with_cocked_head.jpg"],
   ephemere: ["Richard Bartz", "CC BY-SA 2.5", "https://commons.wikimedia.org/wiki/File:Ephemeroptera_2.jpg"],
   anguille: ["jujurenoult", "CC BY 4.0", "https://commons.wikimedia.org/wiki/File:Anguilla_anguilla_head.jpg"],
@@ -21,21 +21,21 @@ const CREDITS = {
   bourdon: ["Ermell", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Hummel_Cosmea-20231018-RM-170758.jpg"],
   fuligule: ["Sun Jiao (Interaccoonale)", "CC BY 4.0", "https://commons.wikimedia.org/wiki/File:Aythya_baeri_cropped.jpg"],
   flamant: ["Thomas Fuhrmann", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Andean_flamingo_(Phoenicoparrus_andinus)_in_Bolivia_01.jpg"],
-  orang: ["Ridwan0810", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Orangutan_Kalimantan.jpg"],
+  orang: ["Thomas Fuhrmann", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Bornean_orangutan_(Pongo_pygmaeus),_Tanjung_Putting_National_Park_07.jpg"],
   phoque: ["AWeith", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Harbor_seal_(Phoca_vitulina)_at_Magdalen_fjord,_Svalbard_(1).jpg"],
   seiche: ["Diego Delso", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Sepia_com%C3%BAn_(Sepia_officinalis),_Parque_natural_de_la_Arr%C3%A1bida,_Portugal,_2020-07-21,_DD_62.jpg"],
   baleine: ["Charles J. Sharp", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Humpback_whale_(Megaptera_novaeangliae)_calf_Moorea_2.jpg"],
-  tortue: ["ukanda", "CC BY 2.0", "https://commons.wikimedia.org/wiki/File:Loggerhead_sea_turtle.jpg"],
+  tortue: ["MarAlliance2018", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Loggerhead_turtle_off_the_coast_of_San_Pedro_Belize.jpg"],
   gibbon: ["A.Baihaqi", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Owa_Jawa_(Hylobates_moloch).jpg"],
   paruline: ["Cephas", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Setophaga_coronata_MP.jpg"],
   raie: ["Hans Hillewaert", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Raja_clavata_(juv).jpg"],
   pipistrelle: ["Gilles San Martin", "CC BY-SA 2.0", "https://commons.wikimedia.org/wiki/File:Pipistrellus_pipistrellus_(5933130195).jpg"],
   renard: ["Jan Ebr & Ivana Ebrová", "CC BY 4.0", "https://commons.wikimedia.org/wiki/File:Vulpes_macrotis_mutica_115099578.jpg"],
   crapaud: ["USFWS", "Public domain", "https://commons.wikimedia.org/wiki/File:Dixie_Valley_toad_in_its_wetland_habitat._(52201219510).jpg"],
-  homard: ["H. Zell", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Homarus_gammarus_03.JPG"],
-  tourteau: ["Hans Hillewaert", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Cancer_pagurus.jpg"],
+  homard: ["Xavier Caisey, Ifremer", "CC BY 4.0", "https://commons.wikimedia.org/wiki/File:Homard_(Homarus_gammarus)_%C3%A0_l%27entr%C3%A9e_de_son_trou_(Ifremer_00669-78066).jpg"],
+  tourteau: ["Matthieu Sontag", "CC BY 3.0", "https://commons.wikimedia.org/wiki/File:Cancer_pagurus_-_Carantec-2.jpg"],
   puffin: ["Houssembo", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Puffin_cendr%C3%A9.jpg"],
-  sphinx: ["Didier Descouens", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Deilephila_elpenor_elpenor_MHNT_CUT_2010_0_229_Vernoux,_Ain,_France_male_dorsal.jpg"],
+  sphinx: ["Holger Krisp", "CC BY 3.0", "https://commons.wikimedia.org/wiki/File:Mittlere_Weinschw%C3%A4rmer_Deilephila_elpenor.jpg"],
   lucane: ["Reinhold Möller Ermell", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Bamberg_Hain_Hirschk%C3%A4fer_focus_stacked-20240520-RM-103648.jpg"],
   roussette: ["Andrew Mercer", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:DSC00531_-_Flying_fox.jpg"],
   eolienne: ["Crisco 1492", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Wind_turbines_along_North_Middle_Road,_Essex_County,_Ontario,_2025-06-29.jpg"],
@@ -58,4 +58,4 @@ const CREDITS = {
 };
 // photos des jeux, par jeu
 const PHOTOS_JEU = { peinture:["eolienne"], stop:["vol"], mer:["enmer","plongeon","plongeon2"], tondeuse:["prairie","gazon"], escalier:["saut"], poteau:["aigle","cigognevol","buse","moineau"], bridage:["noctule2"], bulles:["marsouin2"], faisceaux:["faisceaux"], quadrillage:["eau","panneau"], grille:["anguille"], uv:["pylone"] };
-const NOMS_PHOTO = { milan:"Milan royal, ouverture", eolienne:"Éolienne, rotor détouré et animé", prairie:"Prairie fleurie", gazon:"Gazon", panneau:"Panneau solaire", eau:"Surface de l’eau", faisceaux:"Tribute in Light, New York", pylone:"Pylône électrique", enmer:"Éoliennes de l’Afsluitdijk", aigle:"Aigle ibérique, figure", vol:"Vautour fauve en vol", saut:"Saumon chinook sautant au pied d’un barrage", plongeon2:"Plongeon catmarin, figure", noctule2:"Noctule commune, figure", marsouin2:"Marsouin commun, figure", moineau:"Moineau domestique", buse:"Buse à queue rousse", cigognevol:"Cigogne blanche en vol" };
+const NOMS_PHOTO = { milan:"Milan royal, ouverture (ciel prolongé)", grandduc:"Grand-duc d’Europe (oiseau soigné, non relâchable)", eolienne:"Éolienne, rotor détouré et animé", prairie:"Prairie fleurie", gazon:"Gazon", panneau:"Panneau solaire", eau:"Surface de l’eau", faisceaux:"Tribute in Light, New York", pylone:"Pylône électrique", enmer:"Éoliennes de l’Afsluitdijk", aigle:"Aigle ibérique, figure", vol:"Vautour fauve en vol", saut:"Saumon chinook sautant au pied d’un barrage", plongeon2:"Plongeon catmarin, figure", noctule2:"Noctule commune, figure", marsouin2:"Marsouin commun, figure (refuge Ecomare)", moineau:"Moineau domestique", buse:"Buse à queue rousse", cigognevol:"Cigogne blanche en vol" };
