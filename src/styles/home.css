@@ -280,3 +280,6 @@ html.is-night .hero__name { color: color-mix(in srgb, var(--blue) 62%, #fff); }
   .method__step p { font-size: 0.95rem; }
 }
 @media (max-width: 760px) { .panel__thumbwrap { aspect-ratio: 16 / 8; } .panel__top { min-height: 52px; padding: 12px 16px; } .panel__body { padding: 16px; } }
+/* Les outils seuls : la liste occupe toute la largeur, sur deux colonnes. */
+.free__cols:has(> :only-child) { grid-template-columns: 1fr; }
+@media (min-width: 861px) { .free__cols > :only-child .rows { display: grid; grid-template-columns: 1fr 1fr; column-gap: clamp(32px, 5vw, 80px); } }

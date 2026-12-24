@@ -2,7 +2,6 @@ import { useRef, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { site } from '../data/site'
 import { projects } from '../data/projects'
-import { articles } from '../data/articles'
 import type { OrgKey } from '../data/tools'
 import { useAudience } from '../lib/audience'
 import { gsap, reduced, ScrollTrigger, useGSAP } from '../lib/motion'
@@ -15,8 +14,6 @@ import { RESOURCE_LIST } from './Resources'
 import { GameBanner, Kwh } from '../game/Game'
 import { AnimatedIcon, useAnimHost } from '../components/AnimatedIcon'
 import { Flat, type FlatName } from '../components/Fluent'
-import { VivantPill, VivantPreview } from '../components/VivantPreview'
-import { QuizPill, QuizPreview } from '../components/QuizPreview'
 import { ToolBadge } from '../components/Logos'
 
 const CLIENTS: OrgKey[] = ['edf', 'enedis', 'cre', 'onee', 'edfps']
@@ -29,7 +26,6 @@ function Hero() {
       <HeroStar />
       <div className="hero__meta shell mono">
         <span>Data · IA · Stratégie · Énergie</span>
-        <div className="hero__pills"><VivantPill /><QuizPill /></div>
       </div>
       <h1 id="hero-title" className="hero__name">
         <SplitTitle as="span" className="hero__line" delay={0.55}>{site.first}</SplitTitle>
@@ -221,10 +217,9 @@ function Paths() {
   )
 }
 
-/** Une icône plate par outil et par article, à la place des numéros. */
+/** Une icône plate par outil, à la place des numéros. */
 const ICONS: Record<string, FlatName> = {
   palettes: 'palette', visuel: 'chart', modele: 'crystal', dessin: 'pencil', diagnostic: 'stethoscope', prompt: 'speech',
-  'impact-energie-vivant': 'seedling', 'je-suis-un-kwh': 'bolt', 'quiz-type-energie': 'question', 'carte-monde-energie': 'globe',
 }
 
 function FreeStuff() {
@@ -249,21 +244,6 @@ function FreeStuff() {
             ))}
           </ul>
         </div>
-        <div className="rel">
-          <Kwh id="home-articles" style={{ top: -8, right: 0 }} />
-          <p className="mono free__h">Articles</p>
-          <ul className="rows">
-            {articles.map((a) => (
-              <li key={a.slug}>
-                <Link to={`/articles/${a.slug}`} className="row" data-cursor="Lire">
-                  <span className="row__n"><Flat name={ICONS[a.slug] ?? 'memo'} size={26} /></span>
-                  <span className="row__t">{a.title}</span>
-                  <span className="row__h mono">{a.kind} · {a.minutes} min</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
       </div>
     </section>
   )
@@ -273,7 +253,6 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <section className="viv-home" aria-label="À la une"><QuizPreview /><VivantPreview /></section>
       <Clients />
       <Manifesto />
       <Selected />

@@ -56,8 +56,9 @@ function DotMap({ lit }: { lit: string[] }) {
   )
 }
 
-export default function Kwh() {
-  const [on, setOn] = useState(false)
+/** `lit` : l'interrupteur a déjà été basculé dans l'aperçu, le récit s'ouvre lumière allumée. */
+export default function Kwh({ lit = false }: { lit?: boolean }) {
+  const [on, setOn] = useState(lit)
   const [typed, setTyped] = useState('')
   const [open, setOpen] = useState<Set<string>>(() => new Set(['0']))
   const flat = useMemo(() => flatten(TREE), [])
