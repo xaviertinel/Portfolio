@@ -13,7 +13,7 @@ const CREDITS = {
   ephemere: ["Richard Bartz", "CC BY-SA 2.5", "https://commons.wikimedia.org/wiki/File:Ephemeroptera_2.jpg"],
   anguille: ["jujurenoult", "CC BY 4.0", "https://commons.wikimedia.org/wiki/File:Anguilla_anguilla_head.jpg"],
   renne: ["Giles Laurent", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:193_Herd_of_Reindeers_running_in_Southern_Iceland_Photo_by_Giles_Laurent.jpg"],
-  grandduc: ["Rhododendrites", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Eurasian_eagle-owl_(44088).jpg"],
+  grandduc: ["T meltzer", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:A_4_vonMeltzer_Tilman_Uhu.jpg"],
   cigogne: ["Fischer.H", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Wei%C3%9Fstorch_P1190401.jpg"],
   outarde: ["Patrick Hacker", "CC BY 4.0", "https://commons.wikimedia.org/wiki/File:Otis_tarda_181119858.jpg"],
   tetras: ["Zwerger-r-leben", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Auerhahn_zwischen_Heidelbeeren.jpg"],
@@ -58,4 +58,4 @@ const CREDITS = {
 };
 // photos des jeux, par jeu
 const PHOTOS_JEU = { peinture:["eolienne"], stop:["vol"], mer:["enmer","plongeon","plongeon2"], tondeuse:["prairie","gazon"], escalier:["saut"], poteau:["aigle","cigognevol","buse","moineau"], bridage:["noctule2"], bulles:["marsouin2"], faisceaux:["faisceaux"], quadrillage:["eau","panneau"], grille:["anguille"], uv:["pylone"] };
-const NOMS_PHOTO = { milan:"Milan royal, ouverture (ciel prolongé)", grandduc:"Grand-duc d’Europe (oiseau soigné, non relâchable)", eolienne:"Éolienne, rotor détouré et animé", prairie:"Prairie fleurie", gazon:"Gazon", panneau:"Panneau solaire", eau:"Surface de l’eau", faisceaux:"Tribute in Light, New York", pylone:"Pylône électrique", enmer:"Éoliennes de l’Afsluitdijk", aigle:"Aigle ibérique, figure", vol:"Vautour fauve en vol", saut:"Saumon chinook sautant au pied d’un barrage", plongeon2:"Plongeon catmarin, figure", noctule2:"Noctule commune, figure", marsouin2:"Marsouin commun, figure (refuge Ecomare)", moineau:"Moineau domestique", buse:"Buse à queue rousse", cigognevol:"Cigogne blanche en vol" };
+const NOMS_PHOTO = { milan:"Milan royal, ouverture (ciel prolongé)", grandduc:"Grand-duc d’Europe (fond prolongé à l’ouverture)", eolienne:"Éolienne, rotor détouré et animé", prairie:"Prairie fleurie", gazon:"Gazon", panneau:"Panneau solaire", eau:"Surface de l’eau", faisceaux:"Tribute in Light, New York", pylone:"Pylône électrique", enmer:"Éoliennes de l’Afsluitdijk", aigle:"Aigle ibérique, figure", vol:"Vautour fauve en vol", saut:"Saumon chinook sautant au pied d’un barrage", plongeon2:"Plongeon catmarin, figure", noctule2:"Noctule commune, figure", marsouin2:"Marsouin commun, figure (refuge Ecomare)", moineau:"Moineau domestique", buse:"Buse à queue rousse", cigognevol:"Cigogne blanche en vol" };

@@ -80,5 +80,5 @@ if (new URLSearchParams(location.search).has('portfolio') && parent !== window) 
 
 // ── la lampe de l'ouverture
 { const u = document.querySelector('.une'), n = u.querySelector('.noir'); let pris = 0; const met = (x, y) => { n.style.setProperty('--lx', x + 'px'); n.style.setProperty('--ly', y + 'px'); }; for (const v of ['pointermove', 'pointerdown']) u.addEventListener(v, e => { pris = performance.now(); const r = u.getBoundingClientRect(); met(e.clientX - r.left, e.clientY - r.top); });
-  let la = true; new IntersectionObserver(([e]) => la = e.isIntersecting).observe(u); if (!calme) requestAnimationFrame(function f(t) { if (la && mode === 'nuit' && t - pris > 2500) { const w = u.clientWidth, h = u.clientHeight; met(w * ((w > h ? .72 : .5) + .16 * Math.sin(t / 1500)), h * (.34 + .07 * Math.sin(t / 1050))); } requestAnimationFrame(f); }); }
+  let la = true; new IntersectionObserver(([e]) => la = e.isIntersecting).observe(u); if (!calme) requestAnimationFrame(function f(t) { if (la && mode === 'nuit' && t - pris > 2500) { const w = u.clientWidth, h = u.clientHeight; const s = Math.sin(t / 1900), l = w > h; met(w * (l ? .77 + .08 * s : .6 + .2 * s), h * (l ? .5 + .24 * s : .34 + .17 * s)); } requestAnimationFrame(f); }); }
 }
