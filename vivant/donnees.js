@@ -33,7 +33,7 @@ const CHAPITRES = [
     'Un vautour fauve pèse jusqu’à dix kilos pour 2,60 m d’envergure. Il bat peu des ailes et manœuvre lentement. Lorsqu’il cherche une carcasse, il regarde le sol.',
     'Depuis 2008, des ornithologues surveillent les abords des parcs et demandent l’arrêt des seules machines menacées. Un rotor ne s’immobilise pas instantanément. Tout dépend de l’anticipation.'],
   jeu:'stop', consigne:'Mesurez votre temps de réaction',
-  fig:'Distance parcourue par l’extrémité d’une pale (75 m/s) pendant votre temps de réaction. Le ralentissement du rotor, bien plus long, n’est pas compté',
+  fig:'Distance parcourue par l’extrémité d’une pale (75 m/s) pendant votre temps de réaction. Le ralentissement du rotor, bien plus long, n’est pas compté. Le ciel vide est la même photographie, dont l’oiseau a été effacé',
   apres:[
     'Dans 20 parcs, soit 269 éoliennes, la mortalité enregistrée des vautours fauves a chuté de 92,8 % en treize ans. Pour l’ensemble des oiseaux planeurs, la baisse est de 61,7 %. Dans le même temps, le nombre de vautours comptés dans le ciel a été multiplié par sept.',
     'Le coût est inférieur à 0,51 % de la production annuelle^1, soit l’équivalent de moins de deux jours de fonctionnement moyen.'],
@@ -50,7 +50,7 @@ const CHAPITRES = [
     'Le plongeon catmarin passe l’hiver et le début du printemps en mer du Nord, où il pêche en plongée. C’est l’un des oiseaux marins les plus farouches : un bateau à un kilomètre suffit parfois à le faire décoller.',
     'Face aux éoliennes, il ne se heurte pas aux pales. Il s’en va. Cet effet ne laisse aucune trace au pied des mâts. Pour le mesurer, il faut avoir compté les oiseaux avant la construction, puis recommencer après, depuis des avions et des bateaux, pendant des années.'],
   jeu:'mer', consigne:'Approchez-vous du parc éolien',
-  fig:'Part des plongeons encore présents selon la distance au parc. Valeur mesurée jusqu’à 1 km. Au-delà, courbe interpolée, calée pour qu’il manque en moyenne 52 % des oiseaux dans un rayon de 10 km, comme dans l’étude (moyenne pondérée par la surface, parc assimilé à un point)',
+  fig:'Part des plongeons encore présents selon la distance au parc. Chaque vignette représente un pour cent des oiseaux, et leur position n’a pas de sens géographique. Valeur mesurée jusqu’à 1 km. Au-delà, courbe interpolée, calée pour qu’il manque en moyenne 52 % des oiseaux dans un rayon de 10 km, comme dans l’étude (moyenne pondérée par la surface, parc assimilé à un point)',
   apres:[
     'C’est le travail qu’ont mené Stefan Garthe et ses collègues dans la partie allemande de la mer du Nord. Dans les parcs et jusqu’à un kilomètre autour, 94 % des plongeons ont disparu. Dans un rayon de dix kilomètres, la perte moyenne est encore de 52 %^1.',
     'Une partie de ces oiseaux se regroupe plus loin. Personne ne peut encore affirmer qu’ils s’y nourrissent aussi bien.'],
@@ -78,14 +78,14 @@ const CHAPITRES = [
   force:'Solide pour les fleurs, prometteur pour la fauche', preuve:'Les essais de fauche viennent de prairies agricoles, pas de parcs solaires',
   src:[['Blaydes et al., 2024, Ecological Solutions and Evidence',doi('10.1002/2688-8319.12307')],['Blaydes et al., 2022, Environmental Research Letters (bourdons)',doi('10.1088/1748-9326/ac5840')],['Bruppacher et al., 2016, Biological Conservation (fauche et papillons)',doi('10.1016/j.biocon.2016.02.018')],['Lebeau et al., 2015, PLoS ONE (bandes refuges, myrtil)',doi('10.1371/journal.pone.0134945')]] },
 
-{ id:'saumon', mode:'jour', img:'saumon', pos:'50% 55%', sec:'Hydroélectricité', nom:'Saumon atlantique', lat:'Salmo salar',
+{ id:'saumon', mode:'jour', img:'saumon', pos:'70% 60%', sec:'Hydroélectricité', nom:'Saumon atlantique', lat:'Salmo salar',
   titre:'Douze bassins',
   accroche:'Il a traversé l’Atlantique. Il lui reste 3,60 mètres à monter.',
   avant:[
     'Le saumon naît en rivière, grandit en mer, puis revient se reproduire dans la rivière de sa naissance, qu’il reconnaît à son odeur. Au retour, il ne s’alimente plus. Il vit sur ses réserves.',
     'À Châtellerault, sur la Vienne, un barrage lui oppose 3,60 m de dénivelé. Un saumon peut franchir une chute en sautant. La grande alose, qui remonte les mêmes fleuves, ne saute pas. L’ouvrage a donc été conçu pour le moins bon sauteur : douze bassins successifs, séparés de 30 centimètres^1.'],
   jeu:'escalier', consigne:'Franchissez les douze bassins',
-  fig:'Passe à poissons de Châtellerault : douze chutes de 30 cm. Le calcul sur plusieurs barrages applique à chacun le taux moyen mesuré chez les salmonidés (61,7 %) et suppose que les passages sont indépendants',
+  fig:'Passe à poissons de Châtellerault : douze chutes de 30 cm. Le poisson photographié est un saumon chinook, une espèce du Pacifique, au pied d’un barrage. Le calcul sur plusieurs barrages applique à chacun le taux moyen mesuré chez les salmonidés (61,7 %) et suppose que les passages sont indépendants',
   apres:[
     'Toutes les passes ne se valent pas. Une synthèse de 65 études donne un taux moyen de franchissement vers l’amont de 42 %. Il atteint 62 % chez les saumons et leurs proches, mais à peine plus de 20 % chez les autres poissons^3.',
     'Encore faut-il que le poisson trouve l’entrée. À Golfech, sur la Garonne, quatre aloses équipées d’émetteurs ont passé au total 35 heures au pied de l’usine, dont dix minutes dans l’ascenseur à poissons. Aucune n’est montée^2. L’échantillon est minuscule, mais il montre où se situe la difficulté.',

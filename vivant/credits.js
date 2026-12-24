@@ -5,7 +5,7 @@ const CREDITS = {
   vautourface: ["Carlos Delgado", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Gyps_fulvus_-_01.jpg"],
   plongeon: ["Hobbyfotowiki", "CC0", "https://commons.wikimedia.org/wiki/File:Red-throated_diver_(Gavia_stellata).jpg"],
   myrtil: ["Böhringer", "CC BY-SA 3.0 at", "https://commons.wikimedia.org/wiki/File:Gro%C3%9Fes_Ochsenauge_Maniola_jurtina_3.JPG"],
-  saumon: ["Hans-Petter Fjeld", "CC BY-SA 2.5", "https://commons.wikimedia.org/wiki/File:Salmo_salar-Atlantic_Salmon-Atlanterhavsparken_Norway_(cropped).JPG"],
+  saumon: ["Jarle Vines", "CC BY 3.0", "https://commons.wikimedia.org/wiki/File:Laks_i_laksetrappa.JPG"],
   iberique: ["Juan Lacruz", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Aquila_adalberti_2014-02-08_1.jpg"],
   noctule: ["Kamran Safi", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Common_noctule_in_the_Seeburgpark_near_Konstanz.jpg"],
   marsouin: ["Ecomare/Sytske Dijksen", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Phocoena_phocoena_Ecomare_2.jpg"],
@@ -48,7 +48,8 @@ const CREDITS = {
   enmer: ["Denkrahm", "CC BY 4.0", "https://commons.wikimedia.org/wiki/File:Afsluitdijk_-_wind_turbines.jpg"],
   cigognevol: ["Carlos Delgado", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Ciconia_ciconia_-_01.jpg"],
   aigle: ["Juan Lacruz", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Aquila_adalberti,_La_Ca%C3%B1ada.jpg"],
-  vautour2: ["Juan Lacruz", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Gyps_fulvus_3.jpg"],
+  vol: ["מינוזיג", "CC0", "https://commons.wikimedia.org/wiki/File:Griffon_vulture_at_Gamla.jpg"],
+  saut: ["USFWS", "domaine public", "https://commons.wikimedia.org/wiki/File:SALMON_JUMPING_AT_DAM_(51163352177).jpg"],
   plongeon2: ["Hobbyfotowiki", "CC0", "https://commons.wikimedia.org/wiki/File:Red-throated_diver_(Gavia_stellata),_Seltjarnarnes,_Iceland.jpg"],
   noctule2: ["Kamran Safi", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Common_Noctule_Portrait.jpg"],
   marsouin2: ["Ecomare/Salko de Wolf", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Ecomare_-_bruinvis_Berend_(berend3).jpg"],
@@ -56,5 +57,5 @@ const CREDITS = {
   buse: ["Frank Schulenburg", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Buteo_jamaicensis_in_flight_at_Llano_Seco-1520.jpg"],
 };
 // photos des jeux, par jeu
-const PHOTOS_JEU = { peinture:["eolienne"], stop:["vautour2"], mer:["plongeon2","enmer"], tondeuse:["prairie","gazon"], escalier:["saumon"], poteau:["aigle","cigognevol","buse","moineau"], bridage:["noctule2"], bulles:["marsouin2"], faisceaux:["faisceaux"], quadrillage:["eau","panneau"], grille:["anguille"], uv:["pylone"] };
-const NOMS_PHOTO = { eolienne:"Éolienne, rotor détouré et animé", prairie:"Prairie fleurie", gazon:"Gazon", panneau:"Panneau solaire", eau:"Surface de l’eau", faisceaux:"Tribute in Light, New York", pylone:"Pylône électrique", enmer:"Éoliennes de l’Afsluitdijk", aigle:"Aigle ibérique, figure", vautour2:"Vautour fauve, figure", plongeon2:"Plongeon catmarin, figure", noctule2:"Noctule commune, figure", marsouin2:"Marsouin commun, figure", moineau:"Moineau domestique", buse:"Buse à queue rousse", cigognevol:"Cigogne blanche en vol" };
+const PHOTOS_JEU = { peinture:["eolienne"], stop:["vol"], mer:["enmer","plongeon","plongeon2"], tondeuse:["prairie","gazon"], escalier:["saut"], poteau:["aigle","cigognevol","buse","moineau"], bridage:["noctule2"], bulles:["marsouin2"], faisceaux:["faisceaux"], quadrillage:["eau","panneau"], grille:["anguille"], uv:["pylone"] };
+const NOMS_PHOTO = { eolienne:"Éolienne, rotor détouré et animé", prairie:"Prairie fleurie", gazon:"Gazon", panneau:"Panneau solaire", eau:"Surface de l’eau", faisceaux:"Tribute in Light, New York", pylone:"Pylône électrique", enmer:"Éoliennes de l’Afsluitdijk", aigle:"Aigle ibérique, figure", vol:"Vautour fauve en vol", saut:"Saumon chinook sautant au pied d’un barrage", plongeon2:"Plongeon catmarin, figure", noctule2:"Noctule commune, figure", marsouin2:"Marsouin commun, figure", moineau:"Moineau domestique", buse:"Buse à queue rousse", cigognevol:"Cigogne blanche en vol" };
