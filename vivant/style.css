@@ -21,10 +21,10 @@ button:hover{border-color:var(--encre)}button.fort{background:var(--accent);bord
 @media(max-width:700px){.barre nav{display:none}.barre{gap:14px}}
 
 .une{position:relative;height:calc(100svh - 56px);min-height:520px;overflow:hidden;background:#0c1115;color:#fff}
-.une .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 30%}.nuit .une .ph{object-position:50% 22%}
-.nuit .une .nuit-seul.ph{inset:-6% auto auto 0;width:146%;height:auto;min-height:106%;max-width:none;aspect-ratio:1.42}
+.une .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 30%}
+.nuit .une .nuit-seul .ph{object-position:100% 40%}
 .jour .une .jour-seul .ph{object-position:100% 0}
-.une .noir{position:absolute;inset:0;background:radial-gradient(circle at var(--lx,60%) var(--ly,34%),transparent 0,rgb(5 8 11/.25) 90px,rgb(5 8 11/.965) min(34vw,250px))}
+.une .noir{position:absolute;inset:0;background:radial-gradient(circle at var(--lx,60%) var(--ly,34%),transparent 0,rgb(5 8 11/.2) 130px,rgb(5 8 11/.94) min(46vw,360px))}
 .une .titre{position:absolute;inset:auto 0 0;padding:120px clamp(16px,5vw,72px) clamp(28px,5vw,60px);background:linear-gradient(80deg,rgb(10 14 10/.72),transparent 62%);inset:0;display:flex;flex-direction:column;justify-content:flex-end;pointer-events:none}
 .une h1{font-size:clamp(42px,8vw,108px);max-width:7.4em;line-height:.96}.une h1 span{white-space:nowrap}.une p{margin:18px 0 0;font-size:clamp(17px,2vw,22px);max-width:34em}
 
@@ -92,8 +92,8 @@ dialog{border:0;padding:0;background:var(--fond);color:var(--encre);width:min(98
 .petit{font-size:15px;color:var(--doux);margin-top:30px}
 @media(max-width:600px){body{font-size:18px}.jouet .consigne{font-size:22px}.jouet .cadre{max-height:800px;min-height:560px}.lecture{font-size:16.5px;line-height:1.4}.jouet .bas{gap:12px 20px;padding:14px 20px 16px}.jouet .bas .lecture{flex:1 1 100%;min-height:5.6em}.commandes{gap:8px 14px;width:100%}button.gros{min-height:52px;font-size:17px}.curseur{width:100%!important}.choix button{padding:0 12px;font-size:15px}.resume div{grid-template-columns:minmax(0,1fr);gap:2px}.inter{width:76px;height:128px}.quiz{padding:0}.quiz .boite{border-radius:0}}
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
-@media(max-aspect-ratio:1/1){.nuit .une .nuit-seul.ph{inset:-6% auto auto 0;width:146%;height:auto;min-height:106%;max-width:none;aspect-ratio:1.42}
-.jour .une .jour-seul .ph{object-position:50% 0}.une .titre{background:linear-gradient(transparent 45%,rgb(10 12 10/.85) 80%)}.une h1{max-width:9em}.nuit .une .nuit-seul.ph{inset:0;width:100%;height:100%;min-height:0;aspect-ratio:auto;object-position:48% 30%}}
+@media(max-aspect-ratio:1/1){.nuit .une .nuit-seul .ph{object-position:100% 40%}
+.jour .une .jour-seul .ph{object-position:50% 0}.une .titre{background:linear-gradient(transparent 45%,rgb(10 12 10/.85) 80%)}.une h1{max-width:9em}}
 .filtres{-webkit-mask:linear-gradient(90deg,#000 88%,transparent);mask:linear-gradient(90deg,#000 88%,transparent)}.filtres::after{content:"";flex:none;width:12%}@media(min-width:900px){.filtres{-webkit-mask:none;mask:none}}
 .nuit #ephemere .photo img,.nuit #rougegorge .photo img,.nuit #renne .photo img{filter:brightness(.62) saturate(.85)}
 .grand{z-index:3}.points,.inter{z-index:3}.commandes button:has(svg){display:inline-flex;align-items:center;gap:9px}
@@ -122,3 +122,4 @@ html,main{overflow-x:clip}.cartes{align-items:start}.cartes button{align-self:st
 @media(min-width:761px){.nuee{right:auto;width:min(calc(100% - 2*clamp(16px,4vw,56px)),124svh)}}.marches b{color:#fff;text-shadow:0 1px 5px rgb(10 30 50/.85),0 0 2px rgb(10 30 50/.7)}
 @media(min-aspect-ratio:1/1) and (max-width:1180px){.une h1{font-size:clamp(42px,6.6vw,80px)}}
 .nuit .autre img{object-position:84% 40%}
+@media(max-aspect-ratio:1/1){.nuit .une .nuit-seul .ph{object-position:50% 0}}
