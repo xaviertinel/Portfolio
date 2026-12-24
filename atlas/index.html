@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Energy Atlas — Atlas mondial de l’énergie</title>
+<meta name="description" content="Explorez le mix électrique, les centrales, l’autonomie énergétique et les échanges internationaux de chaque pays.">
+<link rel="icon" href="brand.svg">
+<link rel="preload" href="vendor/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=18">
+<link rel="stylesheet" href="scenario.css?v=18">
+<script defer src="vendor/d3.min.js"></script>
+<script defer src="app.js?v=18"></script>
+<script defer src="scenario.js?v=18"></script>
+<script defer src="map.js?v=18"></script>
+</head>
+<body>
+<header>
+<button id="brand" aria-label="Energy Atlas, vue mondiale"><img src="brand.svg" alt="">Energy Atlas</button>
+<form id="searchBox" role="search">
+<span data-icon="search"></span><input type="search" id="search" aria-label="Rechercher un pays" placeholder="Rechercher un pays" autocomplete="off"><kbd>/</kbd>
+<div id="results" class="float" hidden></div></form>
+<nav id="mainnav">
+<button data-go="map"><span data-icon="map"></span>Carte</button>
+<button data-go="crisis"><span data-icon="alert"></span>Simulateur</button>
+<button data-go="stories"><span data-icon="book"></span>Récits</button>
+<button data-go="rank"><span data-icon="chart"></span>Classement</button>
+<button data-go="pass"><span data-icon="ship"></span>Passages</button>
+</nav>
+<div class="end"><button id="shortStories" data-go="stories" aria-label="Récits guidés"><span data-icon="book"></span></button><button id="info" title="Sources et méthode" aria-label="Sources et méthode"><span data-icon="info"></span><span>Sources</span></button><button id="expand" title="Plein écran" aria-label="Plein écran"><span data-icon="expand"></span></button><button id="navBtn" aria-label="Menu" aria-expanded="false"><span data-icon="menu"></span></button></div>
+</header>
+<main>
+<div id="scene">
+<canvas id="map" aria-label="Carte interactive. Utilisez la recherche pour sélectionner un pays au clavier."></canvas>
+<div id="grain"></div>
+<div id="loading">Chargement de l’atlas…</div>
+<div class="topTools" id="topTools"></div>
+<div id="riskKey" class="float" hidden></div>
+<div id="mapTitle" hidden></div>
+<div id="controls"><div class="float tools"><button id="fit" title="Recentrer" aria-label="Recentrer"><span data-icon="target"></span></button></div><div class="float tools"><button id="plus" aria-label="Zoom avant"><span data-icon="plus"></span></button><button id="minus" aria-label="Zoom arrière"><span data-icon="minus"></span></button></div></div>
+<div id="scale"></div>
+<div id="legend" class="float"></div>
+<div id="popup" class="float" hidden></div>
+</div>
+<aside id="panel" class="float"><div id="paneltop"></div><div id="content"></div></aside>
+<button id="reopen" class="float" hidden></button>
+</main>
+<dialog id="modal"><div class="modalhead"><h2 id="modalTitle"></h2><button aria-label="Fermer" id="close"><span data-icon="close"></span></button></div><div id="modalBody"></div></dialog>
+</body></html>
