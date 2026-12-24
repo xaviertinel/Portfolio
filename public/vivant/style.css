@@ -112,3 +112,11 @@ html,main{overflow-x:clip}.cartes{align-items:start}.cartes button{align-self:st
 
 .bascule button{width:44px;padding:0!important;display:grid;place-items:center}.bascule svg{width:21px;height:21px;fill:currentColor;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}.bascule .p{stroke-width:0}
 .bascule [data-mode=jour][aria-pressed=true]{background:#ffc933;color:#15181b}
+
+.stop .scene{cursor:pointer}.stop .veille{touch-action:none}.stop .cible{transition:none}
+.bas .lecture{min-height:4.4em}.stop .fort{min-width:240px}
+.nuee{position:absolute;left:clamp(16px,4vw,56px);right:clamp(16px,4vw,56px);top:clamp(14px,2.4vw,30px);display:grid;grid-template-columns:repeat(20,1fr);gap:clamp(4px,.6vw,9px)}
+.nuee i{aspect-ratio:1;border-radius:7px;background:url(img/t-plongeon.webp) center/cover;box-shadow:0 2px 8px rgb(5 14 24/.35);transition:opacity .45s,transform .45s cubic-bezier(.3,0,.6,1)}.nuee .b{background-image:url(img/t-plongeon2.webp)}.nuee .c{scale:-1 1}.nuee .d{background-image:url(img/t-plongeon2.webp);scale:-1 1}.nuee .parti{opacity:0;transform:translateY(-14px) scale(.7)}
+.mer .scene>img{transition:transform .5s ease-out;transform-origin:80% 55%}.mer::after{content:none}
+@media(max-width:760px){.nuee{grid-template-columns:repeat(10,1fr)}.stop .lecture{min-height:7em!important}.stop .fort{width:100%}}
+@media(min-width:761px){.nuee{right:auto;width:min(calc(100% - 2*clamp(16px,4vw,56px)),124svh)}}.marches b{color:#fff;text-shadow:0 1px 5px rgb(10 30 50/.85),0 0 2px rgb(10 30 50/.7)}
