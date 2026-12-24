@@ -7,8 +7,8 @@ import type { FlatName } from '../../components/Fluent'
 // ────────────────────────────────────────────────────────────────
 
 export const CFG = {
-  /** Fusion : tuile à atteindre pour débloquer la page. La partie continue ensuite. */
-  fusion: { goal: 128, size: 4 },
+  /** Fusion : tuile à atteindre ; à ce palier, on passe directement à la page. */
+  fusion: { goal: 64, size: 4 },
   /** Fioles : nombre de couleurs, fioles vides en plus, contenance, nombre de coups minimum d'une solution. */
   fioles: { colors: 4, empty: 2, capacity: 4, minMoves: 7, maxMoves: 14 },
   /** Nuance : niveau à dépasser, durée de la partie, pénalité d'erreur (s), écart de luminosité (points de %). */
@@ -84,7 +84,7 @@ export type Step = {
 
 export const STEPS: Step[] = [
   {
-    id: 'fusion', name: 'Fusion', icon: 'puzzle', endless: true,
+    id: 'fusion', name: 'Fusion', icon: 'puzzle', endless: false,
     rule: `Fusionnez les blocs pour atteindre ${CFG.fusion.goal}.`,
     intro: `Premier jeu. Faites glisser les blocs : deux pareils fusionnent. Atteignez ${CFG.fusion.goal} et je vous présente Xavier.`,
     to: '/a-propos', page: 'À propos', pageIcon: 'busts', anchor: 'objets', anchorLabel: 'Voir ses objets',
@@ -111,7 +111,7 @@ export const STEPS: Step[] = [
     id: 'traversee', name: 'Traversée', icon: 'rabbit', endless: false,
     rule: 'Aidez le lapin à rejoindre l’autre forêt.',
     intro: 'Touchez pour sauter. Évitez ce qui roule, montez sur ce qui flotte !',
-    to: '/articles/impact-energie-vivant', page: 'L’énergie et le vivant', pageIcon: 'seedling',
+    to: '/articles', page: 'L’énergie et le vivant', pageIcon: 'seedling', anchor: 'impact-energie-vivant', anchorLabel: 'Voir l’article',
     arrive: 'Routes, lignes, barrages : le vivant traverse nos infrastructures tous les jours. Dans cet article interactif, Xavier montre ce que la recherche a mesuré sur douze espèces, et ce qui les protège.',
     visit: 'Il écrit, aussi. Cet article interactif montre ce que la recherche a mesuré sur douze espèces face aux énergies renouvelables, et ce qui les protège.',
   },

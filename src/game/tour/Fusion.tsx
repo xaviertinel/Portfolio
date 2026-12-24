@@ -64,8 +64,11 @@ export default function Fusion({ say, end, unlock }: GameProps) {
     const top = after.reduce((m, t) => Math.max(m, t.v), 0)
     if (top >= GOAL && !reached.current) {
       reached.current = true
+      over.current = true
       unlock()
-      say(`${GOAL} ! La page est débloquée. Continuez si le cœur vous en dit.`, 'excited', 'spin')
+      say(`${GOAL} ! Page débloquée.`, 'excited', 'spin')
+      window.setTimeout(() => end(true), 1100)
+      return
     } else if (top > best && top >= 32 && !reached.current) say(top * 2 === GOAL ? `Plus qu’une fusion avant ${GOAL}.` : `${top} ! Continuez.`, 'happy', 'bounce')
     else if (top > best && reached.current) say(`${top}. Vous visez le record ?`, 'proud', 'nod')
     if (stuck(after)) {
