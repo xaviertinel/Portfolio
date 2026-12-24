@@ -6,7 +6,7 @@ import type { OrgKey } from '../data/tools'
 import { useAudience } from '../lib/audience'
 import { gsap, reduced, ScrollTrigger, useGSAP } from '../lib/motion'
 import { AudienceSwitch } from '../components/AudienceSwitch'
-import { HeroStar } from '../components/HeroStar'
+import { HeroGrid } from '../components/HeroGrid'
 import { OrgLogo } from '../components/Logos'
 import { Counter, Magnetic, Marquee, ScrubText, SplitTitle } from '../components/Motion'
 import { ProjectThumb } from '../components/ProjectThumb'
@@ -23,7 +23,7 @@ function Hero() {
   const h = site.hero[audience]
   return (
     <section className="hero" aria-labelledby="hero-title">
-      <HeroStar />
+      <HeroGrid />
       <div className="hero__meta shell mono">
         <span>Data · IA · Stratégie · Énergie</span>
       </div>
