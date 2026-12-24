@@ -50,10 +50,10 @@ export const CFG = {
       { kind: 'bike', look: 'bike', speed: 2.4, dir: 1, len: 1, count: 3 },
     ] as Lane[],
   },
-  /** Le mot : essais, et les mots possibles (5 lettres, sans accent). */
+  /** Le mot : essais, et les mots possibles (4 lettres, sans accent, simples et positifs). */
   mot: {
     tries: 6,
-    words: ['APPEL', 'ECRIT', 'ECRIS', 'EMAIL', 'TEXTO', 'VISIO', 'VOCAL', 'ENVOI', 'SIGNE', 'SALUT', 'HELLO', 'SYMPA', 'MERCI', 'SUPER', 'BRAVO', 'PARLE', 'SUJET', 'IDEES', 'ENVIE', 'LIENS', 'DISPO', 'DEVIS', 'AIDER', 'UTILE', 'OFFRE'],
+    words: ['HOTE', 'LIEN', 'CAFE', 'AIDE', 'IDEE', 'OSER', 'JOIE', 'MAIL', 'AMIS', 'PONT', 'CLUB', 'ELAN', 'RIRE', 'COOL', 'BIEN', 'DIRE', 'ECHO', 'DUOS', 'VOIR', 'GENS'],
   },
 }
 
@@ -117,7 +117,7 @@ export const STEPS: Step[] = [
   },
   {
     id: 'mot', name: 'Le mot', icon: 'speech', endless: false,
-    rule: 'Trouvez le mot de 5 lettres.',
+    rule: 'Trouvez le mot de 4 lettres.',
     intro: 'Dernier jeu, 6 essais. Vert : bien placée. Jaune : mal placée.',
     to: '/contact', page: 'Contact', pageIcon: 'handshake',
     arrive: 'Tour terminé, bravo ! Il reste le plus simple : écrire à Xavier. Un poste, une mission ou une simple question, il répond sous 48 h.',

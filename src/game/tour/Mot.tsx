@@ -2,11 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { GameProps } from './types'
 import { CFG } from './config'
 
-// Le mot : cinq lettres, six essais. Vert = bonne place, jaune = lettre présente ailleurs.
+// Le mot : quatre lettres, six essais. Vert = bonne place, jaune = lettre présente ailleurs.
 // Raté : le mot s'affiche, et « Nouvel essai » relance avec un autre mot.
 
 const { tries: TRIES, words: WORDS } = CFG.mot
-const LEN = 5
+const LEN = 4
 const ROWS = ['AZERTYUIOP', 'QSDFGHJKLM', 'WXCVBN']
 type Mark = 'ok' | 'in' | 'no'
 
@@ -50,7 +50,7 @@ export default function Mot({ say, end }: GameProps) {
   const press = useCallback((k: string) => {
     if (over.current || lost) return
     if (k === 'ENTER') {
-      if (cur.length < LEN) { setBump((b) => b + 1); say('Il faut cinq lettres.', 'curious'); return }
+      if (cur.length < LEN) { setBump((b) => b + 1); say('Il faut quatre lettres.', 'curious'); return }
       const next = [...rows, cur]
       setRows(next); setCur('')
       if (cur === word) {
