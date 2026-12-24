@@ -3,12 +3,13 @@ import { articles } from '../data/articles'
 import { articleBodies } from '../articles'
 import { Reveal, SplitTitle } from '../components/Motion'
 import { VivantPreview } from '../components/VivantPreview'
+import { QuizPreview } from '../components/QuizPreview'
 import { Kwh } from '../game/Game'
 
 export default function Articles() {
   return (
     <div className="page">
-      <section className="viv-feature" aria-label="À la une"><VivantPreview /></section>
+      <section className="viv-feature" aria-label="À la une"><QuizPreview /><VivantPreview /></section>
       <section className="shell rel">
         <Kwh id="articles" style={{ top: 20, right: '30%' }} />
         <div className="page__head">
@@ -38,7 +39,7 @@ export function ArticleDetail() {
   const meta = articles.find((a) => a.slug === slug)
   const Body = slug ? articleBodies[slug] : undefined
   if (!meta || !Body) return <Navigate to="/articles" replace />
-  const vedette = slug === 'impact-energie-vivant' || slug === 'carte-monde-energie'
+  const vedette = ['impact-energie-vivant', 'carte-monde-energie', 'quiz-type-energie'].includes(slug!)
   const next = articles[(articles.indexOf(meta) + 1) % articles.length]
   return (
     <article className="page">

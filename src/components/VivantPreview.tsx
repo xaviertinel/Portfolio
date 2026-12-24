@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
-import { coarse, lockScroll, reduced } from '../lib/motion'
+import { useEffect } from 'react'
+import { useArticleFrame } from './ArticleFrame'
+import { coarse, reduced } from '../lib/motion'
 import { useT } from '../lib/i18n'
 import jour from '../assets/vivant/vautourface.webp'
 import nuit from '../assets/vivant/grandduc.webp'
@@ -11,36 +11,7 @@ import nuit from '../assets/vivant/grandduc.webp'
  */
 export function VivantPreview({ heading: H = 'h2' }: { heading?: 'h2' | 'h3' }) {
   const { lang } = useT()
-  const [open, setOpen] = useState(false)
-  const card = useRef<HTMLButtonElement>(null)
-  const ov = useRef<HTMLDivElement>(null)
-  const frame = useRef<HTMLIFrameElement>(null)
-
-  const close = () => {
-    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {})
-    setOpen(false)
-    requestAnimationFrame(() => card.current?.focus({ preventScroll: true }))
-  }
-
-  const launch = () => {
-    setOpen(true)
-    // Sur téléphone, le calque couvre déjà tout l'écran.
-    if (coarse()) return
-    // Le plein écran doit être demandé pendant le clic.
-    requestAnimationFrame(() => {
-      const el = ov.current as (HTMLDivElement & { webkitRequestFullscreen?: () => void }) | null
-      if (!el) return
-      if (el.requestFullscreen) el.requestFullscreen({ navigationUI: 'hide' }).catch(() => {})
-      else el.webkitRequestFullscreen?.()
-    })
-  }
-
-  // Le raccourci du hero ouvre la même fenêtre.
-  useEffect(() => {
-    const f = () => launch()
-    window.addEventListener('viv:open', f)
-    return () => window.removeEventListener('viv:open', f)
-  }, [])
+  const { card, launch, overlay } = useArticleFrame({ path: 'vivant', event: 'viv:open', label: 'L’énergie propre a un prix', title: 'L’énergie propre a un prix, article interactif' })
 
   // La frontière jour / nuit suit la souris ; sur téléphone, elle glisse avec le défilement.
   useEffect(() => {
@@ -67,20 +38,6 @@ export function VivantPreview({ heading: H = 'h2' }: { heading?: 'h2' | 'h3' }) 
     return () => el.removeEventListener('pointermove', move)
   }, [])
 
-  useEffect(() => {
-    if (!open) return
-    lockScroll(true)
-    const onMsg = (e: MessageEvent) => { if (e.source === frame.current?.contentWindow && e.data?.type === 'vivant:close') close() }
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close() }
-    window.addEventListener('message', onMsg)
-    window.addEventListener('keydown', onKey)
-    return () => {
-      lockScroll(false)
-      window.removeEventListener('message', onMsg)
-      window.removeEventListener('keydown', onKey)
-    }
-  }, [open])
-
   return (
     <>
       <button ref={card} type="button" className="viv" onClick={launch} data-cursor="Lire">
@@ -95,18 +52,7 @@ export function VivantPreview({ heading: H = 'h2' }: { heading?: 'h2' | 'h3' }) 
           {lang !== 'fr' && <span className="viv__fr">{lang === 'es' ? 'Artículo en francés' : 'Article in French'}</span>}
         </span>
       </button>
-      {open && createPortal(
-        <div className="viv-ov" ref={ov} role="dialog" aria-modal="true" aria-label="L’énergie propre a un prix">
-          <iframe
-            ref={frame}
-            src={`${import.meta.env.BASE_URL}vivant/index.html?portfolio`}
-            title="L’énergie propre a un prix, article interactif"
-            allow="autoplay; fullscreen"
-            onLoad={() => frame.current?.focus()}
-          />
-        </div>,
-        document.body,
-      )}
+      {overlay}
     </>
   )
 }

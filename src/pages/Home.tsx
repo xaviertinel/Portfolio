@@ -16,6 +16,7 @@ import { GameBanner, Kwh } from '../game/Game'
 import { AnimatedIcon, useAnimHost } from '../components/AnimatedIcon'
 import { Flat, type FlatName } from '../components/Fluent'
 import { VivantPill, VivantPreview } from '../components/VivantPreview'
+import { QuizPill, QuizPreview } from '../components/QuizPreview'
 import { ToolBadge } from '../components/Logos'
 
 const CLIENTS: OrgKey[] = ['edf', 'enedis', 'cre', 'onee', 'edfps']
@@ -28,7 +29,7 @@ function Hero() {
       <HeroStar />
       <div className="hero__meta shell mono">
         <span>Data · IA · Stratégie · Énergie</span>
-        <VivantPill />
+        <div className="hero__pills"><VivantPill /><QuizPill /></div>
       </div>
       <h1 id="hero-title" className="hero__name">
         <SplitTitle as="span" className="hero__line" delay={0.55}>{site.first}</SplitTitle>
@@ -272,7 +273,7 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <section className="viv-home" aria-label="À la une"><VivantPreview /></section>
+      <section className="viv-home" aria-label="À la une"><QuizPreview /><VivantPreview /></section>
       <Clients />
       <Manifesto />
       <Selected />
