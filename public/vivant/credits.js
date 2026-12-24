@@ -2,7 +2,7 @@
 const CREDITS = {
   pygargue: ["Gzen92", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Pygargue_%C3%A0_queue_blanche_(Haliaeetus_albicilla)_-_t%C3%AAte.jpg"],
   vautour: ["Pierre Dalous", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Gyps_fulvus_in_flight_-_Spain.jpg"],
-  vautourface: ["Carlos Delgado", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Gyps_fulvus_-_01.jpg"],
+  milan: ["Isiwal", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Obernberg_am_Inn_Adlerwarte_Rotmilan-0136.jpg"],
   plongeon: ["Hobbyfotowiki", "CC0", "https://commons.wikimedia.org/wiki/File:Red-throated_diver_(Gavia_stellata).jpg"],
   myrtil: ["Böhringer", "CC BY-SA 3.0 at", "https://commons.wikimedia.org/wiki/File:Gro%C3%9Fes_Ochsenauge_Maniola_jurtina_3.JPG"],
   saumon: ["Jarle Vines", "CC BY 3.0", "https://commons.wikimedia.org/wiki/File:Laks_i_laksetrappa.JPG"],
@@ -58,4 +58,4 @@ const CREDITS = {
 };
 // photos des jeux, par jeu
 const PHOTOS_JEU = { peinture:["eolienne"], stop:["vol"], mer:["enmer","plongeon","plongeon2"], tondeuse:["prairie","gazon"], escalier:["saut"], poteau:["aigle","cigognevol","buse","moineau"], bridage:["noctule2"], bulles:["marsouin2"], faisceaux:["faisceaux"], quadrillage:["eau","panneau"], grille:["anguille"], uv:["pylone"] };
-const NOMS_PHOTO = { eolienne:"Éolienne, rotor détouré et animé", prairie:"Prairie fleurie", gazon:"Gazon", panneau:"Panneau solaire", eau:"Surface de l’eau", faisceaux:"Tribute in Light, New York", pylone:"Pylône électrique", enmer:"Éoliennes de l’Afsluitdijk", aigle:"Aigle ibérique, figure", vol:"Vautour fauve en vol", saut:"Saumon chinook sautant au pied d’un barrage", plongeon2:"Plongeon catmarin, figure", noctule2:"Noctule commune, figure", marsouin2:"Marsouin commun, figure", moineau:"Moineau domestique", buse:"Buse à queue rousse", cigognevol:"Cigogne blanche en vol" };
+const NOMS_PHOTO = { milan:"Milan royal, ouverture", eolienne:"Éolienne, rotor détouré et animé", prairie:"Prairie fleurie", gazon:"Gazon", panneau:"Panneau solaire", eau:"Surface de l’eau", faisceaux:"Tribute in Light, New York", pylone:"Pylône électrique", enmer:"Éoliennes de l’Afsluitdijk", aigle:"Aigle ibérique, figure", vol:"Vautour fauve en vol", saut:"Saumon chinook sautant au pied d’un barrage", plongeon2:"Plongeon catmarin, figure", noctule2:"Noctule commune, figure", marsouin2:"Marsouin commun, figure", moineau:"Moineau domestique", buse:"Buse à queue rousse", cigognevol:"Cigogne blanche en vol" };

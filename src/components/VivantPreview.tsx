@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { useArticleFrame } from './ArticleFrame'
 import { coarse, reduced } from '../lib/motion'
 import { useT } from '../lib/i18n'
-import jour from '../assets/vivant/vautourface.webp'
+import jour from '../assets/vivant/milan.webp'
 import nuit from '../assets/vivant/grandduc.webp'
 
 /**
