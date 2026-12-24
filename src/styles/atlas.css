@@ -1,0 +1,28 @@
+/* ════════ Article « L'atlas mondial de l'énergie » : grand aperçu, puis l'atlas en plein écran ════════ */
+.atl { position: relative; display: block; width: 100%; height: min(82svh, 820px); min-height: 480px; margin-bottom: clamp(32px, 5vw, 64px); overflow: hidden; border-radius: 0; background: #2b2c30; color: #fff; text-align: left; cursor: pointer; }
+.atl__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 30% 40%; transition: transform 1.2s var(--ease); }
+.atl:hover .atl__img { transform: scale(1.025); }
+.atl__txt { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; padding: clamp(22px, 4.6vw, 72px); background: linear-gradient(20deg, rgb(20 22 26 / .9), rgb(20 22 26 / .35) 55%, transparent 80%); }
+.atl__kind { margin-bottom: 14px; opacity: .85; }
+.atl__t { margin: 0; max-width: 11em; font-size: clamp(2.4rem, 5.6vw, 5.6rem); line-height: .96; letter-spacing: -.05em; font-weight: 500; text-wrap: balance; color: #fff; }
+.atl__s { margin-top: 16px; max-width: 40ch; font-size: clamp(1.02rem, 1.4vw, 1.3rem); line-height: 1.4; }
+.atl__go { display: inline-flex; align-items: center; gap: 12px; margin-top: 26px; min-height: 56px; padding: 0 26px; border-radius: 10px; background: var(--blue); color: #fff; font-weight: 600; font-size: 1.08rem; }
+.atl__go i { font-style: normal; transition: transform .25s var(--ease); }
+.atl:hover .atl__go i { transform: translateX(5px); }
+.atl:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.article--wide > .atl { max-width: none; height: min(74svh, 720px); border-radius: 10px; }
+@media (max-width: 720px) {
+  .atl { height: 78svh; min-height: 440px; }
+  .atl__img { object-position: 42% 40%; }
+  .atl__txt { background: linear-gradient(transparent 22%, rgb(20 22 26 / .9) 68%); padding-bottom: 30px; }
+  .atl__go { width: 100%; justify-content: center; }
+}
+
+.atl-ov { position: fixed; inset: 0; z-index: 2000; display: flex; flex-direction: column; background: #2b2c30; animation: atl-in .3s cubic-bezier(.2,.8,.2,1) both; }
+.atl-ov__bar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 44px; padding: 0 8px 0 16px; padding-top: env(safe-area-inset-top); color: #fff; }
+.atl-ov__x { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px; border-radius: 8px; background: rgb(255 255 255 / .1); color: #fff; font: 500 .92rem var(--sans); }
+.atl-ov__x span { font-size: 1.3em; line-height: 1; }
+.atl-ov__x:hover { background: rgb(255 255 255 / .2); }
+.atl-ov iframe { flex: 1; display: block; width: 100%; min-height: 0; border: 0; background: #fff; }
+@keyframes atl-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .atl-ov { animation: none; } .atl__img { transition: none; } }

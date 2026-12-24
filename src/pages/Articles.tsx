@@ -38,7 +38,7 @@ export function ArticleDetail() {
   const meta = articles.find((a) => a.slug === slug)
   const Body = slug ? articleBodies[slug] : undefined
   if (!meta || !Body) return <Navigate to="/articles" replace />
-  const vedette = slug === 'impact-energie-vivant'
+  const vedette = slug === 'impact-energie-vivant' || slug === 'carte-monde-energie'
   const next = articles[(articles.indexOf(meta) + 1) % articles.length]
   return (
     <article className="page">

@@ -9,6 +9,6 @@ export const articles: ArticleMeta[] = [
     summary: "Allumez la lumière, puis dépliez la généalogie d'un kilowattheure : 37 branches, 31 pays, 64 métiers. Personne ne sait le faire seul." },
   { slug: 'quiz-type-energie', title: "Quiz : quel type d'énergie êtes-vous ?", kind: 'Quiz', minutes: 2, icon: 'sparkles',
     summary: 'Six questions pour découvrir si vous êtes plutôt nucléaire, solaire, éolien ou hydraulique.' },
-  { slug: 'carte-monde-energie', title: "La carte du monde de l'énergie", kind: 'Carte interactive', minutes: 3, icon: 'globe',
-    summary: "L'intensité carbone de l'électricité, pays par pays, et ce qui l'explique." },
+  { slug: 'carte-monde-energie', title: "L'atlas mondial de l'énergie", kind: 'Atlas interactif', minutes: 5, icon: 'globe',
+    summary: "Le mix électrique, les centrales et les échanges de chaque pays, sur une seule carte à ouvrir en plein écran." },
 ]
