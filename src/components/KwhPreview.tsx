@@ -18,14 +18,14 @@ export function KwhPreview() {
   const allumer = () => {
     if (lit) return
     setLit(true)
-    window.setTimeout(launch, reduced() ? 0 : 650)
+    window.setTimeout(launch, reduced() ? 0 : 340)
   }
 
   return (
     <>
       <button ref={card} type="button" className={`kwp${lit ? ' is-lit' : ''}`} onClick={allumer} data-cursor="Allumer">
         <span className="kwp__room" aria-hidden="true">
-          <span className="kwp__plate"><span className="kwp__rocker" /></span>
+          <span className="kwp__sw"><span className="kwp__plate"><span className="kwp__frame"><span className="kwp__rocker" /></span></span></span>
         </span>
         <span className="kwp__txt">
           <span className="kwp__l">

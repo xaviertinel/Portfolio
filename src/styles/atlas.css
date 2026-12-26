@@ -42,15 +42,18 @@
 }
 
 /* ════════ « Je suis un kilowattheure » : la pièce noire, l'interrupteur, puis le récit en plein écran ════════ */
-.kwp { position: relative; display: flex; flex-direction: column; width: 100%; overflow: hidden; background: #07080a; color: #f3f1ec; text-align: left; cursor: pointer; transition: background .5s; }
+.kwp { position: relative; display: flex; flex-direction: column; width: 100%; overflow: hidden; background: #070809; color: #f3f1ec; text-align: left; cursor: pointer; transition: background .5s; }
 .kwp__room { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; }
-.kwp__room::before { content: ''; position: absolute; inset: -20%; background: radial-gradient(circle at 50% 46%, rgb(255 214 120 / .55), rgb(255 214 120 / 0) 46%); opacity: 0; transition: opacity .5s; pointer-events: none; }
-.kwp__plate { position: relative; display: grid; place-items: center; width: 92px; height: 132px; border-radius: 12px; background: linear-gradient(160deg, #e9e6df, #bdb9b0); box-shadow: 0 0 0 1px rgb(0 0 0 / .4), 0 14px 40px rgb(0 0 0 / .6), inset 0 1px 0 #fff; transition: box-shadow .3s, transform .3s var(--ease); }
-.kwp__rocker { width: 40px; height: 74px; border-radius: 6px; background: linear-gradient(#f6f4ef 0 50%, #d8d4ca 50%); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .18), 0 2px 0 rgb(0 0 0 / .25); transform: perspective(200px) rotateX(-14deg); transition: transform .18s cubic-bezier(.3, 1.6, .5, 1), background .18s; }
-.kwp:hover .kwp__plate { box-shadow: 0 0 0 1px rgb(0 0 0 / .4), 0 0 60px rgb(232 178 26 / .35), inset 0 1px 0 #fff; transform: scale(1.04); }
-.kwp.is-lit { background: #2b2c30; }
-.kwp.is-lit .kwp__room::before { opacity: 1; }
-.kwp.is-lit .kwp__rocker { transform: perspective(200px) rotateX(14deg); background: linear-gradient(#d8d4ca 0 50%, #f6f4ef 50%); }
+/* Le même interrupteur que dans l'article (public/kwh/index.html). */
+.kwp__sw { display: block; line-height: 0; perspective: 1100px; filter: drop-shadow(0 30px 55px rgb(0 0 0 / .75)); transition: filter .5s ease; }
+.kwp__plate { display: block; position: relative; width: 190px; height: 222px; border-radius: 16px; background: radial-gradient(120% 90% at 30% 12%, #f3f1ed 0%, #e4e1db 48%, #d6d2cb 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / .85), inset 0 -1px 0 rgb(0 0 0 / .1); }
+.kwp__frame { position: absolute; left: 24%; right: 24%; top: 23%; bottom: 25%; border-radius: 2px; background: #8e8b85; box-shadow: inset 0 0 0 4px #f5f4f1, inset 0 3px 7px rgb(0 0 0 / .45); }
+.kwp__rocker { position: absolute; inset: 4px; border-radius: 1px; transform-origin: 50% 100%; transform: rotateX(11deg); background: linear-gradient(178deg, #fbfaf8 0%, #efede9 38%, #dcd9d3 100%); box-shadow: 0 10px 14px -6px rgb(0 0 0 / .55), inset 1px 0 0 rgb(255 255 255 / .9), inset -1px 0 0 rgb(0 0 0 / .1); transition: transform .32s cubic-bezier(.2, .9, .3, 1.3), background .4s; }
+.kwp:hover .kwp__rocker { transform: rotateX(7deg); }
+.kwp.is-lit .kwp__rocker { transform: rotateX(-12deg); background: linear-gradient(178deg, #dcd9d3 0%, #efede9 62%, #fbfaf8 100%); }
+.kwp.is-lit .kwp__sw { filter: drop-shadow(0 0 90px rgb(240 190 30 / .42)) drop-shadow(0 26px 46px rgb(0 0 0 / .7)); }
+/* L'article s'ouvre directement allumé, sans passer par un écran noir. */
+.viv-ov:has(iframe[src*="kwh/index.html"]) { background: #e7eaec; }
 .kwp__txt { position: relative; flex: none; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px 48px; padding: clamp(22px, 2.8vw, 44px) clamp(22px, 4.6vw, 72px) clamp(24px, 3.2vw, 50px); }
 .kwp__t { margin: 0; font-size: clamp(2.4rem, 5.4vw, 5.4rem); line-height: .96; letter-spacing: -.05em; font-weight: 500; color: #fff; text-wrap: balance; }
 .kwp__s { display: block; margin-top: 16px; max-width: 46ch; font-size: clamp(1.02rem, 1.3vw, 1.25rem); line-height: 1.4; color: #b9b5ad; }
@@ -62,4 +65,4 @@
   .kwp__txt { flex-direction: column; align-items: stretch; gap: 20px; padding-bottom: 26px; }
   .kwp__go { justify-content: center; }
 }
-@media (prefers-reduced-motion: reduce) { .kwp, .kwp__room::before, .kwp__rocker, .kwp__plate { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .kwp, .kwp__sw, .kwp__rocker { transition: none; } }
