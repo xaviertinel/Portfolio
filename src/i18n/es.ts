@@ -95,6 +95,7 @@ export const es: Record<string, string> = {
   "Énergie": "Energía",
   "Analyse": "Análisis",
   "Récit interactif": "Relato interactivo",
+  "Roman interactif": "Novela interactiva",
   "Carte interactive": "Mapa interactivo",
   "Un poste, une mission, une question ?": "¿Un puesto, una misión, una pregunta?",
   "Parlons-en.": "Hablemos.",
