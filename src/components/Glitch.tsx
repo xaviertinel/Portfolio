@@ -7,7 +7,8 @@ import { reduced } from '../lib/motion'
  * caractères #/?1… puis se recomposent de gauche à droite, au survol et à l'entrée à l'écran.
  * Une seule couche globale, par délégation d'événements : aucun composant à modifier.
  */
-const GLYPHS = '#/?1!<>_[]{}=+*%$&@0|\\^~'
+// Aucun signe qui autorise un retour à la ligne (/, |, -, ], }…) : le texte brouillé se coupe comme l'original.
+const GLYPHS = '#?1<>_=+*%$&@0^~'
 // Seulement des textes en chasse fixe : chaque caractère a la même largeur, donc le
 // brouillage ne change jamais la taille d'un bouton ni ne pousse ses voisins.
 const HOVER = '[data-glitch], .mono, .label, .tool-badge, .menu__hint'
@@ -28,13 +29,22 @@ export function decode(el: Element, speed = 1) {
   if (!node) return
   if (!/mono|courier|menlo|consolas/i.test(getComputedStyle(el).fontFamily)) return
   const original = node.nodeValue ?? ''
+  const box = el as HTMLElement
+  // Texte sur plusieurs lignes : on n'y touche pas, le brouillage pourrait changer la coupure.
+  const r = box.getBoundingClientRect()
+  const lh = parseFloat(getComputedStyle(box).lineHeight) || parseFloat(getComputedStyle(box).fontSize) * 1.4
+  if (!r.width || r.height > lh * 1.5) return
   busy.add(el)
+  // Pendant l'effet, le texte reste sur une ligne : en chasse fixe, il garde donc sa largeur exacte.
+  const prev = box.style.whiteSpace
+  box.style.whiteSpace = 'nowrap'
+  const restore = () => { box.style.whiteSpace = prev; busy.delete(el) }
   const start = performance.now()
   const total = Math.min(520, 160 + original.length * 14) / speed
   let last = original
   const frame = (now: number) => {
     // React a réécrit le texte entre-temps : on s'arrête sans rien écraser.
-    if (node.nodeValue !== last) { busy.delete(el); return }
+    if (node.nodeValue !== last) { restore(); return }
     const p = Math.min(1, (now - start) / total)
     const solved = Math.floor(p * original.length)
     let out = ''
@@ -44,7 +54,7 @@ export function decode(el: Element, speed = 1) {
     }
     node.nodeValue = last = p >= 1 ? original : out
     if (p < 1) requestAnimationFrame(frame)
-    else busy.delete(el)
+    else restore()
   }
   requestAnimationFrame(frame)
 }

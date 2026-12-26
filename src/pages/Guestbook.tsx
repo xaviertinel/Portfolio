@@ -1,272 +1,209 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as RPE } from 'react'
-import { addEntry, listEntries, removeEntry, shared, type Entry, type Op } from '../lib/guestbook'
+import { COLS, COOLDOWN, PALETTE, ROWS, fetchPixels, putPixel, type Pixel } from '../lib/pixels'
 import { Reveal, SplitTitle } from '../components/Motion'
 import { Kwh } from '../game/Game'
-import { Icon, type IconName } from '../components/Icon'
 
-const PW = 600, PH = 850
-type Tool = 'pen' | 'marker' | 'glow' | 'rainbow' | 'eraser' | 'text' | 'sticker' | 'image'
-const COLORS = ['#1a1a1a', '#2546d4', '#e8b21a', '#1f8a4c', '#c8322b', '#8e44ad', '#ff7aa2', '#ffffff']
-const PAPERS = ['#f7f3e8', '#ffffff', '#e4e8f7', '#fdf1c7', '#e7f3ea', '#1d2233']
-const STICKERS = ['⚡', '💡', '🔋', '🌱', '☀️', '🌬️', '🌊', '⚛️', '❤️', '⭐', '🎉', '🐢', '🦊', '🌍', '📈', '☕']
-const FONTS = { hand: '"Segoe Print", "Bradley Hand", "Comic Sans MS", cursive', serif: 'Georgia, serif', mono: 'ui-monospace, Menlo, monospace' }
-const TOOLS: { id: Tool; label: string; icon: IconName }[] = [
-  { id: 'pen', label: 'Stylo', icon: 'pencil' }, { id: 'marker', label: 'Feutre', icon: 'pen' }, { id: 'glow', label: 'Surligneur', icon: 'marker' },
-  { id: 'rainbow', label: 'Arc-en-ciel', icon: 'rainbow' }, { id: 'eraser', label: 'Gomme', icon: 'eraser' }, { id: 'text', label: 'Texte', icon: 'text' },
-  { id: 'sticker', label: 'Tampons', icon: 'sticker' }, { id: 'image', label: 'Image', icon: 'photo' },
-]
+// ────────────────────────────────────────────────────────────────
+//  Livre d'or, version mur de pixels : un seul tableau, partagé par tous.
+//  Chacun pose un pixel toutes les quelques secondes et laisse sa trace.
+//  Souris : on survole, on clique. Doigt : on appuie, on glisse pour viser
+//  (une loupe montre la case), on relâche pour poser.
+// ────────────────────────────────────────────────────────────────
 
-const imgCache = new Map<string, HTMLImageElement>()
-function getImg(src: string, onload: () => void) {
-  let im = imgCache.get(src)
-  if (!im) { im = new Image(); im.onload = onload; im.src = src; imgCache.set(src, im) }
-  return im
-}
-
-/** Dessine une liste d'opérations sur un contexte 2D (taille logique PW × PH). */
-function render(ctx: CanvasRenderingContext2D, ops: Op[], paper: string, redraw: () => void) {
-  ctx.save()
-  ctx.clearRect(0, 0, PW, PH)
-  // Calque d'encre séparé pour que la gomme n'efface pas le papier
-  const ink = document.createElement('canvas'); ink.width = ctx.canvas.width; ink.height = ctx.canvas.height
-  const ic = ink.getContext('2d')!
-  const sc = ctx.canvas.width / PW
-  ic.scale(sc, sc)
-  for (const op of ops) {
-    ic.save()
-    if (op.k === 'stroke') {
-      ic.lineCap = 'round'; ic.lineJoin = 'round'
-      ic.globalCompositeOperation = op.tool === 'eraser' ? 'destination-out' : 'source-over'
-      ic.globalAlpha = op.tool === 'glow' ? 0.35 : 1
-      ic.lineWidth = op.tool === 'marker' ? op.size * 2.2 : op.tool === 'glow' ? op.size * 3 : op.tool === 'eraser' ? op.size * 3 : op.size
-      for (let i = 2; i < op.pts.length; i += 2) {
-        ic.strokeStyle = op.tool === 'rainbow' ? `hsl(${(i * 3) % 360} 85% 55%)` : op.color
-        ic.beginPath(); ic.moveTo(op.pts[i - 2], op.pts[i - 1]); ic.lineTo(op.pts[i], op.pts[i + 1]); ic.stroke()
-      }
-      if (op.pts.length === 2) { ic.fillStyle = op.color; ic.beginPath(); ic.arc(op.pts[0], op.pts[1], ic.lineWidth / 2, 0, 7); ic.fill() }
-    } else if (op.k === 'text') {
-      ic.fillStyle = op.color; ic.font = `${op.size}px ${FONTS[op.font]}`; ic.fillText(op.text, op.x, op.y)
-    } else if (op.k === 'sticker') {
-      ic.translate(op.x, op.y); ic.rotate(op.rot); ic.font = `${op.size}px "Apple Color Emoji","Segoe UI Emoji",sans-serif`
-      ic.textAlign = 'center'; ic.textBaseline = 'middle'; ic.fillText(op.s, 0, 0)
-    } else if (op.k === 'image') {
-      const im = getImg(op.src, redraw)
-      if (im.complete && im.naturalWidth) ic.drawImage(im, op.x, op.y, op.w, op.h)
-    }
-    ic.restore()
-  }
-  ctx.fillStyle = paper; ctx.fillRect(0, 0, PW, PH)
-  ctx.setTransform(1, 0, 0, 1, 0, 0)
-  ctx.drawImage(ink, 0, 0)
-  ctx.restore()
-}
-
-function PageView({ e, onDelete }: { e: Entry; onDelete?: () => void }) {
-  const ref = useRef<HTMLCanvasElement>(null)
-  const draw = useCallback(() => {
-    const c = ref.current; if (!c) return
-    const ctx = c.getContext('2d')!; ctx.setTransform(c.width / PW, 0, 0, c.width / PW, 0, 0)
-    render(ctx, e.ops, e.paper, draw)
-  }, [e])
-  useEffect(draw, [draw])
-  return (
-    <figure className="gb-page">
-      <canvas ref={ref} width={PW} height={PH} aria-label={`Page de ${e.name}`} />
-      <figcaption className="mono">
-        <span>{e.name} · {new Date(e.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
-        {e.mine && onDelete && <button type="button" className="gb-del" onClick={onDelete}>Effacer ma page</button>}
-      </figcaption>
-    </figure>
-  )
-}
-
-/** Image importée, réduite à 600 px de large au maximum et compressée. */
-function shrink(file: File): Promise<{ src: string; w: number; h: number }> {
-  return new Promise((res, rej) => {
-    const r = new FileReader()
-    r.onload = () => {
-      const im = new Image()
-      im.onload = () => {
-        const k = Math.min(1, 520 / im.width, 520 / im.height)
-        const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k)
-        c.getContext('2d')!.drawImage(im, 0, 0, c.width, c.height)
-        res({ src: c.toDataURL('image/webp', 0.72), w: c.width, h: c.height })
-      }
-      im.onerror = rej; im.src = r.result as string
-    }
-    r.onerror = rej; r.readAsDataURL(file)
-  })
-}
-
-function Editor({ onSaved }: { onSaved: (e: Entry) => void }) {
-  const ref = useRef<HTMLCanvasElement>(null)
-  const [ops, setOps] = useState<Op[]>([])
-  const [redo, setRedo] = useState<Op[]>([])
-  const [tool, setTool] = useState<Tool>('pen')
-  const [color, setColor] = useState(COLORS[1])
-  const [size, setSize] = useState(5)
-  const [paper, setPaper] = useState(PAPERS[0])
-  const [text, setText] = useState('Bravo pour le site !')
-  const [font, setFont] = useState<'hand' | 'serif' | 'mono'>('hand')
-  const [sticker, setSticker] = useState(STICKERS[0])
-  const [pending, setPending] = useState<{ src: string; w: number; h: number } | null>(null)
-  const [name, setName] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [err, setErr] = useState('')
-  const live = useRef<Op | null>(null)
-
-  const draw = useCallback(() => {
-    const c = ref.current; if (!c) return
-    const ctx = c.getContext('2d')!
-    const dpr = Math.min(1.5, window.devicePixelRatio || 1)
-    if (c.width !== PW * dpr) { c.width = PW * dpr; c.height = PH * dpr }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    render(ctx, live.current ? [...ops, live.current] : ops, paper, draw)
-  }, [ops, paper])
-  useEffect(draw, [draw])
-
-  const pos = (e: RPE<HTMLCanvasElement>) => {
-    const r = e.currentTarget.getBoundingClientRect()
-    return [((e.clientX - r.left) / r.width) * PW, ((e.clientY - r.top) / r.height) * PH]
-  }
-  const push = (op: Op) => { setOps((o) => [...o, op]); setRedo([]) }
-
-  const down = (e: RPE<HTMLCanvasElement>) => {
-    const [x, y] = pos(e)
-    if (tool === 'text') { if (text.trim()) push({ k: 'text', x, y, text: text.slice(0, 80), color, size: 12 + size * 3, font }); return }
-    if (tool === 'sticker') { push({ k: 'sticker', x, y, s: sticker, size: 24 + size * 5, rot: (Math.random() - 0.5) * 0.5 }); return }
-    if (tool === 'image') { if (pending) { push({ k: 'image', x: x - pending.w / 2, y: y - pending.h / 2, ...pending }); setPending(null); setTool('pen') } return }
-    e.currentTarget.setPointerCapture(e.pointerId)
-    live.current = { k: 'stroke', tool, color, size, pts: [Math.round(x), Math.round(y)] }
-    draw()
-  }
-  const move = (e: RPE<HTMLCanvasElement>) => {
-    const l = live.current
-    if (!l || l.k !== 'stroke') return
-    const [x, y] = pos(e)
-    const n = l.pts.length
-    if (Math.hypot(x - l.pts[n - 2], y - l.pts[n - 1]) < 2) return
-    l.pts.push(Math.round(x), Math.round(y))
-    draw()
-  }
-  const up = () => { if (live.current) { push(live.current); live.current = null } }
-
-  const undo = () => setOps((o) => { if (!o.length) return o; setRedo((r) => [...r, o[o.length - 1]]); return o.slice(0, -1) })
-  const redoFn = () => setRedo((r) => { if (!r.length) return r; setOps((o) => [...o, r[r.length - 1]]); return r.slice(0, -1) })
-
-  useEffect(() => {
-    const k = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !(e.target instanceof HTMLInputElement)) { e.preventDefault(); e.shiftKey ? redoFn() : undo() }
-    }
-    window.addEventListener('keydown', k)
-    return () => window.removeEventListener('keydown', k)
-  })
-
-  const save = async () => {
-    if (!ops.length) { setErr('La page est encore blanche.'); return }
-    if (!name.trim()) { setErr('Signez votre page avant de l’enregistrer.'); return }
-    setBusy(true); setErr('')
-    try {
-      const e = await addEntry({ name: name.trim().slice(0, 40), ops, paper })
-      onSaved(e); setOps([]); setRedo([])
-    } catch (x) { setErr((x as Error).message) } finally { setBusy(false) }
-  }
-
-  return (
-    <div className="gb-editor">
-      <div className="gb-tools" role="toolbar" aria-label="Outils de dessin">
-        <div className="gb-row">
-          {TOOLS.map((t) => (
-            <button key={t.id} type="button" className="gb-tool" aria-pressed={tool === t.id} title={t.label} onClick={() => setTool(t.id)}>
-              <Icon name={t.icon} size={20} weight="regular" /><small>{t.label}</small>
-            </button>
-          ))}
-        </div>
-        <div className="gb-row">
-          {COLORS.map((c) => <button key={c} type="button" className="gb-swatch" style={{ background: c }} aria-label={`Couleur ${c}`} aria-pressed={color === c} onClick={() => setColor(c)} />)}
-          <input type="color" value={color} onChange={(e) => setColor(e.target.value)} aria-label="Autre couleur" className="gb-picker" />
-          <label className="gb-size mono">Taille <input type="range" min={1} max={14} value={size} onChange={(e) => setSize(+e.target.value)} /></label>
-        </div>
-        {tool === 'text' && (
-          <div className="gb-row">
-            <input className="gb-input" value={text} maxLength={80} onChange={(e) => setText(e.target.value)} placeholder="Votre texte, puis cliquez sur la page" />
-            {(['hand', 'serif', 'mono'] as const).map((f) => <button key={f} type="button" className="chip" aria-pressed={font === f} onClick={() => setFont(f)} style={{ fontFamily: FONTS[f] }}>Aa</button>)}
-          </div>
-        )}
-        {tool === 'sticker' && (
-          <div className="gb-row gb-stickers">
-            {STICKERS.map((s) => <button key={s} type="button" aria-pressed={sticker === s} onClick={() => setSticker(s)}>{s}</button>)}
-          </div>
-        )}
-        {tool === 'image' && (
-          <div className="gb-row">
-            <label className="btn btn--line btn--sm">Choisir une image
-              <input type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; if (f) setPending(await shrink(f)) }} />
-            </label>
-            <span className="mono gb-hint">{pending ? 'Cliquez sur la page pour la coller.' : 'PNG, JPG ou GIF. Pas de photo de personne sans son accord.'}</span>
-          </div>
-        )}
-        <div className="gb-row">
-          <span className="mono gb-hint">Papier</span>
-          {PAPERS.map((p) => <button key={p} type="button" className="gb-swatch gb-swatch--paper" style={{ background: p }} aria-label={`Papier ${p}`} aria-pressed={paper === p} onClick={() => setPaper(p)} />)}
-          <span className="gb-sep" />
-          <button type="button" className="chip" onClick={undo} disabled={!ops.length}>↶ Annuler</button>
-          <button type="button" className="chip" onClick={redoFn} disabled={!redo.length}>↷ Rétablir</button>
-          <button type="button" className="chip" onClick={() => { setOps([]); setRedo([]) }} disabled={!ops.length}>Page blanche</button>
-        </div>
-      </div>
-
-      <div className="gb-canvaswrap" data-lenis-prevent>
-        <canvas ref={ref} className={`gb-canvas is-${tool}`} style={{ aspectRatio: `${PW} / ${PH}` }}
-          onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} aria-label="Votre page : dessinez ici" />
-      </div>
-
-      <div className="gb-save">
-        <input className="gb-input" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} placeholder="Signature (prénom, pseudo…)" aria-label="Signature" />
-        <button type="button" className="btn btn--ink" onClick={save} disabled={busy}>{busy ? 'Enregistrement…' : 'Coller ma page dans le livre'}</button>
-        {err && <p className="gb-err" role="alert">{err}</p>}
-      </div>
-    </div>
-  )
-}
+const EMPTY = -1
+const POLL = 4000
 
 export default function Guestbook() {
-  const [entries, setEntries] = useState<Entry[]>([])
-  const [i, setI] = useState(0)
+  const grid = useRef<Int8Array>(new Int8Array(COLS * ROWS).fill(EMPTY))
+  const last = useRef<string | undefined>(undefined)
+  const cv = useRef<HTMLCanvasElement>(null)
+  const lens = useRef<HTMLCanvasElement>(null)
+  const [color, setColor] = useState(4)
+  const [count, setCount] = useState(0)
+  const [aim, setAim] = useState<{ x: number; y: number; touch: boolean } | null>(null)
+  const [ready, setReady] = useState(false)
+  const [until, setUntil] = useState(0)
+  const [now, setNow] = useState(() => Date.now())
+  const [mine, setMine] = useState(0)
   const [err, setErr] = useState('')
-  useEffect(() => { listEntries().then(setEntries).catch((e) => setErr(e.message)) }, [])
-  const cur = entries[i]
+  const [mineAt, setMineAt] = useState<{ x: number; y: number } | null>(null)
 
-  const del = async (id: string) => {
-    if (!window.confirm('Effacer définitivement votre page ?')) return
-    try { await removeEntry(id); setEntries((x) => x.filter((e) => e.id !== id)); setI(0) } catch (e) { setErr((e as Error).message) }
+  /** Dessine le tableau : un point gris pour une case vide, un carré pour une case peinte. */
+  const draw = useCallback(() => {
+    const c = cv.current
+    if (!c) return
+    const w = c.clientWidth
+    if (!w) return
+    const d = Math.min(2, window.devicePixelRatio || 1)
+    const s = w / COLS, h = s * ROWS
+    if (c.width !== Math.round(w * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d) }
+    const ctx = c.getContext('2d')!
+    ctx.setTransform(d, 0, 0, d, 0, 0)
+    ctx.clearRect(0, 0, w, h)
+    const g = grid.current
+    let n = 0
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+      const v = g[y * COLS + x]
+      if (v === EMPTY) {
+        ctx.fillStyle = 'rgba(43,44,48,.16)'
+        ctx.beginPath(); ctx.arc((x + 0.5) * s, (y + 0.5) * s, Math.max(0.8, s * 0.07), 0, 6.283); ctx.fill()
+      } else {
+        n++
+        ctx.fillStyle = PALETTE[v]
+        ctx.fillRect(x * s, y * s, s + 0.5, s + 0.5)
+      }
+    }
+    setCount(n)
+    if (aim) {
+      ctx.fillStyle = PALETTE[color]; ctx.globalAlpha = 0.55
+      ctx.fillRect(aim.x * s, aim.y * s, s, s); ctx.globalAlpha = 1
+      ctx.strokeStyle = '#2b2c30'; ctx.lineWidth = 1.5
+      ctx.strokeRect(aim.x * s + 0.75, aim.y * s + 0.75, s - 1.5, s - 1.5)
+    }
+    if (mineAt && !aim) {
+      ctx.strokeStyle = '#12a594'; ctx.lineWidth = 2
+      ctx.strokeRect(mineAt.x * s - 1, mineAt.y * s - 1, s + 2, s + 2)
+    }
+    // Loupe tactile : 9 × 9 cases autour de la visée.
+    const L = lens.current
+    if (L && aim?.touch) {
+      const R = 4, ls = L.clientWidth / (R * 2 + 1)
+      if (L.width !== Math.round(L.clientWidth * d)) { L.width = Math.round(L.clientWidth * d); L.height = L.width }
+      const lc = L.getContext('2d')!
+      lc.setTransform(d, 0, 0, d, 0, 0)
+      lc.fillStyle = '#f1efe9'; lc.fillRect(0, 0, L.clientWidth, L.clientWidth)
+      for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) {
+        const x = aim.x + i, y = aim.y + j
+        if (x < 0 || y < 0 || x >= COLS || y >= ROWS) continue
+        const v = g[y * COLS + x], px = (i + R) * ls, py = (j + R) * ls
+        if (v === EMPTY) { lc.fillStyle = 'rgba(43,44,48,.22)'; lc.beginPath(); lc.arc(px + ls / 2, py + ls / 2, 1.6, 0, 6.283); lc.fill() }
+        else { lc.fillStyle = PALETTE[v]; lc.fillRect(px, py, ls + 0.5, ls + 0.5) }
+      }
+      lc.fillStyle = PALETTE[color]; lc.fillRect(R * ls, R * ls, ls, ls)
+      lc.strokeStyle = '#2b2c30'; lc.lineWidth = 2; lc.strokeRect(R * ls + 1, R * ls + 1, ls - 2, ls - 2)
+    }
+  }, [aim, color, mineAt])
+
+  const apply = (rows: Pixel[]) => {
+    for (const p of rows) {
+      grid.current[p.y * COLS + p.x] = p.c
+      if (!last.current || p.updated_at > last.current) last.current = p.updated_at
+    }
   }
+
+  // Chargement, puis nouvelles cases toutes les quelques secondes (onglet visible seulement).
+  useEffect(() => {
+    let live = true
+    fetchPixels().then((r) => { if (!live) return; apply(r); setReady(true); draw() }).catch((e) => setErr((e as Error).message))
+    const t = window.setInterval(() => {
+      if (document.hidden || !live) return
+      fetchPixels(last.current).then((r) => { if (r.length && live) { apply(r); draw() } }).catch(() => { /* on réessaiera */ })
+    }, POLL)
+    return () => { live = false; window.clearInterval(t) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  useEffect(() => { draw() }, [draw])
+  useEffect(() => {
+    const c = cv.current
+    if (!c) return
+    const ro = new ResizeObserver(() => { c.width = 0; draw() })
+    ro.observe(c)
+    return () => ro.disconnect()
+  }, [draw])
+
+  // Compte à rebours du prochain pixel.
+  useEffect(() => {
+    if (until <= Date.now()) return
+    const t = window.setInterval(() => { setNow(Date.now()); if (Date.now() >= until) window.clearInterval(t) }, 100)
+    return () => window.clearInterval(t)
+  }, [until])
+  const wait = Math.max(0, until - now)
+
+  const cell = (e: RPE) => {
+    const r = cv.current!.getBoundingClientRect()
+    const x = Math.floor(((e.clientX - r.left) / r.width) * COLS), y = Math.floor(((e.clientY - r.top) / r.height) * ROWS)
+    return x >= 0 && y >= 0 && x < COLS && y < ROWS ? { x, y } : null
+  }
+
+  const place = async (x: number, y: number) => {
+    if (!ready) return
+    if (Date.now() < until) { setErr(''); return }
+    const i = y * COLS + x, before = grid.current[i]
+    grid.current[i] = color; setMineAt({ x, y }); setUntil(Date.now() + COOLDOWN); setNow(Date.now()); setErr(''); draw()
+    try {
+      await putPixel(x, y, color)
+      setMine((m) => m + 1)
+    } catch (e) {
+      grid.current[i] = before; setMineAt(null); draw()
+      setErr((e as Error).message === 'trop rapide' ? 'Doucement : un pixel toutes les quatre secondes.' : (e as Error).message)
+    }
+  }
+
+  const onDown = (e: RPE<HTMLCanvasElement>) => {
+    if (e.pointerType === 'mouse') return
+    const c = cell(e); if (!c) return
+    try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* pointeur déjà relâché */ }
+    setAim({ ...c, touch: true })
+  }
+  const onMove = (e: RPE<HTMLCanvasElement>) => {
+    const c = cell(e)
+    if (e.pointerType === 'mouse') { setAim(c ? { ...c, touch: false } : null); return }
+    if (aim?.touch && c) setAim({ ...c, touch: true })
+  }
+  const onUp = (e: RPE<HTMLCanvasElement>) => {
+    const c = cell(e)
+    if (e.pointerType === 'mouse') { if (c) place(c.x, c.y); return }
+    if (aim?.touch) { const t = c ?? aim; setAim(null); place(t.x, t.y) }
+  }
+
+  const pct = wait / COOLDOWN
 
   return (
     <div className="page guestbook">
       <section className="shell rel">
         <Kwh id="livre-d-or" style={{ top: 10, right: '8%' }} />
         <div className="page__head">
-          <p className="mono label">Livre d’or · {entries.length} page{entries.length > 1 ? 's' : ''}</p>
-          <SplitTitle className="page__title" delay={0.5}>Laissez une trace.</SplitTitle>
-          <Reveal delay={0.8}><p className="page__lede">Un mot, un dessin, une image, des tampons : la page de droite est à vous. Une fois collée, elle vous appartient : vous seul pouvez l’effacer, et personne d’autre ne peut toucher aux vôtres.</p></Reveal>
+          <p className="mono label">Livre d’or · mur de pixels</p>
+          <SplitTitle className="page__title" delay={0.5}>Laissez un pixel.</SplitTitle>
+          <Reveal delay={0.8}><p className="page__lede">Un seul tableau, partagé par tous les visiteurs. Choisissez une couleur, posez un pixel, revenez dans quatre secondes. Ce que le mur devient ne dépend que de vous.</p></Reveal>
         </div>
       </section>
 
-      <div className="shell gb-book">
-        <div className="gb-left">
-          {cur ? <PageView key={cur.id} e={cur} onDelete={() => del(cur.id)} /> : <div className="gb-page gb-page--empty" />}
-          <div className="gb-nav mono">
-            <button type="button" onClick={() => setI((x) => Math.max(0, x - 1))} disabled={i === 0}>← Plus récente</button>
-            <span>{entries.length ? `${i + 1} / ${entries.length}` : '…'}</span>
-            <button type="button" onClick={() => setI((x) => Math.min(entries.length - 1, x + 1))} disabled={i >= entries.length - 1}>Plus ancienne →</button>
+      <section className="shell px">
+        <div className="px__card">
+          <div className="px__bar">
+            <p className="mono px__stat"><b>{count.toLocaleString('fr-FR')}</b> / {(COLS * ROWS).toLocaleString('fr-FR')} cases peintes{mine > 0 && <> · <b>{mine}</b> par vous</>}</p>
+            <p className={`mono px__wait${wait > 0 ? ' is-on' : ''}`} aria-live="polite">
+              <span className="px__ring" style={{ ['--p' as string]: pct }} aria-hidden="true" />
+              {!ready ? 'Chargement…' : wait > 0 ? `Prochain pixel dans ${Math.ceil(wait / 1000)} s` : 'À vous de poser'}
+            </p>
+          </div>
+          <div className="px__board">
+            <canvas ref={cv} className="px__cv" role="img" aria-label={`Mur de pixels de ${COLS} cases sur ${ROWS}, ${count} cases peintes`}
+              onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp}
+              onPointerLeave={(e) => { if (e.pointerType === 'mouse') setAim(null) }}
+              onPointerCancel={() => setAim(null)} />
+            {aim?.touch && (
+              <canvas ref={lens} className="px__lens" aria-hidden="true"
+                style={{ left: `${((aim.x + 0.5) / COLS) * 100}%`, top: `${(aim.y / ROWS) * 100}%` }} />
+            )}
+          </div>
+          <div className="px__tools">
+            <div className="px__pal" role="radiogroup" aria-label="Couleur">
+              {PALETTE.map((p, i) => (
+                <button key={p} type="button" role="radio" aria-checked={i === color} aria-label={`Couleur ${i + 1}`}
+                  className={`px__sw${i === color ? ' is-on' : ''}`} style={{ ['--c' as string]: p }} onClick={() => setColor(i)} />
+              ))}
+            </div>
+            <p className="px__hint">
+              <span className="px__on-mouse">Survolez une case, cliquez pour poser.</span>
+              <span className="px__on-touch">Appuyez, glissez pour viser, relâchez pour poser.</span>
+            </p>
           </div>
         </div>
-        <div className="gb-spine" aria-hidden="true" />
-        <Editor onSaved={(e) => { setEntries((x) => [e, ...x]); setI(0) }} />
-      </div>
-      {err && <p className="shell gb-err" role="alert">{err}</p>}
-      {!shared && <p className="shell gb-note mono">Les pages sont enregistrées dans ce navigateur. Le livre partagé entre visiteurs arrive bientôt.</p>}
+        {err && <p className="gb-err" role="alert">{err}</p>}
+      </section>
     </div>
   )
 }
