@@ -734,31 +734,60 @@ html.is-night .grid-now__chart .plot__line { stroke: var(--blue-2); }
   .ccw--res .cc-fiche__ex .cc__ctl { justify-content: center; }
 }
 
-/* ── Livre d'or : mur de pixels ───────────────────────────────── */
-.px { padding-bottom: clamp(48px, 8vw, 96px); }
-.px__card { width: min(100%, max(560px, calc((100svh - 250px) * 1.6 + 40px))); margin-inline: auto; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px rgba(43, 44, 48, 0.08), 0 1px 2px rgba(43, 44, 48, 0.04), 0 12px 32px -12px rgba(43, 44, 48, 0.12); padding: clamp(12px, 2vw, 20px); display: flex; flex-direction: column; gap: 14px; }
-.px__bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.px__stat { margin: 0; font-size: 12px; color: var(--muted); }
-.px__stat b { color: var(--ink); font-weight: 600; }
-.px__wait { margin: 0; display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 8px; border-radius: 999px; background: rgba(18, 165, 148, 0.1); color: #0b7d70; font-size: 12px; transition: background 0.2s, color 0.2s; }
-.px__wait.is-on { background: rgba(43, 44, 48, 0.06); color: var(--muted); }
-.px__ring { width: 16px; height: 16px; border-radius: 50%; background: conic-gradient(currentColor calc((1 - var(--p, 0)) * 360deg), rgba(43, 44, 48, 0.12) 0); -webkit-mask: radial-gradient(circle, transparent 4.5px, #000 5px); mask: radial-gradient(circle, transparent 4.5px, #000 5px); }
-.px__board { position: relative; border-radius: 8px; background: #f1efe9; }
-.px__cv { display: block; width: 100%; aspect-ratio: 64 / 40; cursor: crosshair; touch-action: none; border-radius: 8px; }
-.px__lens { position: absolute; width: 108px; height: 108px; transform: translate(-50%, calc(-100% - 28px)); border-radius: 12px; box-shadow: 0 0 0 1px rgba(43, 44, 48, 0.12), 0 10px 30px -6px rgba(43, 44, 48, 0.35); pointer-events: none; z-index: 2; }
-.px__tools { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; }
-.px__pal { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; border-radius: 12px; background: rgba(43, 44, 48, 0.05); }
-.px__sw { width: 30px; height: 30px; border: 0; border-radius: 8px; background: var(--c); box-shadow: inset 0 0 0 1px rgba(43, 44, 48, 0.14); cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease; }
-.px__sw:hover { transform: translateY(-1px); }
-.px__sw.is-on { box-shadow: inset 0 0 0 1px rgba(43, 44, 48, 0.14), 0 0 0 2px #fff, 0 0 0 4px var(--ink); }
-.px__sw:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
-.px__hint { margin: 0; font-size: var(--fs-small); color: var(--muted); }
-.px__on-touch { display: none; }
-@media (pointer: coarse) { .px__on-touch { display: inline; } .px__on-mouse { display: none; } }
-@media (max-width: 600px) {
-  .px__card { padding: 10px; border-radius: 12px; }
-  .px__sw { width: 34px; height: 34px; }
-  .px__pal { display: grid; grid-template-columns: repeat(8, 1fr); width: 100%; }
-  .px__sw { width: 100%; height: auto; aspect-ratio: 1; }
+/* ── Livre d'or : mur de pixels en plein écran, menus flottants ── */
+html.is-wall, html.is-wall body { overflow: hidden; overscroll-behavior: none; }
+html.is-wall .footer { display: none; }
+.wall { position: fixed; inset: 0; z-index: 2; background: #e7e5df; color: var(--ink); }
+.wall__cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; outline: none; }
+.wall__cv:active { cursor: grabbing; }
+.wall__cv:focus-visible { box-shadow: inset 0 0 0 2px var(--blue); }
+.wall__head, .wall__zoom, .wall__dock, .wall__err {
+  position: fixed; z-index: 3; background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border-radius: 14px; box-shadow: 0 0 0 1px rgba(43, 44, 48, 0.08), 0 1px 2px rgba(43, 44, 48, 0.05), 0 12px 32px -12px rgba(43, 44, 48, 0.22);
 }
-@media (prefers-reduced-motion: reduce) { .px__sw, .px__wait { transition: none; } }
+.wall__head { left: 16px; top: calc(var(--header-h) + 12px); padding: 12px 16px; max-width: calc(100vw - 96px); pointer-events: none; }
+.wall__label { margin: 0 0 2px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.wall__title { margin: 0; font-size: clamp(1.15rem, 2vw, 1.5rem); line-height: 1.15; font-weight: 600; letter-spacing: -0.01em; }
+.wall__stat { margin: 6px 0 0; font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 2px 10px; }
+.wall__stat b { color: var(--ink); font-weight: 600; }
+.wall__xy:empty { display: none; }
+.wall__xy { color: var(--ink); }
+.wall__hint { margin: 6px 0 0; font-size: 12px; line-height: 1.4; color: var(--muted); max-width: 300px; }
+.wall__on-touch { display: none; }
+@media (pointer: coarse) { .wall__on-touch { display: inline; } .wall__on-mouse { display: none; } }
+.wall__zoom { right: 16px; top: calc(var(--header-h) + 12px); display: flex; flex-direction: column; padding: 4px; gap: 2px; }
+.wall__zoom button { width: 36px; height: 36px; border: 0; border-radius: 10px; background: transparent; color: var(--ink); font: 500 18px/1 var(--mono); display: grid; place-items: center; cursor: pointer; transition: background 0.15s; }
+.wall__zoom button:hover { background: rgba(43, 44, 48, 0.07); }
+.wall__zoom svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.wall__dock { left: 50%; translate: -50% 0; bottom: max(14px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 14px; padding: 8px; max-width: calc(100vw - 200px); }
+.wall__pal { display: grid; grid-template-columns: repeat(8, 24px); gap: 4px; padding: 5px; border-radius: 10px; background: rgba(43, 44, 48, 0.05); }
+.wall__sw { width: 100%; aspect-ratio: 1; border: 0; border-radius: 7px; background: var(--c); box-shadow: inset 0 0 0 1px rgba(43, 44, 48, 0.14); cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+.wall__sw:hover { transform: translateY(-1px); }
+.wall__sw.is-on { box-shadow: inset 0 0 0 1px rgba(43, 44, 48, 0.14), 0 0 0 2px #fff, 0 0 0 4px var(--ink); }
+.wall__sw:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.wall__act { display: flex; align-items: center; gap: 12px; }
+.wall__stock p { margin: 0 0 5px; font-size: 11px; text-transform: none; letter-spacing: 0; color: var(--muted); white-space: nowrap; }
+.wall__stock b { color: var(--ink); font-size: 14px; font-weight: 600; }
+.wall__stock span { margin-left: 8px; }
+.wall__bars { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; width: 128px; }
+.wall__bars i { height: 6px; border-radius: 2px; background: linear-gradient(90deg, #12a594 calc(var(--f) * 100%), rgba(43, 44, 48, 0.12) 0); }
+.wall__go { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 12px; border: 0; border-radius: 10px; background: var(--ink); color: #fff; font: 600 14px/1 inherit; font-family: inherit; white-space: nowrap; cursor: pointer; transition: opacity 0.15s, transform 0.15s; }
+.wall__go i { width: 14px; height: 14px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5); }
+.wall__go:hover:not(:disabled) { transform: translateY(-1px); }
+.wall__go:disabled { opacity: 0.45; cursor: default; }
+.wall__err { left: 50%; translate: -50% 0; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 92px); margin: 0; padding: 9px 14px; font-size: 13px; color: #b42318; white-space: nowrap; }
+@media (max-width: 640px) {
+  .wall__head { left: 10px; top: calc(var(--header-h) + 8px); padding: 9px 12px; max-width: calc(100vw - 76px); }
+  .wall__title { font-size: 1.05rem; }
+  .wall__hint { display: none; }
+  .wall__zoom { right: 10px; top: calc(var(--header-h) + 8px); }
+  .wall__zoom button { width: 34px; height: 34px; }
+  .wall__dock { left: 10px; right: 84px; translate: none; max-width: none; padding: 7px; flex-direction: column; align-items: stretch; gap: 8px; }
+  .wall__act { justify-content: space-between; }
+  .wall__pal { grid-template-columns: repeat(8, 1fr); padding: 4px; gap: 3px; }
+  .wall__bars { width: 92px; }
+  .wall__stock span { display: block; margin: 2px 0 0; }
+  .wall__go { padding: 0 12px 0 10px; }
+  .wall__err { left: 10px; right: 84px; translate: none; white-space: normal; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 150px); }
+}
+@media (prefers-reduced-motion: reduce) { .wall__sw, .wall__go, .wall__zoom button { transition: none; } }
