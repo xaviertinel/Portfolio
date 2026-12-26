@@ -148,14 +148,9 @@ footer summary{cursor:pointer;padding:6px 0}
 footer ul{margin:8px 0;padding-left:20px}
 
 /* la salle, au debut et a la fin */
-.salle,.nuit{position:fixed;inset:0;z-index:50;background:#070809;display:grid;place-items:center;padding:24px;transition:opacity 1s ease,visibility 1s}
-body:not(.eteint) .salle,body:not(.fini) .nuit{opacity:0;visibility:hidden;pointer-events:none}
+.salle{position:fixed;inset:0;z-index:50;background:#070809;display:grid;place-items:center;padding:24px;transition:opacity 1s ease,visibility 1s}
+body:not(.eteint) .salle{opacity:0;visibility:hidden;pointer-events:none}
 .salle{cursor:pointer}
-.nuit{color:#E7EAEC;align-content:center;justify-items:start;gap:34px;padding:clamp(28px,9vw,150px)}
-.nuit p{margin:0;font-size:clamp(25px,3.1vw,48px);line-height:1.25;letter-spacing:-.015em;max-width:22em}
-.nuit p+p{color:#9AA3AC}
-.nuit button{background:none;border:1px solid #4A535C;border-radius:6px;min-height:50px;padding:0 20px;cursor:pointer}
-.nuit button:hover{border-color:var(--vif);color:var(--vif)}
 .interrupteur{background:none;border:0;padding:0;cursor:pointer;perspective:1100px;line-height:0;filter:drop-shadow(0 30px 55px rgba(0,0,0,.75));transition:filter .5s ease}
 .interrupteur:focus-visible{outline:2px solid var(--jaune);outline-offset:18px;border-radius:16px}
 .plaque{display:block;position:relative;width:190px;height:222px;border-radius:16px;background:radial-gradient(120% 90% at 30% 12%,#F3F1ED 0%,#E4E1DB 48%,#D6D2CB 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(0,0,0,.1)}
@@ -260,7 +255,6 @@ body:not(.eteint) .salle,body:not(.fini) .nuit{opacity:0;visibility:hidden;point
     <p>Pendant presque toute l'histoire humaine, aucun roi, aucune armée, aucune fortune n'aurait pu obtenir ce que vous avez obtenu sans y penser. On aurait mobilisé un empire. Il aurait échoué.</p>
     <p>Et de tous ceux qui l'ont rendu possible, aucun ne sait comment faire. Daniyar connaît le gel, Lurdes connaît la soudure, Solène connaît la courbe. Il n'existe nulle part un esprit qui contienne le tout. Ce que vous avez déclenché d'un doigt, l'humanité entière sait le faire, et pas un seul être humain.</p>
     <p class="exergue">Il a fallu le monde entier, et tout le temps du monde, pour une seconde à laquelle vous n'avez pas pensé.</p>
-    <p>La lampe est toujours allumée. Regardez-la.</p>
     <button type="button" class="eteindre" id="eteindre">Éteindre la lumière</button>
   </section>
 
@@ -287,12 +281,6 @@ body:not(.eteint) .salle,body:not(.fini) .nuit{opacity:0;visibility:hidden;point
     </details>
   </footer>
   </div>
-</div>
-
-<div class="nuit" id="nuit" role="dialog" aria-label="Lumière éteinte">
-  <p>Une seconde, encore.</p>
-  <p>Dehors, pour d'autres que vous, tout continue.</p>
-  <button type="button" id="rallumer">Rallumer</button>
 </div>
 
 <button type="button" class="revenir" id="revenir" hidden></button>
@@ -557,11 +545,12 @@ function construire(){
   poser(tous[0],true);maj();
   const m=lire(),d=m&&tous.find(x=>x.id===m.d);
   if(d&&d.niv){const b=$("reprendre");b.hidden=false;b.textContent=typo("Reprendre ma lecture : "+vars(d.n.t));
-    b.addEventListener("click",()=>{tous.forEach(o=>{if(m.o.includes(o.id))poser(o,true)});aller(d);b.hidden=true})}
-  addEventListener("scroll",()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(ici)},{passive:true});
+    b.onclick=()=>{tous.forEach(o=>{if(m.o.includes(o.id))poser(o,true)});aller(d);b.hidden=true}}
 }
 let rq=0;
+addEventListener("scroll",()=>{if(tous.length){cancelAnimationFrame(rq);rq=requestAnimationFrame(ici)}},{passive:true});
 function ici(){
+  if(!tous.length||document.body.classList.contains("eteint"))return;
   const f=$("chute").getBoundingClientRect().top<innerHeight*.72;
   if(f!==fin){fin=f;monde()}
 }
@@ -577,18 +566,27 @@ function allumer(vite){
 }
 $("salle").addEventListener("click",()=>allumer());
 addEventListener("keydown",e=>{if(!fait&&(e.key==="Enter"||e.key===" ")){e.preventDefault();allumer()}});
-document.querySelectorAll(".texte p,.texte span,.texte mark,.texte em,.texte h2,.texte li,.texte a,.nuit p").forEach(e=>e.childNodes.forEach(t=>{if(t.nodeType===3)t.data=typo(t.data)}));
+document.querySelectorAll(".texte p,.texte span,.texte mark,.texte em,.texte h2,.texte li,.texte a").forEach(e=>e.childNodes.forEach(t=>{if(t.nodeType===3)t.data=typo(t.data)}));
 
 /* la fin */
-$("eteindre").addEventListener("click",()=>{document.body.classList.add("fini");$("rallumer").focus({preventScroll:true})});
-$("rallumer").addEventListener("click",()=>{document.body.classList.remove("fini");$("eteindre").focus({preventScroll:true})});
+/* on eteint : retour a la piece noire ; seul le marque-page est garde */
+$("eteindre").addEventListener("click",()=>{
+  document.body.classList.add("eteint");$("bouton").classList.remove("on");
+  setTimeout(()=>{
+    $("arbre").textContent="";tous.length=0;retour=[];avant=new Set();fin=false;
+    $("revenir").hidden=true;$("reprendre").hidden=true;
+    document.querySelectorAll(".apparait").forEach(e=>e.classList.remove("vu"));
+    svg.classList.remove("monde");scrollTo({top:0,behavior:"instant"});
+    fait=false;$("bouton").focus({preventScroll:true});
+  },sobre?0:1050);
+});
 
 /* ouvert depuis le portfolio : l'interrupteur a deja ete bascule sur l'apercu */
 if(new URLSearchParams(location.search).has("portfolio")&&parent!==window){
   document.body.classList.add("portfolio");
   const f=()=>parent.postMessage({type:"article:close"},location.origin);
   document.querySelectorAll("[data-fermer]").forEach(b=>b.addEventListener("click",f));
-  addEventListener("keydown",e=>{if(e.key==="Escape"){if(document.body.classList.contains("fini"))$("rallumer").click();else f()}});
+  addEventListener("keydown",e=>{if(e.key==="Escape"){f()}});
   allumer(true);
 }
 })();
