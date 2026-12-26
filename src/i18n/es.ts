@@ -233,7 +233,7 @@ export const es: Record<string, string> = {
   "Lecture et guitare": "Lectura y guitarra",
   "Une analyse, un récit, un quiz et une carte : quatre façons de regarder l'énergie, toutes interactives.": "Un análisis, un relato, un quiz y un mapa: cuatro maneras de mirar la energía, todas interactivas.",
   "L'impact de l'énergie sur le vivant": "El impacto de la energía en los seres vivos",
-  "Je suis un kilowattheure": "Soy un kilovatio hora",
+  "Je suis un kWh": "Soy un kWh",
   "Quel type d’énergie êtes-vous ?": "¿Qué tipo de energía eres?",
   "Dix petites situations du quotidien, un mix qui vous ressemble, et un chiffre sourcé à chaque réponse.": "Diez pequeñas situaciones cotidianas, un mix que se te parece y un dato con su fuente en cada respuesta.",
   "Faire le test": "Hacer el test",

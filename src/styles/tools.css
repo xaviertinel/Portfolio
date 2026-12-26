@@ -313,59 +313,7 @@ html.is-night .grid-now__chart .plot__line { stroke: var(--blue-2); }
 
 /* ════════ Article : Je suis un kilowattheure ════════ */
 .lede { font-size: var(--fs-lead); line-height: 1.45; letter-spacing: -0.01em; }
-.kwa { position: relative; }
-.kwa__dark { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; min-height: 60vh; border-radius: 6px; background: #07080a; color: #6b6963; text-align: center; }
-.kwa__switch { padding: 0; }
-.kwa__plate { display: grid; place-items: center; width: 92px; height: 132px; border-radius: 12px; background: linear-gradient(160deg, #e9e6df, #bdb9b0); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4), 0 14px 40px rgba(0, 0, 0, 0.6), inset 0 1px 0 #fff; transition: box-shadow 0.3s; }
-.kwa__rocker { width: 40px; height: 74px; border-radius: 6px; background: linear-gradient(#f6f4ef 0 50%, #d8d4ca 50%); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18), 0 2px 0 rgba(0, 0, 0, 0.25); }
-.kwa__switch:hover .kwa__plate { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4), 0 0 60px rgba(232, 178, 26, 0.35), inset 0 1px 0 #fff; }
-.kwa__hint { animation: blink 1.4s steps(2) infinite; color: var(--gold); }
-.kwa.is-on { animation: lightson 0.9s steps(1) both; }
-@keyframes lightson { 0% { opacity: 0.2; } 8% { opacity: 1; } 14% { opacity: 0.4; } 22% { opacity: 1; } }
-.kwa__head { display: flex; flex-direction: column; gap: 18px; padding-bottom: 30px; border-bottom: 1px solid var(--line-2); }
-.kwa__stamp { color: var(--hot); }
-.kwa__title { font-size: clamp(2.4rem, 5.6vw, 4.6rem); line-height: 0.95; letter-spacing: -0.055em; font-weight: 500; min-height: 1.95em; }
-.kwa__caret { display: inline-block; width: 0.08em; height: 0.82em; margin-left: 0.06em; background: var(--gold); vertical-align: -0.06em; animation: blink 0.9s steps(2) infinite; }
-.kwa__counters { display: grid; grid-template-columns: repeat(3, 1fr); margin: 28px 0; border-top: 1px solid var(--line-2); border-left: 1px solid var(--line); }
-.kwa__counters > div { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.kwa__counters b { font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 500; letter-spacing: -0.06em; line-height: 1; font-variant-numeric: tabular-nums; }
-.kwa__counters > div:nth-child(2) b { color: var(--hot); }
-.kwa__counters span { font: 0.64rem var(--mono); text-transform: uppercase; color: var(--fg-m); }
-.kwa__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
-.kwa__aside { position: sticky; bottom: 16px; padding: 14px; background: var(--paper-2); border-radius: 6px; }
-.kwa__pays { margin-top: 8px; color: var(--fg-m); text-transform: none; font-size: 0.7rem; line-height: 1.5; }
-.kwa__all { margin-top: 16px; }
-.kmap { width: 100%; height: auto; }
-.kmap circle { fill: var(--fg); opacity: 0.16; transition: r 0.4s var(--ease), opacity 0.4s, fill 0.4s; }
-.kmap circle.is-on { fill: var(--gold); opacity: 1; }
-.kt { font-size: 1rem; }
-.kt__kids { margin-left: 10px; padding-left: 16px; border-left: 1px solid var(--line-2); }
-.kt__node { padding: 2px 0; }
-.kt__btn { display: flex; align-items: baseline; gap: 10px; width: 100%; padding: 8px 4px; text-align: left; border-radius: 4px; transition: background 0.15s; }
-.kt__btn:hover:not(:disabled) { background: var(--paper-2); }
-.kt__btn:disabled { cursor: default; }
-.kt__sign { display: grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--rule-2); font-size: 0.85rem; line-height: 1; translate: 0 3px; }
-.kt__node.is-open > .kt__btn .kt__sign { background: var(--gold); color: var(--ink); box-shadow: none; }
-.kt__t { font-weight: 600; letter-spacing: -0.01em; }
-.kt__n { margin-left: auto; color: var(--fg-m); }
-.kt__body { padding: 0 4px 8px 34px; animation: swap 0.3s var(--ease) both; }
-.kt__body > p { margin-bottom: 10px; color: var(--fg-2); font-size: 0.98rem; line-height: 1.6; }
-.kt__meta { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; text-transform: none; }
-.kt__pays, .kt__metier { padding: 2px 8px; border-radius: 99px; font-size: 0.66rem; }
-.kt__pays { background: color-mix(in srgb, var(--gold) 30%, transparent); }
-.kt__metier { box-shadow: inset 0 0 0 1px var(--rule-2); color: var(--fg-2); }
-.kwa__end { margin-top: 50px; padding-top: 30px; border-top: 1px solid var(--line-2); }
-.kwa__end h2 { font-size: clamp(1.8rem, 3.4vw, 2.8rem); letter-spacing: -0.05em; margin-bottom: 20px; }
-.kwa__end > p { margin-bottom: 18px; }
-.kwa__end a { color: var(--hot); text-decoration: underline; text-underline-offset: 3px; }
-.kwa__quote { margin: 28px 0; padding: 4px 0 4px 22px; border-left: 4px solid var(--gold); font-size: var(--fs-lead); line-height: 1.4; letter-spacing: -0.02em; font-weight: 500; }
-.article .xt-small, .kwa .xt-small { font-size: 0.82rem; color: var(--fg-m); }
-@media (min-width: 1200px) {
-  .article:has(.kwa) { max-width: 1100px; }
-  .kwa__grid { grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr); align-items: start; }
-  .kwa__aside { top: calc(var(--header-h) + 20px); bottom: auto; }
-  .kwa__head, .kwa__end { max-width: 760px; }
-}
+.article .xt-small { font-size: 0.82rem; color: var(--fg-m); }
 
 /* ════════ CV à la carte ════════ */
 .cvpage__actions { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; justify-content: space-between; padding-bottom: 34px; }

@@ -227,7 +227,7 @@ export const en: Record<string, string> = {
   "Lecture et guitare": "Reading and guitar",
   "Une analyse, un récit, un quiz et une carte : quatre façons de regarder l'énergie, toutes interactives.": "An analysis, a story, a quiz and a map: four ways of looking at energy, all interactive.",
   "L'impact de l'énergie sur le vivant": "The impact of energy on living things",
-  "Je suis un kilowattheure": "I, Kilowatt-hour",
+  "Je suis un kWh": "I am a kWh",
   "Quel type d’énergie êtes-vous ?": "What kind of energy are you?",
   "Dix petites situations du quotidien, un mix qui vous ressemble, et un chiffre sourcé à chaque réponse.": "Ten small everyday situations, an energy mix that looks like you, and a sourced figure with every answer.",
   "Faire le test": "Take the test",
