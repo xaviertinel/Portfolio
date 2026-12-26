@@ -30,7 +30,7 @@ export function KwhPreview() {
         <span className="kwp__txt">
           <span className="kwp__l">
             <h2 className="kwp__t">Je suis un kWh.</h2>
-            <span className="kwp__s">Vous m’avez payé vingt centimes sans me voir passer. Dépliez mon histoire : 56 pays et 158 métiers pour allumer votre lampe.</span>
+            <span className="kwp__s">Vous m’avez payé vingt centimes sans me voir passer. Dépliez mon histoire : il a fallu toute la Terre pour allumer votre lampe.</span>
           </span>
           <span className="kwp__go">Allumer la lumière <i aria-hidden="true">→</i></span>
         </span>
