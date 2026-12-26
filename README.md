@@ -1,40 +1,39 @@
-# Portfolio — Xavier Tinel
+# Portfolio de Xavier Tinel
 
-Site portfolio personnel. Construit avec **Vite + React + TypeScript**.
+Site interactif sur l'énergie et les données : des projets avec une démo à manipuler, des articles, des outils gratuits et un jeu de maths.
 
-## Développement
+**[Voir le site](https://xaviertinel.github.io/Portfolio/)**
+
+## Quelques projets
+
+| Projet | Démo |
+|---|---|
+| [Maintenance nucléaire](https://xaviertinel.github.io/Portfolio/projets/edf-maintenance-cnpe), EDF | Dix-huit centrales, une leçon de data visualisation pour chacune |
+| [Prédire le vent](https://xaviertinel.github.io/Portfolio/projets/edf-ps-prediction-eolien), EDF Renouvelables | Des modèles entraînés en direct dans le navigateur |
+| [Mobilité électrique](https://xaviertinel.github.io/Portfolio/projets/enedis-veille-mobilite), Enedis | Cinq expérimentations publiques : marché ou raté ? |
+| [Math Rush](https://xaviertinel.github.io/Portfolio/projets/mathware) | Des mini-jeux de maths de quelques secondes |
+
+Les démos utilisent des données publiques, citées, ou fictives, signalées comme telles.
+
+## Technique
+
+Vite, React, TypeScript, GSAP et Lenis.
 
 ```bash
 npm install
-npm run dev
+npm run dev        # http://localhost:5173
+npm run build      # vérifie les types et génère dist/
 ```
 
-Le site est servi sur http://localhost:5173
-
-## Build de production
-
-```bash
-npm run build      # génère dist/
-npm run preview    # prévisualise le build
-```
+- `src/data/projects.ts` : les projets
+- `src/data/site.ts` : les textes et les liens
+- `src/demos/` : les démos interactives
+- `src/resources/` : les outils gratuits
 
 ## Publication
 
-Le site est hébergé sur **Cloudflare Pages**, branché sur ce repo :
-chaque push sur `main` déclenche un build (`npm run build`, sortie `dist/`)
-et met le site en ligne. Aucun script de déploiement à lancer.
+Le site est sur GitHub Pages, branche `gh-pages` :
 
-## Ajouter un projet
-
-Tout se passe dans **`src/data/projects.ts`**. Duplique un bloc dans le tableau
-`projects`, change les valeurs, sauvegarde — la grille se met à jour toute seule.
-
-Champs disponibles : `slug`, `title`, `tagline`, `description`, `tags`, `year`,
-et en option `liveUrl`, `repoUrl`, `image`, `featured`.
-
-Pour une image, place-la dans `public/projects/` et renseigne
-`image: "/projects/mon-image.png"`.
-
-## Infos personnelles
-
-Nom, rôle, email et liens sociaux sont dans **`src/data/site.ts`**.
+```bash
+sh scripts-deploy-ghpages.sh "message"
+```
