@@ -149,6 +149,7 @@ footer ul{margin:8px 0;padding-left:20px}
 
 /* la salle, au debut et a la fin */
 .salle{position:fixed;inset:0;z-index:50;background:#070809;display:grid;place-items:center;padding:24px;transition:opacity 1s ease,visibility 1s}
+.direct .salle,.direct .page,.direct .apparait{transition:none!important}
 body:not(.eteint) .salle{opacity:0;visibility:hidden;pointer-events:none}
 .salle{cursor:pointer}
 .interrupteur{background:none;border:0;padding:0;cursor:pointer;perspective:1100px;line-height:0;filter:drop-shadow(0 30px 55px rgba(0,0,0,.75));transition:filter .5s ease}
@@ -211,6 +212,7 @@ body:not(.eteint) .salle{opacity:0;visibility:hidden;pointer-events:none}
 </style>
 </head>
 <body class="eteint">
+<script>if(new URLSearchParams(location.search).has("portfolio")&&parent!==window)document.body.className="direct"</script>
 
 <div class="salle" id="salle">
   <button class="interrupteur" id="bouton" aria-label="Allumer la lumière"><span class="plaque"><span class="cadre"><span class="bascule"></span></span></span></button>
@@ -501,7 +503,7 @@ function rendre(id,niv,parent,chap){
   return li;
 }
 const hautLibre=()=>{const m=innerWidth<861?document.querySelector(".tableau"):document.querySelector(".barre");return m.offsetHeight+18};
-function montrer(o,force){const y=o.li.getBoundingClientRect().top;if(force||y<hautLibre()||y>innerHeight*.62)scrollTo({top:scrollY+y-hautLibre()-(force?0:innerHeight*.12),behavior:sobre?"auto":"smooth"})}
+function montrer(o,force){let y=-scrollY;for(let e=o.li;e;e=e.offsetParent)y+=e.offsetTop;if(force||y<hautLibre()||y>innerHeight*.62)scrollTo({top:scrollY+y-hautLibre()-(force?0:innerHeight*.12),behavior:sobre?"auto":"smooth"})}
 const CLE="kwh:lecture:3",lire=()=>{try{return JSON.parse(localStorage.getItem(CLE))}catch{return null}},noter=o=>{if(o.niv)try{localStorage.setItem(CLE,JSON.stringify({d:o.id,o:tous.filter(x=>x.ouvert).map(x=>x.id)}))}catch{}};
 let retour=[];
 function aller(o,de){for(let x=o;x;x=x.parent)poser(x,true);maj();noter(o);montrer(o,true);
@@ -545,7 +547,7 @@ function construire(){
   poser(tous[0],true);maj();
   const m=lire(),d=m&&tous.find(x=>x.id===m.d);
   if(d&&d.niv){const b=$("reprendre");b.hidden=false;b.textContent=typo("Reprendre ma lecture : "+vars(d.n.t));
-    b.onclick=()=>{tous.forEach(o=>{if(m.o.includes(o.id))poser(o,true)});aller(d);b.hidden=true}}
+    b.onclick=()=>{b.hidden=true;tous.forEach(o=>{if(m.o.includes(o.id))poser(o,true)});aller(d)}}
 }
 let rq=0;
 addEventListener("scroll",()=>{if(tous.length){cancelAnimationFrame(rq);rq=requestAnimationFrame(ici)}},{passive:true});
@@ -587,7 +589,7 @@ if(new URLSearchParams(location.search).has("portfolio")&&parent!==window){
   const f=()=>parent.postMessage({type:"article:close"},location.origin);
   document.querySelectorAll("[data-fermer]").forEach(b=>b.addEventListener("click",f));
   addEventListener("keydown",e=>{if(e.key==="Escape"){f()}});
-  allumer(true);
+  allumer(true);requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.remove("direct")));
 }
 })();
 
