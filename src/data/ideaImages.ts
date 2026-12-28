@@ -5,7 +5,7 @@ export type Collection = { id: string; name: string; by: string; url: string; wo
 
 export const COLLECTIONS: Collection[] = [
   { id: 'met', name: 'Metropolitan Museum', by: 'du Metropolitan Museum de New York', url: 'https://www.metmuseum.org/art/collection/search?showOnly=openAccess',
-    works: { jeu: 'Les joueurs de cartes, Paul Cézanne', outil: 'Armure pour homme et cheval', article: 'Le cœur des Andes, Frederic Edwin Church', projet: 'La moisson, Pieter Bruegel', defi: 'Washington traversant le Delaware, Emanuel Leutze', betise: 'Hippopotame, Égypte ancienne' }, pos: { outil: '20% 50%', projet: '70% 60%' } },
+    works: { jeu: 'Les joueurs de cartes, Paul Cézanne', outil: 'Violon, Antonio Stradivari, 1693', article: 'Le cœur des Andes, Frederic Edwin Church', projet: 'La moisson, Pieter Bruegel', defi: 'Washington traversant le Delaware, Emanuel Leutze', betise: 'Hippopotame, Égypte ancienne' }, pos: { projet: '70% 60%' } },
   { id: 'rijks', name: 'Rijksmuseum', by: 'du Rijksmuseum d’Amsterdam', url: 'https://www.rijksmuseum.nl/en/collection',
     works: { jeu: 'Paysage d’hiver aux patineurs, Hendrick Avercamp', outil: 'La laitière, Johannes Vermeer', article: 'La femme en bleu lisant une lettre, Johannes Vermeer', projet: 'Le moulin de Wijk, Jacob van Ruisdael', defi: 'Le coup de vent, Willem van de Velde', betise: 'Le cygne menacé, Jan Asselijn' }, pos: { article: '50% 40%', outil: '50% 35%', projet: '75% 50%' } },
   { id: 'nga', name: 'National Gallery', by: 'de la National Gallery de Washington', url: 'https://www.nga.gov/open-access-images.html',

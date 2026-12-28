@@ -265,7 +265,7 @@ export const enRetours: Record<string, string> = {
   "Les joueurs de cartes, Paul Cézanne": "The Card Players, Paul Cézanne",
   "Images tirées": "Images from",
   "du Metropolitan Museum de New York": "the Metropolitan Museum, New York",
-  "Armure pour homme et cheval": "Armour for man and horse",
+  "Violon, Antonio Stradivari, 1693": "Violin, Antonio Stradivari, 1693",
   "Le cœur des Andes, Frederic Edwin Church": "Heart of the Andes, Frederic Edwin Church",
   "La moisson, Pieter Bruegel": "The Harvesters, Pieter Bruegel",
   "Washington traversant le Delaware, Emanuel Leutze": "Washington Crossing the Delaware, Emanuel Leutze",
