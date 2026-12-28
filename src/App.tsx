@@ -62,7 +62,7 @@ export default function App() {
         <a className="skip" href="#contenu">Aller au contenu</a>
         <Header />
         <Curtain key={`c-${pathname}`} label={labelFor(pathname)} />
-        <main id="contenu" key={pathname}>
+        <main id="contenu" tabIndex={-1} key={pathname}>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/projets" element={<Work />} />
