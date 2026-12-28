@@ -1,0 +1,326 @@
+﻿annee;region;parc_installe_eolien;parc_installe_solaire
+2025;Centre-Val de Loire;1817.0;1919.0
+2025;Bourgogne-Franche-Comté;1193.0;1608.0
+2025;Bretagne;1983.0;1061.0
+2025;Provence-Alpes-Côte d'Azur;122.0;2849.0
+2025;Grand Est;5166.0;2602.0
+2025;Pays de la Loire;2350.0;2160.0
+2025;Auvergne-Rhône-Alpes;785.0;3836.0
+2025;Corse;30.0;277.0
+2025;Normandie;1665.0;620.0
+2025;Nouvelle-Aquitaine;2152.0;6782.0
+2025;Occitanie;1793.0;5147.0
+2025;Île-de-France;140.0;523.0
+2025;Hauts-de-France;6594.0;1052.0
+2024;Bourgogne-Franche-Comté;1179.0;1225.0
+2024;Grand Est;5002.0;1969.0
+2024;Occitanie;1743.0;4440.0
+2024;Hauts-de-France;6340.0;782.0
+2024;Île-de-France;146.0;420.0
+2024;Bretagne;1909.0;794.0
+2024;Normandie;1576.0;439.0
+2024;Nouvelle-Aquitaine;2082.0;5610.0
+2024;Provence-Alpes-Côte d'Azur;118.0;2579.0
+2024;Corse;30.0;251.0
+2024;Centre-Val de Loire;1738.0;1351.0
+2024;Pays de la Loire;1897.0;1644.0
+2024;Auvergne-Rhône-Alpes;732.0;2993.0
+2023;Pays de la Loire;1821.0;1243.0
+2023;Nouvelle-Aquitaine;1864.0;4546.0
+2023;Île-de-France;146.0;331.0
+2023;Hauts-de-France;6068.0;567.0
+2023;Grand Est;4707.0;1494.0
+2023;Auvergne-Rhône-Alpes;742.0;2294.0
+2023;Provence-Alpes-Côte d'Azur;97.0;2257.0
+2023;Corse;18.0;230.0
+2023;Centre-Val de Loire;1639.0;1010.0
+2023;Occitanie;1682.0;3684.0
+2023;Bourgogne-Franche-Comté;1147.0;831.0
+2023;Normandie;1288.0;335.0
+2023;Bretagne;1471.0;583.0
+2022;Grand Est;4538.0;1174.0
+2022;Corse;18.0;218.0
+2022;Bourgogne-Franche-Comté;1028.0;641.0
+2022;Bretagne;1290.0;419.0
+2022;Île-de-France;146.0;260.0
+2022;Centre-Val de Loire;1545.0;796.0
+2022;Hauts-de-France;5705.0;439.0
+2022;Occitanie;1639.0;3170.0
+2022;Auvergne-Rhône-Alpes;710.0;1869.0
+2022;Provence-Alpes-Côte d'Azur;97.0;1947.0
+2022;Normandie;997.0;269.0
+2022;Pays de la Loire;1726.0;931.0
+2022;Nouvelle-Aquitaine;1616.0;3928.0
+2021;Occitanie;1553.0;2633.0
+2021;Corse;18.0;152.0
+2021;Île-de-France;127.0;189.0
+2021;Centre-Val de Loire;1419.0;670.0
+2021;Grand Est;4180.0;928.0
+2021;Nouvelle-Aquitaine;1312.0;3288.0
+2021;Bourgogne-Franche-Comté;954.0;463.0
+2021;Hauts-de-France;5247.0;335.0
+2021;Bretagne;1136.0;304.0
+2021;Normandie;927.0;230.0
+2021;Pays de la Loire;1150.0;760.0
+2021;Auvergne-Rhône-Alpes;713.0;1482.0
+2021;Provence-Alpes-Côte d'Azur;97.0;1653.0
+2020;Bretagne;1054.0;256.0
+2020;Corse;18.0;152.0
+2020;Centre-Val de Loire;1294.0;379.0
+2020;Hauts-de-France;4912.0;195.0
+2020;Grand Est;3863.0;618.0
+2020;Provence-Alpes-Côte d'Azur;97.0;1433.0
+2020;Île-de-France;106.0;154.0
+2020;Nouvelle-Aquitaine;1165.0;2663.0
+2020;Auvergne-Rhône-Alpes;576.0;1198.0
+2020;Bourgogne-Franche-Comté;879.0;332.0
+2020;Normandie;859.0;191.0
+2020;Pays de la Loire;1071.0;617.0
+2020;Occitanie;1656.0;2166.0
+2019;Centre-Val de Loire;1255.0;321.0
+2019;Grand Est;3603.0;551.0
+2019;Provence-Alpes-Côte d'Azur;48.0;1335.0
+2019;Bretagne;1045.0;237.0
+2019;Nouvelle-Aquitaine;1039.0;2468.0
+2019;Corse;18.0;152.0
+2019;Normandie;836.0;179.0
+2019;Auvergne-Rhône-Alpes;552.0;1066.0
+2019;Île-de-France;89.0;119.0
+2019;Bourgogne-Franche-Comté;808.0;294.0
+2019;Hauts-de-France;4523.0;172.0
+2019;Pays de la Loire;1012.0;556.0
+2019;Occitanie;1630.0;2030.0
+2018;Centre-Val de Loire;1134.0;271.0
+2018;Grand Est;3383.0;493.0
+2018;Occitanie;1518.0;1834.0
+2018;Provence-Alpes-Côte d'Azur;48.0;1224.0
+2018;Hauts-de-France;3945.0;160.0
+2018;Auvergne-Rhône-Alpes;552.0;939.0
+2018;Île-de-France;70.0;96.0
+2018;Nouvelle-Aquitaine;945.0;2245.0
+2018;Corse;18.0;152.0
+2018;Bourgogne-Franche-Comté;708.0;271.0
+2018;Normandie;822.0;154.0
+2018;Pays de la Loire;911.0;497.0
+2018;Bretagne;1014.0;221.0
+2017;Île-de-France;70.0;87.0
+2017;Centre-Val de Loire;1017.0;238.0
+2017;Hauts-de-France;3345.0;136.0
+2017;Corse;18.0;134.0
+2017;Grand Est;3100.0;469.0
+2017;Nouvelle-Aquitaine;856.0;2030.0
+2017;Bourgogne-Franche-Comté;640.0;241.0
+2017;Normandie;725.0;132.0
+2017;Occitanie;1398.0;1618.0
+2017;Auvergne-Rhône-Alpes;500.0;776.0
+2017;Pays de la Loire;822.0;464.0
+2017;Bretagne;967.0;206.0
+2017;Provence-Alpes-Côte d'Azur;50.0;1111.0
+2016;Pays de la Loire;733.0;414.0
+2016;Bretagne;913.0;192.0
+2016;Provence-Alpes-Côte d'Azur;50.0;945.0
+2016;Corse;18.0;116.0
+2016;Île-de-France;43.0;85.0
+2016;Hauts-de-France;2762.0;130.0
+2016;Grand Est;2877.0;446.0
+2016;Bourgogne-Franche-Comté;511.0;196.0
+2016;Normandie;643.0;123.0
+2016;Nouvelle-Aquitaine;688.0;1739.0
+2016;Centre-Val de Loire;950.0;218.0
+2016;Occitanie;1164.0;1481.0
+2016;Auvergne-Rhône-Alpes;443.0;703.0
+2015;Bourgogne-Franche-Comté;379.0;188.0
+2015;Hauts-de-France;2321.0;125.0
+2015;Corse;18.0;110.0
+2015;Grand Est;2580.0;439.0
+2015;Pays de la Loire;631.0;380.0
+2015;Occitanie;1037.0;1283.0
+2015;Île-de-France;43.0;79.0
+2015;Centre-Val de Loire;876.0;199.0
+2015;Nouvelle-Aquitaine;555.0;1594.0
+2015;Auvergne-Rhône-Alpes;402.0;645.0
+2015;Normandie;567.0;116.0
+2015;Bretagne;854.0;179.0
+2015;Provence-Alpes-Côte d'Azur;50.0;870.0
+2014;Normandie;520.0;110.0
+2014;Nouvelle-Aquitaine;483.0;1139.0
+2014;Occitanie;934.0;1119.0
+2014;Provence-Alpes-Côte d'Azur;47.0;767.0
+2014;Hauts-de-France;2015.0;120.0
+2014;Grand Est;2353.0;427.0
+2014;Corse;18.0;102.0
+2014;Bourgogne-Franche-Comté;291.0;172.0
+2014;Bretagne;826.0;168.0
+2014;Île-de-France;19.0;75.0
+2014;Pays de la Loire;578.0;351.0
+2014;Auvergne-Rhône-Alpes;376.0;581.0
+2014;Centre-Val de Loire;844.0;171.0
+2013;Auvergne-Rhône-Alpes;357.0;474.0
+2013;Nouvelle-Aquitaine;385.0;777.0
+2013;Île-de-France;19.0;67.0
+2013;Corse;18.0;93.0
+2013;Grand Est;2012.0;398.0
+2013;Hauts-de-France;1682.0;112.0
+2013;Bretagne;782.0;150.0
+2013;Provence-Alpes-Côte d'Azur;45.0;664.0
+2013;Centre-Val de Loire;781.0;155.0
+2013;Occitanie;877.0;932.0
+2013;Normandie;472.0;101.0
+2013;Bourgogne-Franche-Comté;180.0;154.0
+2013;Pays de la Loire;547.0;291.0
+2012;Corse;18.0;83.0
+2012;Île-de-France;19.0;61.0
+2012;Auvergne-Rhône-Alpes;357.0;410.0
+2012;Nouvelle-Aquitaine;343.0;669.0
+2012;Grand Est;1840.0;369.0
+2012;Bourgogne-Franche-Comté;168.0;129.0
+2012;Bretagne;750.0;133.0
+2012;Centre-Val de Loire;703.0;141.0
+2012;Hauts-de-France;1497.0;104.0
+2012;Pays de la Loire;482.0;260.0
+2012;Occitanie;857.0;751.0
+2012;Normandie;455.0;87.0
+2012;Provence-Alpes-Côte d'Azur;47.0;530.0
+2011;Auvergne-Rhône-Alpes;334.0;298.0
+2011;Corse;18.0;61.0
+2011;Nouvelle-Aquitaine;298.0;446.0
+2011;Centre-Val de Loire;665.0;63.0
+2011;Normandie;431.0;61.0
+2011;Occitanie;812.0;548.0
+2011;Île-de-France;19.0;49.0
+2011;Bourgogne-Franche-Comté;122.0;68.0
+2011;Pays de la Loire;416.0;212.0
+2011;Hauts-de-France;1275.0;66.0
+2011;Bretagne;678.0;112.0
+2011;Provence-Alpes-Côte d'Azur;47.0;378.0
+2011;Grand Est;1600.0;223.0
+2010;Bourgogne-Franche-Comté;92.0;30.0
+2010;Hauts-de-France;1134.0;30.0
+2010;Bretagne;649.0;47.0
+2010;Nouvelle-Aquitaine;165.0;137.0
+2010;Centre-Val de Loire;564.0;20.0
+2010;Île-de-France;0.0;16.0
+2010;Provence-Alpes-Côte d'Azur;45.0;121.0
+2010;Grand Est;1363.0;66.0
+2010;Pays de la Loire;384.0;95.0
+2010;Occitanie;725.0;166.0
+2010;Normandie;341.0;17.0
+2010;Corse;18.0;11.0
+2010;Auvergne-Rhône-Alpes;280.0;116.0
+2009;Auvergne-Rhône-Alpes;271.0;23.0
+2009;Bourgogne-Franche-Comté;80.0;7.0
+2009;Nouvelle-Aquitaine;105.0;16.0
+2009;Pays de la Loire;260.0;28.0
+2009;Provence-Alpes-Côte d'Azur;45.0;29.0
+2009;Occitanie;699.0;50.0
+2009;Corse;18.0;0.2
+2009;Hauts-de-France;979.0;6.0
+2009;Grand Est;890.0;15.0
+2009;Centre-Val de Loire;492.0;3.0
+2009;Normandie;271.0;2.0
+2009;Bretagne;462.0;11.0
+2009;Île-de-France;0.1;4.0
+2008;Centre-Val de Loire;367.0;1.0
+2008;Bretagne;361.0;3.0
+2008;Corse;18.0;0.1
+2008;Hauts-de-France;642.0;2.0
+2008;Normandie;175.0;0.5
+2008;Auvergne-Rhône-Alpes;209.0;11.0
+2008;Nouvelle-Aquitaine;73.0;4.0
+2008;Grand Est;611.0;3.0
+2008;Provence-Alpes-Côte d'Azur;40.0;4.0
+2008;Pays de la Loire;179.0;11.0
+2008;Bourgogne-Franche-Comté;80.0;2.0
+2008;Occitanie;572.0;19.0
+2008;Île-de-France;;1.0
+2007;Bourgogne-Franche-Comté;30.0;0.5
+2007;Corse;18.0;0.1
+2007;Provence-Alpes-Côte d'Azur;32.0;0.4
+2007;Nouvelle-Aquitaine;30.0;0.6
+2007;Occitanie;352.0;0.8
+2007;Île-de-France;7.0;0.5
+2007;Grand Est;438.0;0.4
+2007;Bretagne;267.0;0.2
+2007;Normandie;143.0;
+2007;Hauts-de-France;381.0;0.1
+2007;Centre-Val de Loire;315.0;0.3
+2007;Auvergne-Rhône-Alpes;162.0;2.0
+2007;Pays de la Loire;133.0;1.0
+2006;Auvergne-Rhône-Alpes;131.0;1.0
+2006;Bourgogne-Franche-Comté;;0.4
+2006;Normandie;75.0;
+2006;Hauts-de-France;223.0;0.1
+2006;Grand Est;225.0;0.2
+2006;Centre-Val de Loire;272.0;0.2
+2006;Île-de-France;0.1;
+2006;Occitanie;286.0;0.3
+2006;Corse;18.0;
+2006;Bretagne;191.0;0.1
+2006;Pays de la Loire;49.0;0.6
+2006;Nouvelle-Aquitaine;18.0;0.3
+2006;Provence-Alpes-Côte d'Azur;32.0;0.3
+2005;Nouvelle-Aquitaine;21.0;
+2005;Pays de la Loire;21.0;
+2005;Provence-Alpes-Côte d'Azur;22.0;
+2005;Corse;18.0;
+2005;Hauts-de-France;111.0;
+2005;Normandie;35.0;
+2005;Bourgogne-Franche-Comté;;
+2005;Auvergne-Rhône-Alpes;97.0;
+2005;Occitanie;187.0;
+2005;Centre-Val de Loire;23.0;
+2005;Île-de-France;9.0;
+2005;Grand Est;134.0;
+2005;Bretagne;89.0;
+2004;Corse;18.0;
+2004;Provence-Alpes-Côte d'Azur;0.9;
+2004;Grand Est;2.0;
+2004;Île-de-France;;
+2004;Pays de la Loire;20.0;
+2004;Hauts-de-France;86.0;
+2004;Occitanie;143.0;
+2004;Centre-Val de Loire;;
+2004;Nouvelle-Aquitaine;18.0;
+2004;Auvergne-Rhône-Alpes;4.0;
+2004;Bourgogne-Franche-Comté;;
+2004;Normandie;8.0;
+2004;Bretagne;40.0;
+2003;Occitanie;127.0;
+2003;Pays de la Loire;20.0;
+2003;Bretagne;22.0;
+2003;Centre-Val de Loire;;
+2003;Grand Est;2.0;
+2003;Provence-Alpes-Côte d'Azur;0.9;
+2003;Corse;18.0;
+2003;Normandie;0.2;
+2003;Auvergne-Rhône-Alpes;4.0;
+2003;Nouvelle-Aquitaine;;
+2003;Île-de-France;;
+2003;Hauts-de-France;27.0;
+2003;Bourgogne-Franche-Comté;;
+2002;Île-de-France;;
+2002;Normandie;0.2;
+2002;Bretagne;14.0;
+2002;Centre-Val de Loire;;
+2002;Bourgogne-Franche-Comté;;
+2002;Pays de la Loire;;
+2002;Occitanie;88.0;
+2002;Corse;12.0;
+2002;Auvergne-Rhône-Alpes;3.0;
+2002;Nouvelle-Aquitaine;;
+2002;Hauts-de-France;11.0;
+2002;Grand Est;2.0;
+2002;Provence-Alpes-Côte d'Azur;;
+2001;Bourgogne-Franche-Comté;;
+2001;Auvergne-Rhône-Alpes;3.0;
+2001;Grand Est;;
+2001;Occitanie;49.0;
+2001;Hauts-de-France;21.0;
+2001;Nouvelle-Aquitaine;;
+2001;Normandie;;
+2001;Provence-Alpes-Côte d'Azur;;
+2001;Corse;12.0;
+2001;Pays de la Loire;;
+2001;Île-de-France;;
+2001;Bretagne;10.0;
+2001;Centre-Val de Loire;;
