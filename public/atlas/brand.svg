@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 42">
+<defs><clipPath id="a"><circle cx="21" cy="21" r="20"/></clipPath></defs>
+<g clip-path="url(#a)" fill="none" stroke="#122d43" stroke-width="4" transform="rotate(-32 21 21)">
+<path d="M-1 0Q15 12 43 2M-1 7Q15 19 43 9M-1 14Q15 26 43 16M0 21Q15 33 43 23M0 28Q15 40 43 30M0 35Q15 47 43 37"/>
+<path stroke="#00ae92" d="M-1 14Q15 26 43 16M0 21Q15 33 43 23"/></g></svg>

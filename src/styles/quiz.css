@@ -1,0 +1,36 @@
+/* ════════ Quiz « Quel type d'énergie êtes-vous ? » : un mix de douze bandes, puis plein écran ════════ */
+.qz { display: flex; flex-direction: column; width: 100%; height: min(86svh, 860px); min-height: 520px; overflow: hidden; background: #fff; color: #0b1220; text-align: left; cursor: pointer; touch-action: pan-y; }
+.qz__mix { flex: 1; min-height: 0; display: flex; }
+.qz__b { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; transition: flex-grow .8s cubic-bezier(.25, 1, .3, 1); }
+.qz__b.is-on { flex-grow: 7; }
+.qz__b svg { position: absolute; left: clamp(16px, 2.4vw, 36px); top: clamp(16px, 2.4vw, 36px); width: clamp(66px, 10vw, 160px); height: clamp(66px, 10vw, 160px); opacity: 0; transform: translateY(16px) scale(.8); transition: .25s; }
+.qz__b b { position: absolute; left: clamp(16px, 2.4vw, 36px); bottom: clamp(14px, 2vw, 28px); font-size: clamp(1.5rem, 3vw, 2.8rem); line-height: 1; letter-spacing: -.045em; font-weight: 600; white-space: nowrap; opacity: 0; transition: opacity .2s; }
+.qz__b.is-on svg { opacity: 1; transform: none; transition: .5s .24s cubic-bezier(.3, 1.5, .5, 1); }
+.qz__b.is-on b { opacity: 1; transition: opacity .35s .32s; }
+.qz__txt { flex: none; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px 48px; padding: clamp(22px, 2.8vw, 44px) clamp(22px, 4.6vw, 72px) clamp(24px, 3.2vw, 50px); }
+.qz__l, .qz__r { display: flex; flex-direction: column; align-items: flex-start; }
+.qz__r { flex: none; }
+.qz__t { margin: 0; max-width: 12em; font-size: clamp(2.4rem, 5.4vw, 5.4rem); line-height: .96; letter-spacing: -.05em; font-weight: 500; text-wrap: balance; }
+.qz__s { margin-top: 16px; max-width: 46ch; font-size: clamp(1.02rem, 1.3vw, 1.25rem); line-height: 1.4; color: #4a5363; }
+.qz__go { display: inline-flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 26px; border-radius: 10px; background: #0b1220; color: #fff; font-weight: 600; font-size: 1.08rem; white-space: nowrap; }
+.qz__go i { font-style: normal; transition: transform .25s var(--ease); }
+.qz:hover .qz__go i { transform: translateX(5px); }
+.qz:focus-visible { outline: 3px solid #0b1220; outline-offset: -6px; }
+.article .qz { height: min(70svh, 720px); border-radius: 10px; }
+.article--wide > .qz { max-width: none; }
+@media (max-width: 720px) {
+  .qz { height: calc(100svh - var(--header-h)); max-height: 760px; }
+  .qz__b.is-on { flex-grow: 11; }
+  .qz__b b { width: 8.4rem; white-space: normal; }
+  .qz__txt { flex-direction: column; align-items: stretch; gap: 20px; padding-bottom: 26px; }
+  .qz__go { justify-content: center; align-self: stretch; }
+  .qz__r { align-items: stretch; }
+  .article .qz { width: calc(100% + 2 * var(--pad)); margin-inline: calc(-1 * var(--pad)); border-radius: 0; height: min(80svh, 700px); }
+}
+@media (prefers-reduced-motion: reduce) { .qz__b, .qz__b svg, .qz__b b { transition: none !important; } }
+
+/* Raccourcis dans le hero */
+.hero__pills { display: flex; gap: 8px; }
+.qz-pill__mix { display: flex; width: 36px; height: 36px; overflow: hidden; border-radius: 7px; }
+.qz-pill__mix span { flex: 1; }
+@media (max-width: 1080px) { .hero__pills .viv-pill:not(.qz-pill) { display: none; } }

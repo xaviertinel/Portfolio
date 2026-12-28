@@ -1,0 +1,76 @@
+/* ════════ Article « L'atlas mondial de l'énergie » : grand aperçu, puis l'atlas en plein écran ════════ */
+.atl { position: relative; display: block; width: 100%; height: min(82svh, 820px); min-height: 480px; margin-bottom: clamp(32px, 5vw, 64px); overflow: hidden; border-radius: 0; background: #2b2c30; color: #fff; text-align: left; cursor: pointer; }
+.atl__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 30% 40%; transition: transform 1.2s var(--ease); }
+.atl:hover .atl__img { transform: scale(1.025); }
+.atl__txt { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; padding: clamp(22px, 4.6vw, 72px); background: linear-gradient(20deg, rgb(20 22 26 / .88), rgb(20 22 26 / .3) 50%, transparent 72%); }
+.atl__pin { position: absolute; top: clamp(16px, 2.4vw, 28px); right: clamp(16px, 2.4vw, 28px); display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px 8px 12px; border-radius: 8px; background: rgb(255 255 255 / .9); color: #1d2a33; font: 500 .86rem var(--sans); }
+.atl__pin i { width: 10px; height: 10px; border-radius: 50%; background: #e0592a; box-shadow: 0 0 0 0 rgb(224 89 42 / .5); animation: atl-ping 2s infinite; }
+@keyframes atl-ping { 70% { box-shadow: 0 0 0 10px rgb(224 89 42 / 0); } 100% { box-shadow: 0 0 0 0 rgb(224 89 42 / 0); } }
+.atl__t { margin: 0; max-width: 11em; font-size: clamp(2.4rem, 5.6vw, 5.6rem); line-height: .96; letter-spacing: -.05em; font-weight: 500; text-wrap: balance; color: #fff; }
+.atl__s { margin-top: 16px; max-width: 40ch; font-size: clamp(1.02rem, 1.4vw, 1.3rem); line-height: 1.4; }
+.atl__go { display: inline-flex; align-items: center; gap: 12px; margin-top: 26px; min-height: 56px; padding: 0 26px; border-radius: 10px; background: var(--blue); color: #fff; font-weight: 600; font-size: 1.08rem; }
+.atl__go i { font-style: normal; transition: transform .25s var(--ease); }
+.atl:hover .atl__go i { transform: translateX(5px); }
+.atl:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+@media (max-width: 720px) {
+  .atl { height: 78svh; min-height: 440px; }
+  .atl__img { object-position: 62% 40%; }
+  .atl__pin { left: 16px; right: auto; font-size: .8rem; }
+  .atl__txt { background: linear-gradient(transparent 22%, rgb(20 22 26 / .9) 68%); padding-bottom: 30px; }
+  .atl__go { width: 100%; justify-content: center; }
+}
+
+.atl-ov { position: fixed; inset: 0; z-index: 2000; display: flex; flex-direction: column; background: #2b2c30; animation: atl-in .3s cubic-bezier(.2,.8,.2,1) both; }
+.atl-ov__bar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 44px; padding: 0 8px 0 16px; padding-top: env(safe-area-inset-top); color: #fff; }
+.atl-ov__x { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px; border-radius: 8px; background: rgb(255 255 255 / .1); color: #fff; font: 500 .92rem var(--sans); }
+.atl-ov__x span { font-size: 1.3em; line-height: 1; }
+.atl-ov__x:hover { background: rgb(255 255 255 / .2); }
+.atl-ov iframe { flex: 1; display: block; width: 100%; min-height: 0; border: 0; background: #fff; }
+@keyframes atl-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .atl-ov { animation: none; } .atl__img { transition: none; } .atl__pin i { animation: none; } }
+
+/* ════════ Page Articles : visuels bord à bord, coupe nette, format et durée dans une étiquette ════════ */
+.page--arts { padding-bottom: 0; }
+.page__head--arts { padding-bottom: clamp(20px, 3vw, 40px); }
+/* Pleine largeur ; --in aligne les textes des visuels sur le titre de la page, même au-delà de --max. */
+.arts { --in: max(var(--pad), calc((100% - var(--max)) / 2 + var(--pad))); margin: 0; padding: 0; list-style: none; }
+.arts__item { position: relative; scroll-margin-top: var(--header-h); }
+.arts__meta { position: absolute; z-index: 2; top: clamp(16px, 2.4vw, 28px); left: var(--in); margin: 0; padding: 8px 12px; border-radius: 8px; background: #0c1115; color: #fff; line-height: 1.3; pointer-events: none; }
+.arts .viv, .arts .qz, .arts .atl, .arts .kwp { height: min(82svh, 800px); margin: 0; border-radius: 0; }
+.arts .viv__top { display: none; }
+.arts .viv__txt, .arts .atl__txt, .arts .kwp__txt, .arts .qz__txt { padding-inline: var(--in); }
+.arts .atl__pin { right: var(--in); }
+/* Le quiz s'allonge : l'étiquette a sa place au-dessus des icônes. */
+.arts .qz { height: calc(min(82svh, 800px) + 64px); }
+.arts .qz__b svg { top: 92px; }
+@media (max-width: 720px) {
+  .arts .viv, .arts .qz, .arts .atl, .arts .kwp { width: 100%; margin-inline: 0; height: min(82svh, 720px); }
+  .arts .qz { height: calc(min(82svh, 720px) + 48px); }
+  .arts .atl__pin { top: 60px; left: var(--in); right: auto; }
+}
+
+/* ════════ « Je suis un kilowattheure » : la pièce noire, l'interrupteur, puis le récit en plein écran ════════ */
+.kwp { position: relative; display: flex; flex-direction: column; width: 100%; overflow: hidden; background: #070809; color: #f3f1ec; text-align: left; cursor: pointer; transition: background .5s; }
+.kwp__room { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; }
+/* Le même interrupteur que dans l'article (public/kwh/index.html). */
+.kwp__sw { display: block; line-height: 0; perspective: 1100px; filter: drop-shadow(0 30px 55px rgb(0 0 0 / .75)); transition: filter .5s ease; }
+.kwp__plate { display: block; position: relative; width: 190px; height: 222px; border-radius: 16px; background: radial-gradient(120% 90% at 30% 12%, #f3f1ed 0%, #e4e1db 48%, #d6d2cb 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / .85), inset 0 -1px 0 rgb(0 0 0 / .1); }
+.kwp__frame { position: absolute; left: 24%; right: 24%; top: 23%; bottom: 25%; border-radius: 2px; background: #8e8b85; box-shadow: inset 0 0 0 4px #f5f4f1, inset 0 3px 7px rgb(0 0 0 / .45); }
+.kwp__rocker { position: absolute; inset: 4px; border-radius: 1px; transform-origin: 50% 100%; transform: rotateX(11deg); background: linear-gradient(178deg, #fbfaf8 0%, #efede9 38%, #dcd9d3 100%); box-shadow: 0 10px 14px -6px rgb(0 0 0 / .55), inset 1px 0 0 rgb(255 255 255 / .9), inset -1px 0 0 rgb(0 0 0 / .1); transition: transform .32s cubic-bezier(.2, .9, .3, 1.3), background .4s; }
+.kwp:hover .kwp__rocker { transform: rotateX(7deg); }
+.kwp.is-lit .kwp__rocker { transform: rotateX(-12deg); background: linear-gradient(178deg, #dcd9d3 0%, #efede9 62%, #fbfaf8 100%); }
+.kwp.is-lit .kwp__sw { filter: drop-shadow(0 0 90px rgb(240 190 30 / .42)) drop-shadow(0 26px 46px rgb(0 0 0 / .7)); }
+/* L'article s'ouvre directement allumé, sans passer par un écran noir. */
+.viv-ov:has(iframe[src*="kwh/index.html"]) { background: #e7eaec; }
+.kwp__txt { position: relative; flex: none; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px 48px; padding: clamp(22px, 2.8vw, 44px) clamp(22px, 4.6vw, 72px) clamp(24px, 3.2vw, 50px); }
+.kwp__t { margin: 0; font-size: clamp(2.4rem, 5.4vw, 5.4rem); line-height: .96; letter-spacing: -.05em; font-weight: 500; color: #fff; text-wrap: balance; }
+.kwp__s { display: block; margin-top: 16px; max-width: 46ch; font-size: clamp(1.02rem, 1.3vw, 1.25rem); line-height: 1.4; color: #b9b5ad; }
+.kwp__go { flex: none; display: inline-flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 26px; border-radius: 10px; background: #ffc933; color: #15181b; font-weight: 600; font-size: 1.08rem; white-space: nowrap; }
+.kwp__go i { font-style: normal; transition: transform .25s var(--ease); }
+.kwp:hover .kwp__go i { transform: translateX(5px); }
+.kwp:focus-visible { outline: 3px solid #ffc933; outline-offset: -6px; }
+@media (max-width: 720px) {
+  .kwp__txt { flex-direction: column; align-items: stretch; gap: 20px; padding-bottom: 26px; }
+  .kwp__go { justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) { .kwp, .kwp__sw, .kwp__rocker { transition: none; } }

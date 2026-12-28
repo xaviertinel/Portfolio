@@ -1,0 +1,89 @@
+/* ════════ Hero ════════ */
+.hero {
+  position: relative;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  padding-top: var(--header-h);
+  isolation: isolate;
+}
+.hero__name {
+  font-size: var(--fs-giant);
+  line-height: 0.8;
+  letter-spacing: -0.075em;
+  font-weight: 500;
+  padding-inline: calc(var(--pad) - 0.05em);
+  margin-top: clamp(10px, 2vw, 28px);
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+  /* Bleu du site, légèrement transparent : le nuage se devine à travers. */
+  color: var(--blue);
+  opacity: 0.8;
+}
+html.is-night .hero__name { color: color-mix(in srgb, var(--blue) 62%, #fff); }
+.hero__line { display: block; }
+.hero__line--right { text-align: right; margin-top: -0.04em; }
+/* Étoile de données : un écran de haut, en fond du hero, qui s'efface vers le bas. */
+.hero__starbox { position: absolute; left: 0; top: 0; width: 100%; height: 100vh; z-index: -1; }
+.hero__star { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; outline: none; opacity: 0; transition: opacity 1s ease; -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+.hero__star.on { opacity: 1; }
+.hero__grid { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 0.8s ease; }
+.hero__grid.on { opacity: 1; }
+.hero__star:focus-visible { outline: 2px solid var(--blue); outline-offset: -6px; }
+/* Mobile : le nom, puis tout de suite le choix du parcours, le pitch et les boutons, sans défiler. */
+@media (max-width: 720px) {
+  .hero__name { margin-top: clamp(16px, 5vh, 56px); }
+}
+
+.lbl-short { display: none; }
+@media (max-width: 720px) { .lbl-full { display: none; } .lbl-short { display: inline; } }
+
+/* ════════ Manifeste ════════ */
+.manifesto { padding-top: clamp(90px, 13vw, 200px); }
+.manifesto__text { font-size: clamp(1.9rem, 4.4vw, 4.6rem); line-height: 1.04; letter-spacing: -0.045em; font-weight: 500; max-width: 22ch; }
+.w { display: inline; }
+.w--hot { color: var(--hot); }
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: clamp(70px, 9vw, 140px);
+  border-top: 1px solid var(--rule);
+}
+.kpi { display: flex; flex-direction: column; gap: 12px; padding: 28px 24px 0 0; border-right: 1px solid var(--rule); }
+.kpi + .kpi { padding-left: 24px; }
+.kpi:last-child { border-right: 0; }
+.kpi__v { font-size: clamp(2.8rem, 6vw, 6rem); line-height: 0.9; letter-spacing: -0.06em; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kpi__l { color: var(--fg-2); max-width: 22ch; font-size: var(--fs-small); }
+@media (max-width: 800px) {
+  .kpis { grid-template-columns: 1fr 1fr; }
+  .kpi { padding: 24px 12px 24px 0; border-bottom: 1px solid var(--rule); }
+  .kpi:nth-child(2n) { border-right: 0; }
+  .kpi:nth-child(2n + 1) { padding-left: 0; }
+}
+.star { color: var(--gold); margin: 0 0.4em; }
+
+.rows { border-top: 1px solid var(--rule); }
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  align-items: baseline;
+  gap: 16px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--rule);
+  transition: padding 0.28s var(--ease), color 0.3s;
+}
+.row::before { content: ''; position: absolute; inset: -1px 0 0; background: var(--fg); transform: scaleY(0); transform-origin: bottom; transition: transform 0.28s var(--ease); z-index: -1; }
+.row { isolation: isolate; }
+.row:hover { color: var(--bg); padding-inline: 14px; }
+.row:hover::before { transform: scaleY(1); }
+.row:hover .row__h, .row:hover .row__n, .row:hover .row__by { color: var(--hot); }
+.row__n, .row__h { color: var(--fg-m); }
+.row__t { font-size: clamp(1.1rem, 1.6vw, 1.45rem); letter-spacing: -0.02em; font-weight: 500; }
+.row__by { margin-left: 12px; color: var(--fg-m); }
+.row--ext { grid-template-columns: minmax(180px, 1fr) 2fr auto; }
+.row__d { color: var(--fg-2); font-size: var(--fs-small); }
+.row:hover .row__d { color: inherit; }
+.rows li:first-child .row::before { inset: 0; }
+@media (max-width: 720px) { .row--ext { grid-template-columns: 1fr auto; } .row__d { grid-column: 1 / -1; } }
