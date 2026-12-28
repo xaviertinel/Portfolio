@@ -6,21 +6,22 @@ import { useT } from '../lib/i18n'
 
 type Kind = 'cv' | 'lettre'
 type Side = 'avant' | 'apres'
-const src = (n: string) => `${import.meta.env.BASE_URL}ressources-img/avant-apres/${n}.webp`
+/** Le CV existe en français et en anglais, la lettre en français seulement. */
+const src = (n: string, lang: string) => `${import.meta.env.BASE_URL}ressources-img/avant-apres/${n}${n.startsWith('cv') ? (lang === 'fr' ? '-fr' : '-en') : ''}.webp`
 const ALT = { cv: { avant: 'CV avant : page chargée, formules vagues', apres: 'CV après : une page claire, des faits précis' }, lettre: { avant: 'Lettre avant : page chargée, formules vagues', apres: 'Lettre après : une page claire, des faits précis' } }
 
 const NUMS: Record<Kind, [string, string, string][]> = {
-  cv: [['Colonnes', '2', '1'], ['Qualités sans preuve', '9', '0'], ['Résultats chiffrés', '0', '4'], ['Titre lié au poste', 'Non', 'Oui']],
+  cv: [['Qualités sans preuve', '6', '0'], ['Jauges', '8', '0'], ['Chiffres clés', '0', '4'], ['Métier dit en haut', 'Non', 'Oui']],
   lettre: [['Mots', '253', '181'], ['Formules toutes faites', '12', '0'], ['Faits sur l’employeur', '0', '2'], ['Résultats précis', '0', '3']],
 }
 const TIPS: Record<Kind, { icon: SolarName; t: string; d: string; ex: string }[]> = {
   cv: [
-    { icon: 'target', t: 'Reprenez le titre de l’annonce', d: 'Le recruteur sait tout de suite pourquoi il vous lit.', ex: 'Responsable logistique, stocks et transport' },
-    { icon: 'chart', t: 'Chiffrez vos résultats', d: 'Ce que votre travail a changé, avant ce que vous deviez faire.', ex: 'Écarts de stock divisés par deux' },
-    { icon: 'text', t: 'Parlez comme tout le monde', d: 'La première personne qui vous lit ne fait pas toujours votre métier.', ex: 'Livraisons à l’heure : de 88 à 96 %' },
-    { icon: 'cup', t: 'Prouvez vos compétences', d: 'Une jauge à 90 % ne dit rien. Un exemple, si.', ex: 'Deuxième entrepôt ouvert en cinq mois' },
-    { icon: 'doc', t: 'Restez sur une colonne', d: 'L’œil descend tout droit, les logiciels de tri aussi.', ex: 'Une page, une police, une couleur' },
-    { icon: 'scissors', t: 'Coupez', d: 'Âge, permis, vieux jobs d’été : si ça n’aide pas à décider, ça part.', ex: 'Trois postes, six résultats' },
+    { icon: 'target', t: 'Dites ce que vous faites', d: 'Une phrase tout en haut, sans titre ronflant.', ex: 'Je construis des outils d’IA' },
+    { icon: 'chart', t: 'Chiffrez vos résultats', d: 'Ce que votre travail a changé, avant ce que vous deviez faire.', ex: 'Trois outils utilisés chez des clients' },
+    { icon: 'text', t: 'Parlez comme tout le monde', d: 'La première personne qui vous lit ne fait pas toujours votre métier.', ex: 'Voix et photos font le rapport' },
+    { icon: 'cup', t: 'Prouvez vos compétences', d: 'Une jauge à 90 % ne dit rien. Un exemple, si.', ex: 'Prix d’équipe en 2026' },
+    { icon: 'doc', t: 'Montrez l’essentiel d’abord', d: 'Quatre chiffres et trois exemples se lisent avant tout le reste.', ex: 'Utilisé, ou en déploiement' },
+    { icon: 'scissors', t: 'Coupez', d: 'Âge, permis, vieux jobs d’été : si ça n’aide pas à décider, ça part.', ex: 'Trois outils montrés, pas six' },
   ],
   lettre: [
     { icon: 'user', t: 'Commencez par eux', d: 'La première phrase parle de leur travail, pas de votre candidature.', ex: 'En septembre, vous ouvrez un deuxième entrepôt' },
@@ -40,9 +41,9 @@ const XP: { icon: SolarName; t: string; d: string }[] = [
 
 /* ───────── Le test des 7,4 secondes ───────── */
 const QUIZ: [string, string[], number][] = [
-  ['Quel est son métier ?', ['Vendeuse', 'Responsable logistique', 'Comptable', 'Je ne sais pas'], 1],
-  ['Depuis combien de temps ?', ['Deux ans', 'Quinze ans', 'Huit ans', 'Je ne sais pas'], 2],
-  ['Un résultat concret ?', ['Un entrepôt ouvert en cinq mois', 'Un club relancé', 'Un logiciel créé', 'Je ne sais pas'], 0],
+  ['Que fait-il ?', ['Il vend des logiciels', 'Il construit des outils d’IA', 'Il enseigne les maths', 'Je ne sais pas'], 1],
+  ['Combien d’années de conseil ?', ['Deux ans', 'Dix ans', 'Quatre ans', 'Je ne sais pas'], 2],
+  ['Un résultat concret ?', ['Trois prix en IA', 'Un brevet déposé', 'Une entreprise créée', 'Je ne sais pas'], 0],
 ]
 const SEC = 7.4
 
@@ -54,7 +55,7 @@ function Test() {
   const [pts, setPts] = useState(0)
   const [score, setScore] = useState<Partial<Record<Side, number>>>({})
   const all = score.avant !== undefined && score.apres !== undefined
-  useEffect(() => { for (const s of ['cv-avant', 'cv-apres']) new Image().src = src(s) }, [])
+  useEffect(() => { for (const s of ['cv-avant', 'cv-apres']) new Image().src = src(s, lang) }, [lang])
   useEffect(() => {
     if (st !== 'show') return
     const t0 = performance.now()
@@ -86,7 +87,7 @@ function Test() {
       </div>
       <div className="t7__stage">
         {st === 'show' ? (
-          <><img src={src(`cv-${side}`)} width={1270} height={1796} alt={t('Un CV montré sept secondes')} draggable={false} /><b className="t7__clock" data-no-tr>{sec(left)}</b><i className="t7__bar" style={{ '--p': left / SEC } as CSSProperties} /></>
+          <><img src={src(`cv-${side}`, lang)} width={1270} height={1796} alt={t('Un CV montré sept secondes')} draggable={false} /><b className="t7__clock" data-no-tr>{sec(left)}</b><i className="t7__bar" style={{ '--p': left / SEC } as CSSProperties} /></>
         ) : typeof st === 'number' ? (
           <div className="t7__q" key={st}><small data-no-tr>{st + 1} / 3</small><b>{QUIZ[st][0]}</b>{QUIZ[st][1].map((o, i) => <button key={o} type="button" onClick={() => answer(i)}>{o}</button>)}</div>
         ) : st === 'end' ? (
@@ -101,7 +102,7 @@ function Test() {
 
 /* ───────── Le comparateur ───────── */
 function Slider({ kind, x, setX, onBig }: { kind: Kind; x: number; setX: (n: number) => void; onBig: () => void }) {
-  const { t } = useT()
+  const { t, lang } = useT()
   const box = useRef<HTMLDivElement>(null), from = useRef<{ x: number; moved: boolean } | null>(null)
   const [drag, setDrag] = useState(false)
   const at = (e: PE) => { const r = box.current!.getBoundingClientRect(); return Math.min(100, Math.max(0, (e.clientX - r.left) / r.width * 100)) }
@@ -111,8 +112,8 @@ function Slider({ kind, x, setX, onBig }: { kind: Kind; x: number; setX: (n: num
       onPointerMove={(e) => { const f = from.current; if (!f) return; if (!f.moved && Math.abs(e.clientX - f.x) < 6) return; f.moved = true; setDrag(true); setX(at(e)) }}
       onPointerUp={(e) => { const f = from.current; from.current = null; setDrag(false); if (f && !f.moved) setX(x > 99 ? 0 : x < 1 ? 100 : at(e) < x ? 100 : 0) }}
       onPointerCancel={() => { from.current = null; setDrag(false) }}>
-      <img src={src(`${kind}-apres`)} width={1270} height={1796} alt={t(ALT[kind].apres)} draggable={false} />
-      <img src={src(`${kind}-avant`)} width={1270} height={1796} alt={t(ALT[kind].avant)} draggable={false} className="cmp__old" />
+      <img src={src(`${kind}-apres`, lang)} width={1270} height={1796} alt={t(ALT[kind].apres)} draggable={false} />
+      <img src={src(`${kind}-avant`, lang)} width={1270} height={1796} alt={t(ALT[kind].avant)} draggable={false} className="cmp__old" />
       <span className="cmp__bar" aria-hidden="true"><i><svg viewBox="0 0 22 14" width="22" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M7 1 1 7l6 6M15 1l6 6-6 6" /></svg></i></span>
       <input type="range" min={0} max={100} value={Math.round(x)} onChange={(e) => setX(+e.target.value)} aria-label={t('Comparer avant et après')} />
       <div className="cmp__sides" onPointerDown={(e) => e.stopPropagation()}>
@@ -128,7 +129,7 @@ function Slider({ kind, x, setX, onBig }: { kind: Kind; x: number; setX: (n: num
 
 /** Vue agrandie : deux doigts pour zoomer, un doigt pour se déplacer, la molette sur ordinateur. */
 function Zoom({ kind, side, setSide, close }: { kind: Kind; side: Side; setSide: (s: Side) => void; close: () => void }) {
-  const { t } = useT()
+  const { t, lang } = useT()
   const dlg = useRef<HTMLDialogElement>(null), box = useRef<HTMLDivElement>(null), img = useRef<HTMLImageElement>(null)
   const v = useRef({ s: 1, x: 0, y: 0 }), pts = useRef(new Map<number, { x: number; y: number }>()), tap = useRef(0), still = useRef(true)
   const draw = (soft = false) => {
@@ -168,7 +169,7 @@ function Zoom({ kind, side, setSide, close }: { kind: Kind; side: Side; setSide:
         }}
         onPointerUp={(e) => { pts.current.delete(e.pointerId); if (!still.current) return; const n = performance.now(); if (n - tap.current < 300 && !pts.current.size) { if (v.current.s > 1.2) { v.current = { s: 1, x: 0, y: 0 }; draw(true) } else zoomAt(e.clientX, e.clientY, 2.5, true); tap.current = 0 } else tap.current = n }}
         onPointerCancel={(e) => { pts.current.delete(e.pointerId) }}>
-        <img ref={img} src={src(`${kind}-${side}`)} width={1270} height={1796} alt={t(ALT[kind][side])} draggable={false} />
+        <img ref={img} src={src(`${kind}-${side}`, lang)} width={1270} height={1796} alt={t(ALT[kind][side])} draggable={false} />
       </div>
     </dialog>
   )
@@ -215,7 +216,7 @@ export default function BeforeAfter() {
 
       <Sources>
         <p>Les 7,4 secondes viennent d’une étude de Ladders de 2018, qui a suivi le regard de recruteurs. <a href="https://www.hrdive.com/news/eye-tracking-study-shows-recruiters-look-at-resumes-for-74-seconds/541582/" target="_blank" rel="noreferrer">Le résumé de HR Dive</a></p>
-        <p>La candidate et les entreprises du CV sont inventées. Les conseils croisent mon expérience et les pratiques de recruteurs en ressources humaines.</p>
+        <p>Le CV d’après est le mien. J’ai écrit la version d’avant exprès pour l’exemple. La candidate de la lettre et ses entreprises sont inventées. Les conseils croisent mon expérience et les pratiques de recruteurs en ressources humaines.</p>
         <p>Dans le test, les questions sont les mêmes les deux fois : le second passage est donc un peu plus facile.</p>
       </Sources>
       {big && <Zoom kind={kind} side={side} setSide={setSide} close={() => setBig(false)} />}
