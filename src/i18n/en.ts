@@ -555,4 +555,7 @@ export const en: Record<string, string> = {
   "Se critiquer, refaire, promettre un pourboire.": "Self-critique, redoing, promising a tip.",
   "Jusqu’à 2,6 fois plus cher, sans gain": "Up to 2.6 times the cost, no gain",
   "Résultats presque égaux : regardez le coût": "Results almost equal: look at the cost",
+  'Page bloquée': 'Page blocked',
+  'Vérifiez votre connexion, puis réessayez.': 'Check your connection, then try again.',
+  'Réessayer': 'Try again',
 }

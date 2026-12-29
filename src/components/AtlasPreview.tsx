@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { coarse, lockScroll } from '../lib/motion'
+import { useBackToClose } from '../lib/calque'
 import apercu from '../assets/atlas/ormuz.jpg'
 
 /** Demande le plein écran pendant le clic ; sur téléphone, le calque couvre déjà l'écran. */
@@ -43,6 +44,7 @@ export function AtlasPreview() {
     requestAnimationFrame(() => card.current?.focus({ preventScroll: true }))
   }
   useOverlay(open, close)
+  useBackToClose(open, close)
 
   return (
     <>

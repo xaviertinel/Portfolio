@@ -1,23 +1,22 @@
-import { lazy, Suspense, type CSSProperties, type ReactNode } from 'react'
+import type { CSSProperties } from 'react'
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom'
 import { Reveal, SplitTitle } from '../components/Motion'
 import { Back } from '../components/Back'
 import { ResArt } from '../components/ResArt'
 import { RESOURCE_LIST, SUB_PAGES } from '../data/resources'
 import { Kwh } from '../game/Game'
+import { chargeable, type Chargeable } from '../lib/chargeable'
 
-const Palettes = lazy(() => import('../resources/Palettes'))
-const ChartChooser = lazy(() => import('../resources/ChartChooser'))
-const ModelChooser = lazy(() => import('../resources/ModelChooser'))
-const Prompts = lazy(() => import('../resources/Prompts'))
-const OpenData = lazy(() => import('../resources/OpenData'))
-const BeforeAfter = lazy(() => import('../resources/BeforeAfter'))
-const CardStudio = lazy(() => import('../resources/CardStudio'))
-const CardAlbum = lazy(() => import('../components/CardAlbum'))
-
-const NODES: Record<string, () => ReactNode> = {
-  cartes: () => <CardAlbum />, 'carte-de-visite': () => <CardStudio />, 'avant-apres': () => <BeforeAfter />, palettes: () => <Palettes />,
-  visuel: () => <ChartChooser />, modele: () => <ModelChooser />, prompt: () => <Prompts />, 'open-data': () => <OpenData />,
+/** Chaque outil dans son fichier, chargé avec sa page. */
+export const NODES: Record<string, Chargeable<object>> = {
+  cartes: chargeable(() => import('../components/CardAlbum').then((m) => m.default)),
+  'carte-de-visite': chargeable(() => import('../resources/CardStudio').then((m) => m.default)),
+  'avant-apres': chargeable(() => import('../resources/BeforeAfter').then((m) => m.default)),
+  palettes: chargeable(() => import('../resources/Palettes').then((m) => m.default)),
+  visuel: chargeable(() => import('../resources/ChartChooser').then((m) => m.default)),
+  modele: chargeable(() => import('../resources/ModelChooser').then((m) => m.default)),
+  prompt: chargeable(() => import('../resources/Prompts').then((m) => m.default)),
+  'open-data': chargeable(() => import('../resources/OpenData').then((m) => m.default)),
 }
 
 export function ResCard({ id, title, note }: { id: string; title: string; note?: string }) {
@@ -51,6 +50,7 @@ export function ResourceDetail() {
   const { id = '' } = useParams()
   const r = [...RESOURCE_LIST, ...SUB_PAGES].find((x) => x.id === id)
   if (!r) return <Navigate to="/ressources" replace />
+  const Tool = NODES[r.id]
   const parent = 'parent' in r ? String(r.parent) : r.id, title = r.page ?? r.title
   return (
     <div className={`page rsd rsd--${r.id}`}>
@@ -60,7 +60,7 @@ export function ResourceDetail() {
           <SplitTitle className="rsd__t" delay={0.2}>{title}</SplitTitle>
           {r.lede && <p>{r.lede}</p>}
         </header>
-        <Suspense fallback={<p className="rsd__load">Chargement…</p>}>{NODES[r.id]()}</Suspense>
+        <Tool />
       </section>
       <aside className="rsd__more" aria-labelledby="rsd-more">
         <h2 id="rsd-more" className="shell">Autres ressources gratuites</h2>

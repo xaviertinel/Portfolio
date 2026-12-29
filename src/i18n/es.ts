@@ -561,4 +561,7 @@ export const es: Record<string, string> = {
   "Se critiquer, refaire, promettre un pourboire.": "Criticarse, rehacer, prometer propina.",
   "Jusqu’à 2,6 fois plus cher, sans gain": "Hasta 2,6 veces más caro, sin mejora",
   "Résultats presque égaux : regardez le coût": "Resultados casi iguales: mire el coste",
+  'Page bloquée': 'Página bloqueada',
+  'Vérifiez votre connexion, puis réessayez.': 'Compruebe su conexión y vuelva a intentarlo.',
+  'Réessayer': 'Reintentar',
 }

@@ -2,6 +2,8 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import App from './App.tsx'
+import { preloadPath } from './routes'
+import { initialLang, loadLang } from './lib/i18n'
 import './styles/base.css'
 import './styles/chrome.css'
 import './styles/home.css'
@@ -20,12 +22,18 @@ import './styles/retours.css'
 import './styles/ressources.css'
 import './styles/visite.css'
 
+const base = import.meta.env.BASE_URL
+const here = `/${window.location.pathname.slice(base.length)}`
+
 // Cloudflare Pages renvoie index.html pour toute route inconnue
 // (voir public/_redirects) ; sur GitHub Pages, 404.html joue ce rôle.
-ReactDOM.createRoot(document.getElementById('root')!).render(
+const show = () => ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <BrowserRouter basename={import.meta.env.BASE_URL}>
+    <BrowserRouter basename={base}>
       <App />
     </BrowserRouter>
   </React.StrictMode>,
 )
+
+// La page demandée et sa langue arrivent d'abord : tout s'affiche d'un coup, sans saut.
+Promise.all([preloadPath(here), loadLang(initialLang())]).then(show, show)

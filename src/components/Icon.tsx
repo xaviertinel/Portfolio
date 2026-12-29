@@ -7,7 +7,7 @@ import { Minus,
   Train, TrendUp, User, Warning, WashingMachine, Wind, Wrench, X, EnvelopeSimple,
   UsersThree, ChartLine, Calculator, AirplaneTilt, ListChecks, GameController, Code, Broom, Flask, Scales, PresentationChart,
   Function, Ghost, BookOpen, Lightbulb, Planet, Sword, PaperPlaneTilt, Feather, TreeStructure, Timer, Gauge, Handshake, Microphone, Stop, Cloud, CloudRain, Snowflake, Drop,
-  type Icon as PhosphorIcon, type IconWeight,
+  type Icon as PhosphorIcon,
 } from '@phosphor-icons/react'
 
 // ────────────────────────────────────────────────────────────────
@@ -16,6 +16,8 @@ import { Minus,
 //  `duotone` sur les cartes et les éléments clés, `regular` pour les
 //  petites icônes de démo. Tailles de 18 à 24 px, couleur héritée
 //  (currentColor), toujours décoratives sauf `title`.
+//  Seules ces trois graisses partent en ligne, plus `bold` et `fill`
+//  pour les icônes de HEAVY : vite.config.ts retire les autres.
 // ────────────────────────────────────────────────────────────────
 
 const MAP = {
@@ -45,7 +47,10 @@ const MAP = {
 export type IconName = keyof typeof MAP
 export const ICONS = Object.keys(MAP) as IconName[]
 
-type Props = { name: IconName; size?: number; weight?: IconWeight; className?: string; title?: string }
+/** Icônes qui ont aussi une version grasse ou pleine. Même liste dans vite.config.ts. */
+type Heavy = 'arrow' | 'check' | 'mic' | 'stop' | 'play' | 'send' | 'feather' | 'ghost' | 'idea' | 'book' | 'sword'
+type Common = { size?: number; className?: string; title?: string }
+type Props = Common & ({ name: IconName; weight?: 'light' | 'regular' | 'duotone' } | { name: Heavy; weight?: 'bold' | 'fill' | 'light' | 'regular' | 'duotone' })
 
 export function Icon({ name, size = 20, weight = 'light', className = '', title }: Props) {
   const C = MAP[name]

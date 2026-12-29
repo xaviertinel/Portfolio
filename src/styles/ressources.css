@@ -152,7 +152,6 @@ html:has(.page.ideas) .header, html:has(.page.ideas) body { background: #fff; }
 .rsd__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 32px; padding-bottom: clamp(14px, 2vw, 28px); }
 .rsd__t { font-size: min(clamp(2rem, 5vw, 4.8rem), calc((100vw - 2 * var(--pad)) / (var(--ch) * .47))); line-height: 1.02; letter-spacing: -.05em; font-weight: 500; white-space: nowrap; margin-left: -.03em; }
 .rsd__head p { max-width: 46ch; font-size: clamp(1rem, 1.25vw, 1.2rem); line-height: 1.35; color: var(--ink-2); }
-.rsd__load { padding: 60px 0; color: var(--muted); }
 .rsd section > h2, .bfa__side > h2, .bfa__end h2 { font-size: clamp(1.5rem, 2.7vw, 2.5rem); line-height: 1.08; letter-spacing: -.045em; font-weight: 500; text-wrap: balance; }
 .rsd__more { padding: clamp(30px, 4vw, 54px) 0 clamp(50px, 6vw, 90px); }
 .rsd__more h2 { margin-bottom: 14px; font-size: 1.05rem; font-weight: 500; letter-spacing: -.02em; color: var(--ink-2); }

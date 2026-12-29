@@ -10,6 +10,7 @@ import { Kwh } from '../game/Game'
 import { Icon } from '../components/Icon'
 import { CaseStory } from '../components/CaseStory'
 import { briefs } from '../data/briefs'
+import { isReturning } from '../lib/retour'
 
 /** Affiche une valeur chiffrée animée quand c'est possible (« 50+ », « 48 % »), sinon telle quelle. */
 function Metric({ value }: { value: string }) {
@@ -40,7 +41,7 @@ export default function ProjectDetail() {
   const { hash } = useLocation()
   // Arrivée par un lien vers la démo (arcade, accueil) : on la cadre directement.
   useEffect(() => {
-    if (hash !== '#demo') return
+    if (hash !== '#demo' || isReturning()) return
     const t = window.setTimeout(() => toDemo(), 450)
     return () => window.clearTimeout(t)
   }, [hash, slug])
