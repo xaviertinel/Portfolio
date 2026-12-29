@@ -28,8 +28,8 @@ export class PageGuard extends Component<Props, { failed: boolean }> {
     return (
       <main id="contenu" tabIndex={-1} className="main-wait">
         <div className="page shell">
-          <h1 className="page__title">Page non chargée</h1>
-          <p>Vérifiez votre connexion, puis réessayez.</p>
+          <h1 className="page__title">Page bloquée</h1>
+          <p style={{ marginTop: 14 }}>Vérifiez votre connexion, puis réessayez.</p>
           <p style={{ marginTop: 20 }}><button type="button" className="btn btn--ink" onClick={() => window.location.reload()}>Réessayer</button></p>
         </div>
       </main>
