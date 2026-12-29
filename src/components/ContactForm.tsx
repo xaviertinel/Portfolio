@@ -5,8 +5,9 @@ import { Dictation } from './Dictation'
 import { CopyEmail } from './Footer'
 import { SmartMessage } from './SmartMessage'
 
-type Topic = 'question' | 'idee' | 'autre'
+type Topic = 'poste' | 'question' | 'idee' | 'autre'
 const TOPICS: { id: Topic; label: string; ready: string[] }[] = [
+  { id: 'poste', label: 'Un poste', ready: ['J’ai un poste à vous proposer.', 'J’aimerais échanger avec vous sur un poste.'] },
   { id: 'question', label: 'Une question', ready: ['J’ai une question sur une de vos démos.', 'J’ai une question sur un de vos articles.'] },
   { id: 'idee', label: 'Une idée', ready: ['J’ai une idée d’outil ou d’article pour votre site.'] },
   { id: 'autre', label: 'Autre chose', ready: ['Bravo pour le portfolio, je voulais simplement vous le dire.'] },
@@ -16,7 +17,7 @@ const ALIAS: Record<string, Topic> = { jeu: 'autre', livre: 'autre' }
 /** Une question, un message, et l'e-mail s'ouvre déjà écrit. Page Contact et fin de la visite guidée. */
 export function ContactForm({ subject = '', onReady }: { subject?: string; onReady?: () => void }) {
   const { t } = useT()
-  const [topic, setTopic] = useState<Topic>(TOPICS.find((x) => x.id === subject)?.id ?? ALIAS[subject] ?? 'question')
+  const [topic, setTopic] = useState<Topic>(TOPICS.find((x) => x.id === subject)?.id ?? ALIAS[subject] ?? 'poste')
   const [msg, setMsg] = useState('')
   const [need, setNeed] = useState('')
 

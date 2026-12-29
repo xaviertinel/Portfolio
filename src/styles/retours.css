@@ -74,6 +74,9 @@ html.is-night .menu { z-index: 154; }
 .hero__big { font-size: clamp(2.3rem, 4.2vw, 4.2rem); line-height: 1; letter-spacing: -.055em; font-weight: 500; white-space: nowrap; }
 .hero__sub { margin-top: 12px; font-size: clamp(1.15rem, 1.75vw, 1.7rem); line-height: 1.2; letter-spacing: -.03em; color: var(--blue); }
 .hero__line2 { margin-top: 12px; max-width: 44ch; font-size: clamp(1rem, 1.2vw, 1.15rem); color: var(--ink-2); }
+.hero__job { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; font-size: .95rem; color: var(--muted); }
+.hero__job a { display: inline-flex; align-items: center; min-height: 44px; color: var(--blue); text-decoration: underline; text-underline-offset: 4px; }
+.hero__job + .visit { margin-top: 12px; }
 .visit { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-top: 26px; }
 .visit__tog { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; font-size: 1rem; white-space: nowrap; }
 .visit__tog .flat { transition: rotate .35s var(--ease), filter .25s; filter: grayscale(1); }
@@ -257,12 +260,9 @@ html.is-night .menu { z-index: 154; }
   .ct { min-height: 0; }
   .ct__row > span { width: calc(100% - 60px); }
   .ct__row .dict { order: 1; }
-  .ct__topics { order: 2; width: 100%; flex-wrap: nowrap; gap: 6px; }
+  .ct__topics { order: 2; width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .ct__topics .est__opt { flex: 1 1 auto; padding: 8px 6px; font-size: .95rem; text-align: center; white-space: nowrap; }
   .ct__btns .btn { flex: 1; min-width: 0; padding-inline: 10px; }
-}
-@media (max-width: 345px) {
-  .ct__topics { flex-wrap: wrap; }
 }
 
 /* Démo flotte : les emojis en relief */

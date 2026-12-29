@@ -13,6 +13,8 @@ export const site = {
   last: 'Tinel',
   role: 'Ingénieur créatif',
   fields: 'Data & IA, design UX et stratégie',
+  /** Le poste, en petit sur l'accueil. « Ingénieur créatif » reste le titre. */
+  job: 'Consultant senior, énergie et transport',
   promise: 'Je transforme les données de terrain en décisions claires.',
   city: 'Paris',
   timeZone: 'Europe/Paris',

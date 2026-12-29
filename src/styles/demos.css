@@ -851,9 +851,9 @@ html.is-night .tok--acro { color: var(--blue-2); }
 .cs__switch[data-side='1']::before { transform: translateX(100%); background: var(--blue); }
 .cs__switch button { position: relative; min-height: 44px; border-radius: 999px; font-weight: 600; font-size: 0.95rem; color: var(--fg-2); transition: color 0.3s; }
 .cs__switch button[aria-selected='true'] { color: #fff; }
-.cs__track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; margin-inline: -12px; touch-action: pan-x pan-y; }
+.cs__track { display: flex; align-items: flex-start; overflow: auto hidden; transition: height 0.3s; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; margin-inline: -12px; touch-action: pan-x pan-y; }
 .cs__track::-webkit-scrollbar { display: none; }
-.cs__slide { flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always; margin: 0; padding: 0 12px; display: flex; flex-direction: column; justify-content: center; gap: 8px; min-height: 46svh; transition: opacity 0.3s; }
+.cs__slide { flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always; margin: 0; padding: 0 12px; display: flex; flex-direction: column; gap: 8px; transition: opacity 0.3s; }
 .cs__slide[aria-hidden='true'] { opacity: 0.35; }
 .cs__chart { width: 100%; }
 .cs__chart svg { width: 100%; height: auto; max-height: 44svh; display: block; }
@@ -867,7 +867,7 @@ html.is-night .tok--acro { color: var(--blue-2); }
 .cs__next { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; min-height: 56px; padding: 0 18px; border-radius: 16px; background: var(--blue); color: #fff; text-align: left; }
 .cs__next .mono { font-size: 0.64rem; opacity: 0.8; }
 .cs__next b { font-size: 1.05rem; font-weight: 600; }
-@media (prefers-reduced-motion: reduce) { .cs__hint { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .cs__hint { animation: none; } .cs__track { transition: none; } }
 
 /* ════════ Votre photo ════════ */
 .snap { display: flex; flex-direction: column; gap: 14px; }

@@ -50,6 +50,7 @@ function Hero() {
           <p className="hero__big">{site.role}</p>
           <p className="hero__sub">{site.fields}</p>
           <p className="hero__line2">{site.promise}</p>
+          <p className="hero__job"><span>{site.job}</span> <Link to="/cv">Mon CV</Link></p>
           <Visit />
         </div>
         <Kwh id="home-hero" style={{ top: '30%', left: '62%' }} />
