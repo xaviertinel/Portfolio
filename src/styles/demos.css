@@ -844,6 +844,7 @@ html.is-night .tok--acro { color: var(--blue-2); }
 
 /* ════════ CNPE sur mobile : avant / après au pouce ════════ */
 .cs { display: flex; flex-direction: column; gap: 12px; height: 100%; }
+.case__demo:has(.cs) { min-height: 0; }
 .cs__k { color: var(--fg-m); font-size: 0.68rem; }
 .cs__lesson { font-size: 1.25rem; line-height: 1.15; letter-spacing: -0.03em; font-weight: 500; margin-top: 4px; min-height: 2.3em; }
 .cs__switch { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 999px; background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--line); }
