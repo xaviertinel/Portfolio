@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { projects } from '../data/projects'
 import { setNight } from '../lib/night'
 import { useModal } from '../lib/a11y'
-import { openArcade, prefersArcade } from './arcade/Arcade'
+import { openArcade, prefersArcade } from './arcade/open'
 import { Flat, type FlatName } from '../components/Fluent'
 
 // ────────────────────────────────────────────────────────────────

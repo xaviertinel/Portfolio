@@ -2,14 +2,14 @@ import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 
 import { books, type Book } from '../data/books'
 import { couvertures } from '../data/couvertures'
 import { Back } from '../components/Back'
-import { Icon, type IconName } from '../components/Icon'
+import { Icon } from '../components/Icon'
 import { SplitTitle } from '../components/Motion'
 import { useT } from '../lib/i18n'
 import { sendBookReco } from '../lib/bookReco'
 import type { Shelf } from '../library/shelf3d'
 import { Kwh } from '../game/Game'
 
-const GENRES: { id: string; icon: IconName; color: string }[] = [
+const GENRES: { id: string; icon: 'feather' | 'ghost' | 'idea' | 'book' | 'sword'; color: string }[] = [
   { id: 'Poésie', icon: 'feather', color: '#2546d4' },
   { id: 'Fantastique', icon: 'ghost', color: '#7b4bc9' },
   { id: 'Essai', icon: 'idea', color: '#c98a00' },

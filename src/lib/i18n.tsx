@@ -1,9 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { en } from '../i18n/en'
-import { es } from '../i18n/es'
-import { enRetours } from '../i18n/retours-en'
-import { esRetours } from '../i18n/retours-es'
-import { enFaits, esFaits } from '../i18n/faits'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { aiAvailable, askAI } from './ai'
 
 /**
@@ -17,10 +12,10 @@ export const LANGS: { id: Lang; label: string; name: string }[] = [
   { id: 'en', label: 'EN', name: 'English' },
   { id: 'es', label: 'ES', name: 'Español' },
 ]
-const DICTS: Record<Exclude<Lang, 'fr'>, Record<string, string>> = { en: { ...en, ...enRetours, ...enFaits }, es: { ...es, ...esRetours, ...esFaits } }
+const DICTS: Record<Exclude<Lang, 'fr'>, Record<string, string>> = { en: {}, es: {} }
 const KEY = 'xt:lang'
 
-function initial(): Lang {
+export function initialLang(): Lang {
   const url = new URLSearchParams(window.location.search).get('lang')
   if (url === 'fr' || url === 'en' || url === 'es') return url
   const saved = localStorage.getItem(KEY)
@@ -33,7 +28,7 @@ type Ctx = { lang: Lang; /** Change quand un dictionnaire complémentaire arrive
 const LangCtx = createContext<Ctx>({ lang: 'fr', v: 0, setLang: () => {}, t: (s) => s, locale: 'fr-FR' })
 
 export function LangProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>(initial)
+  const [lang, setLangState] = useState<Lang>(initialLang)
   useEffect(() => {
     document.documentElement.lang = lang
     localStorage.setItem(KEY, lang)
@@ -49,7 +44,12 @@ export function LangProvider({ children }: { children: ReactNode }) {
     }).catch(() => {})
     return () => { on = false }
   }, [lang])
-  const setLang = useCallback((l: Lang) => setLangState(l), [])
+  // Le dictionnaire arrive avant le changement : aucun texte ne reste en français entre-temps.
+  const wanted = useRef(lang)
+  const setLang = useCallback((l: Lang) => {
+    wanted.current = l
+    loadLang(l).catch(() => {}).then(() => { if (wanted.current === l) setLangState(l) })
+  }, [])
   const value = useMemo<Ctx>(() => {
     const d = lang === 'fr' ? null : DICTS[lang]
     return {
@@ -84,7 +84,15 @@ export function LangSwitch({ className = '' }: { className?: string }) {
 
 const REV: Record<string, string> = {}
 const LOADED = new Set<Lang>()
-for (const d of Object.values(DICTS)) for (const [fr, tr] of Object.entries(d)) REV[tr] = fr
+
+/** Charge les textes courants d'une langue. Le français est déjà dans la page. */
+const MAIN: Partial<Record<Lang, Promise<void>>> = {}
+export function loadLang(l: Lang): Promise<void> {
+  if (l === 'fr') return Promise.resolve()
+  return (MAIN[l] ??= (l === 'en' ? import('../i18n/dict-en') : import('../i18n/dict-es')).then((m) => {
+    for (const [fr, tr] of Object.entries(m.default)) { DICTS[l][fr] = tr; REV[tr] = fr }
+  }, (e) => { delete MAIN[l]; throw e }))
+}
 const CACHE_KEY = (l: Lang) => `xt:tr:${l}`
 const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'CODE', 'PRE', 'NOSCRIPT'])
 

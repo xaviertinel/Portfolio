@@ -5,6 +5,7 @@ import { articlePreviews } from '../articles'
 import { SplitTitle } from '../components/Motion'
 import { Kwh } from '../game/Game'
 import { useT } from '../lib/i18n'
+import { isReturning } from '../lib/retour'
 
 /** Les articles, collés l'un sous l'autre : un grand aperçu chacun, format et durée posés dessus, qui s'ouvre en plein écran en un clic. */
 export default function Articles() {
@@ -13,7 +14,7 @@ export default function Articles() {
 
   // Un ancien lien vers un article mène à son aperçu.
   useEffect(() => {
-    if (!hash) return
+    if (!hash || isReturning()) return
     const id = window.setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' }), 300)
     return () => window.clearTimeout(id)
   }, [hash])

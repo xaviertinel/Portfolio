@@ -12,6 +12,8 @@ import { STEPS, type StepId } from '../tour/config'
 import type { GameProps } from '../tour/types'
 import { Guide } from '../tour/Guide'
 import { setGuide } from '../tour/state'
+import { useBackToClose } from '../../lib/calque'
+import { openArcade } from './open'
 import Fusion from '../tour/Fusion'
 import Fioles from '../tour/Fioles'
 import Nuance from '../tour/Nuance'
@@ -28,11 +30,8 @@ const GAMES: Record<StepId, ComponentType<GameProps>> = { fusion: Fusion, fioles
 const KEY = 'xt:tour'
 type Screen = 'home' | 'play' | 'win' | 'lose'
 
-export function openArcade(next?: number) { window.dispatchEvent(new CustomEvent('xt:arcade', { detail: next })) }
-// Les mini-jeux partout : le black-out à la lampe torche n'est plus proposé.
-export const prefersArcade = () => true
-
-export function Arcade() {
+/** `first` : la demande d'ouverture qui a fait charger l'arcade, à honorer tout de suite. */
+export default function Arcade({ first }: { first: { next?: number } | null }) {
   const [open, setOpen] = useState(false)
   const [screen, setScreen] = useState<Screen>('home')
   const [lvl, setLvl] = useState(0)
@@ -59,7 +58,10 @@ export function Arcade() {
     return () => window.removeEventListener('xt:arcade', on)
   }, [start])
 
+  useEffect(() => { if (first) openArcade(first.next) }, [first])
+
   const close = useCallback(() => setOpen(false), [])
+  useBackToClose(open, close)
   useModal(open, box as React.RefObject<HTMLElement>, close)
 
   useEffect(() => {

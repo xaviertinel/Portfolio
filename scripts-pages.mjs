@@ -9,6 +9,9 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g
 /** Valeur d'un champ texte, entre guillemets simples ou doubles. */
 const field = (block, name) => block.match(new RegExp(`\\b${name}: (?:"([^"]*)"|'([^']*)')`))?.slice(1).find((x) => x !== undefined)
 
+/** Les articles sont des pages à part entière ; leur adresse dans /articles ne fait que renvoyer à la liste. */
+const ARTICLES = ['vivant/', 'atlas/', 'kwh/', 'energie/']
+
 const pages = [
   ['projets/index', 'Projets'], ['articles/index', 'Articles'], ['ressources/index', 'Ressources'], ['a-propos', 'À propos'],
   ['cv', 'CV'], ['contact', 'Contact'], ['fun', 'Fun'], ['bibliotheque', 'Bibliothèque'], ['idees', 'Boîte à idées'], ['mentions-legales', 'Mentions légales'],
@@ -37,4 +40,12 @@ for (const { path, title, text } of pages) {
   mkdirSync(dirname(`dist/${path}`), { recursive: true })
   writeFileSync(`dist/${path}.html`, html)
 }
-console.log(`${pages.length} pages écrites`)
+
+// Plan du site, pour les moteurs de recherche.
+const urls = ['', ...pages.filter((p) => !p.path.startsWith('articles/') || p.path === 'articles/index').map((p) => p.path.replace(/\/index$/, '/')), ...ARTICLES]
+writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map((u) => `  <url><loc>${esc(`${SITE}/${u}`)}</loc></url>`).join('\n')}
+</urlset>
+`)
+console.log(`${pages.length} pages écrites, ${urls.length} adresses dans sitemap.xml`)

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { coarse, lockScroll } from '../lib/motion'
+import { useBackToClose } from '../lib/calque'
 
 /**
  * Ouvre un article autonome (site statique dans public/) en plein écran.
@@ -17,6 +18,8 @@ export function useArticleFrame({ path, label, title, event }: { path: string; l
     setOpen(false)
     requestAnimationFrame(() => card.current?.focus({ preventScroll: true }))
   }
+
+  useBackToClose(open, close)
 
   const launch = () => {
     setOpen(true)

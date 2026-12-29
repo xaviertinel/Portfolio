@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
+import { useBackToClose } from '../lib/calque'
 import { onVisite, type VisiteOpts } from './start'
 
 const Visite = lazy(() => import('./Visite'))
@@ -7,13 +8,8 @@ const Visite = lazy(() => import('./Visite'))
 export function VisiteHost() {
   const [opts, setOpts] = useState<VisiteOpts | null>(null)
   useEffect(() => onVisite(setOpts), [])
-  // Retour du navigateur : la page change derrière, la visite se ferme.
-  useEffect(() => {
-    if (!opts) return
-    const fin = () => setOpts(null)
-    window.addEventListener('popstate', fin)
-    return () => window.removeEventListener('popstate', fin)
-  }, [opts])
+  // Retour du navigateur : la visite se ferme, la page d'où l'on vient reste là.
+  useBackToClose(!!opts, () => setOpts(null))
   if (!opts) return null
   return <Suspense fallback={<div className="vg" aria-busy="true" />}><Visite jeu={opts.jeu} onEnd={() => setOpts(null)} /></Suspense>
 }

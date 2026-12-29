@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Dictation } from './Dictation'
-import { openArcade, prefersArcade } from '../game/arcade/Arcade'
+import { openArcade, prefersArcade } from '../game/arcade/open'
 import { Icon } from './Icon'
 import { Link } from 'react-router-dom'
 import { site } from '../data/site'

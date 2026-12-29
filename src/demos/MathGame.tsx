@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { lockScroll } from '../lib/motion'
+import { useBackToClose } from '../lib/calque'
 import euler from '../assets/mathrush/euler.webp'
 
 const GLYPHS = ['⋰', '↗', '∠', 'x̄', '◔', 'ℙ', '…', '◐', '√', 'ε', '◆', 'φ', '÷', '#', '∫']
@@ -16,6 +17,8 @@ export default function MathGame() {
     if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {})
     setOpen(false)
   }
+
+  useBackToClose(open, close)
 
   const launch = () => {
     setOpen(true)
