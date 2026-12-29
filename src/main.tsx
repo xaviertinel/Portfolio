@@ -22,17 +22,6 @@ import './styles/retours.css'
 import './styles/ressources.css'
 import './styles/visite.css'
 
-// Après une mise en ligne, un onglet ouvert cherche parfois un fichier qui n'existe plus : on recharge la page, une fois.
-window.addEventListener('vite:preloadError', (e) => {
-  try {
-    const last = Number(sessionStorage.getItem('xt:relance') ?? 0)
-    if (Date.now() - last < 15000) return
-    sessionStorage.setItem('xt:relance', String(Date.now()))
-  } catch { return }
-  e.preventDefault()
-  window.location.reload()
-})
-
 const base = import.meta.env.BASE_URL
 const here = `/${window.location.pathname.slice(base.length)}`
 

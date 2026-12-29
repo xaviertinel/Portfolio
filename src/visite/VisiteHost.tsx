@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
+import { ExtraGuard } from '../components/Secours'
 import { useBackToClose } from '../lib/calque'
 import { onVisite, type VisiteOpts } from './start'
 
@@ -11,5 +12,5 @@ export function VisiteHost() {
   // Retour du navigateur : la visite se ferme, la page d'où l'on vient reste là.
   useBackToClose(!!opts, () => setOpts(null))
   if (!opts) return null
-  return <Suspense fallback={<div className="vg" aria-busy="true" />}><Visite jeu={opts.jeu} onEnd={() => setOpts(null)} /></Suspense>
+  return <ExtraGuard onFail={() => setOpts(null)}><Suspense fallback={<div className="vg" aria-busy="true" />}><Visite jeu={opts.jeu} onEnd={() => setOpts(null)} /></Suspense></ExtraGuard>
 }

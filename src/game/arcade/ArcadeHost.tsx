@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
+import { ExtraGuard } from '../../components/Secours'
 import { onGuide, readGuide } from '../tour/state'
 
 const Arcade = lazy(() => import('./Arcade'))
@@ -14,5 +15,5 @@ export function ArcadeHost() {
     window.addEventListener('xt:arcade', ask)
     return () => { off(); window.removeEventListener('xt:arcade', ask) }
   }, [on])
-  return on ? <Suspense fallback={null}><Arcade first={first} /></Suspense> : null
+  return on ? <ExtraGuard><Suspense fallback={null}><Arcade first={first} /></Suspense></ExtraGuard> : null
 }

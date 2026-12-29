@@ -1,5 +1,6 @@
 import { ArrowRight, Check, Copy, DownloadSimple } from '@phosphor-icons/react'
 import { lazy, Suspense, useCallback, useEffect, useRef } from 'react'
+import { ExtraGuard } from './Secours'
 import type { AnimHandle, AnimKind } from './animated/AnimatedImpl'
 
 // ────────────────────────────────────────────────────────────────
@@ -20,9 +21,11 @@ export function AnimatedIcon({ kind, size = 18, play, ctl }: { kind: AnimKind; s
   const S = STATIC[kind]
   return (
     <span className="anim-ico" aria-hidden="true" style={{ width: size, height: size }}>
+      <ExtraGuard fallback={<S size={size} weight="regular" />}>
       <Suspense fallback={<S size={size} weight="regular" />}>
         <Impl ref={ref} kind={kind} size={size} />
       </Suspense>
+      </ExtraGuard>
     </span>
   )
 }

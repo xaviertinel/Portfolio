@@ -25,7 +25,7 @@ export function useScrollMemory() {
   const type = useNavigationType()
   // Une ancre ou une recherche change la clé sans changer de page : la position suit la dernière.
   const id = useRef('')
-  id.current = `${key}|${pathname}`
+  useLayoutEffect(() => { id.current = `${key}|${pathname}` }, [key, pathname])
 
   useLayoutEffect(() => {
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual'

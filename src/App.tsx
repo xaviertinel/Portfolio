@@ -18,6 +18,8 @@ import { getProject } from './data/projects'
 import { RESOURCE_LIST, SUB_PAGES } from './data/resources'
 import { articles } from './data/articles'
 import * as P from './routes'
+import { PageGuard } from './components/Secours'
+import { watchLayers } from './lib/calque'
 
 const LABELS: Record<string, string> = {
   '': 'Accueil', projets: 'Projets', fun: 'Fun', ressources: 'Ressources',
@@ -37,6 +39,7 @@ export default function App() {
 
   useEffect(() => startSmoothScroll(), [])
   useEffect(() => P.preloadOnIntent(), [])
+  useEffect(() => watchLayers(), [])
   useScrollMemory()
 
   // Nouvelle page : titre d'onglet, recalcul des déclencheurs au scroll.
@@ -54,6 +57,7 @@ export default function App() {
         <Header />
         <Curtain key={`c-${pathname}`} label={labelFor(pathname)} />
         {/* En changeant de page, l'ancienne reste affichée jusqu'à ce que la suivante soit prête. */}
+        <PageGuard path={pathname}>
         <Suspense fallback={<main className="main-wait" aria-busy="true" />}>
         <main id="contenu" tabIndex={-1} key={pathname}>
           <Routes>
@@ -79,6 +83,7 @@ export default function App() {
           </Routes>
         </main>
         </Suspense>
+        </PageGuard>
         <Footer />
         <Torch />
         <GameHud />
