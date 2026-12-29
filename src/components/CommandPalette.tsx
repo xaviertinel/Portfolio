@@ -38,6 +38,8 @@ export function CommandPalette() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // Pas de palette pendant la visite guidée : elle s'ouvrirait derrière.
+      if (document.documentElement.classList.contains('is-visite')) return
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setOpen((o) => !o) }
       if (e.key === 'Escape') setOpen(false)
     }

@@ -308,10 +308,11 @@ export default function Traversee({ say, end }: GameProps) {
   useEffect(() => {
     const tap = (e: PointerEvent) => {
       const t = e.target as Element | null
-      if (!t?.closest('.arcade') || t.closest('button, a, input')) return
+      if (!t?.closest('.arcade, .vg__game') || t.closest('button, a, input')) return
       jump()
     }
     const key = (e: KeyboardEvent) => {
+      if (e.key === ' ' && e.target instanceof Element && e.target.closest('button, a')) return
       if ([' ', 'ArrowUp', 'w', 'z', 'W', 'Z'].includes(e.key)) { e.preventDefault(); jump() }
     }
     window.addEventListener('pointerdown', tap)

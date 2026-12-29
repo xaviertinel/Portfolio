@@ -3,7 +3,7 @@ import type { FlatName } from '../../components/Fluent'
 // ────────────────────────────────────────────────────────────────
 //  Le tour guidé : cinq mini-jeux, cinq pages. Tous les réglages de
 //  difficulté sont ici, avec les textes de Bola.
-//  Le même parcours sert à la visite guidée, sans les jeux.
+//  La visite guidée (src/visite) reprend ces jeux dans son mode jeu.
 // ────────────────────────────────────────────────────────────────
 
 export const CFG = {
@@ -78,8 +78,6 @@ export type Step = {
   anchor?: string; anchorLabel?: string
   /** Ce que Bola dit en arrivant sur la page, après le jeu. */
   arrive: string
-  /** Ce qu'il dit dans la visite guidée sans jeu. */
-  visit: string
 }
 
 export const STEPS: Step[] = [
@@ -89,7 +87,6 @@ export const STEPS: Step[] = [
     intro: `Premier jeu. Faites glisser les blocs : deux pareils fusionnent. Atteignez ${CFG.fusion.goal} et je vous présente Xavier.`,
     to: '/a-propos', page: 'À propos', pageIcon: 'busts', anchor: 'objets', anchorLabel: 'Voir ses objets',
     arrive: 'Voici Xavier. Ingénieur créatif : data et IA, design UX, stratégie. Plus bas, neuf objets racontent le reste : touchez-en un.',
-    visit: 'Hola ! Je suis Bola ! Je vous présente Xavier, ingénieur créatif : data et IA, design UX, stratégie. Plus bas, neuf objets le présentent.',
   },
   {
     id: 'fioles', name: 'Fioles', icon: 'gear', endless: false,
@@ -97,7 +94,6 @@ export const STEPS: Step[] = [
     intro: 'Deuxième jeu. Touchez une fiole, puis celle où verser. Une couleur ne se verse que sur la même couleur, ou dans une fiole vide.',
     to: '/projets/electrification-flotte', page: 'Électrification de flotte', pageIcon: 'bolt', anchor: 'demo', anchorLabel: 'Ouvrir la démo',
     arrive: 'Trier, combiner, ne rien perdre en route : c’est ce projet. Trois ans de recherche appliquée pour passer une flotte à l’électrique sans retarder une intervention.',
-    visit: 'Son projet le plus long : trois ans de recherche appliquée pour électrifier une flotte sans retarder une seule intervention. La démo vous fait juger cinq expériences publiques.',
   },
   {
     id: 'nuance', name: 'Nuance', icon: 'palette', endless: true,
@@ -105,7 +101,6 @@ export const STEPS: Step[] = [
     intro: `Troisième jeu. Une case n’a pas tout à fait la même teinte : touchez-la. La grille grandit à chaque fois. Dépassez le niveau ${CFG.nuance.goalLevel}.`,
     to: '/ressources/visuel', page: 'Quel visuel choisir ?', pageIcon: 'chart',
     arrive: 'Vos yeux viennent de chercher une nuance. Un bon graphique évite cet effort au lecteur. Cette ressource gratuite aide à choisir le bon visuel en trois questions, parmi 32 fiches.',
-    visit: 'Xavier partage aussi ses outils, gratuitement. Celui-ci aide à choisir le bon graphique en trois questions, parmi 32 fiches, puis à le désencombrer pas à pas.',
   },
   {
     id: 'traversee', name: 'Traversée', icon: 'rabbit', endless: false,
@@ -113,7 +108,6 @@ export const STEPS: Step[] = [
     intro: 'Touchez pour sauter. Évitez ce qui roule, montez sur ce qui flotte !',
     to: '/articles', page: 'L’énergie et le vivant', pageIcon: 'seedling', anchor: 'impact-energie-vivant', anchorLabel: 'Voir l’article',
     arrive: 'Routes, lignes, barrages : le vivant traverse nos infrastructures tous les jours. Dans cet article interactif, Xavier montre ce que la recherche a mesuré sur douze espèces, et ce qui les protège.',
-    visit: 'Il écrit, aussi. Cet article interactif montre ce que la recherche a mesuré sur douze espèces face aux énergies renouvelables, et ce qui les protège.',
   },
   {
     id: 'mot', name: 'Le mot', icon: 'speech', endless: false,
@@ -121,6 +115,5 @@ export const STEPS: Step[] = [
     intro: 'Dernier jeu, 6 essais. Vert : bien placée. Jaune : mal placée.',
     to: '/contact', page: 'Contact', pageIcon: 'handshake',
     arrive: 'Tour terminé, bravo ! Il reste le plus simple : écrire à Xavier. Un poste, un projet ou une simple question, il répond sous 48 h.',
-    visit: 'Fin de la visite. Un poste, un projet ou une simple question : écrivez-lui ici, il répond sous 48 h.',
   },
 ]

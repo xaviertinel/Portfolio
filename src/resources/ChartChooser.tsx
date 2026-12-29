@@ -1,6 +1,6 @@
 import { Back, Sources } from '../components/Back'
 import { Guide } from '../components/Guide'
-import { useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { scrollToEl } from '../lib/motion'
 import { FR_H, FR_W, REGIONS } from '../data/franceRegions'
 import { gauss, rng } from '../lib/util'
@@ -408,11 +408,11 @@ function Example({ ex, seed }: { ex: Ex; seed: number }) {
     body = <g><text x={VW / 2} y={100} textAnchor="middle" className="cc__big">92,4 %</text><text x={VW / 2} y={140} textAnchor="middle" className="cc__lbl">Disponibilité du parc, novembre</text><text x={VW / 2} y={175} textAnchor="middle" className="cc__val" fill={good}>▲ +1,8 pt vs cible de 90,6 %</text></g>
   } else if (ex === 'choro' || ex === 'symbol') {
     const vs = Object.entries(REGIONS)
-    const mx = Math.max(...vs.map(([, x]) => x.wind))
+    const mx = Math.max(...vs.map(([, x]) => x.wind)), sx = Math.max(...vs.map(([, x]) => x.solar))
     return (
       <div className="cc__ex">
         <svg viewBox={`-10 -10 ${FR_W + 20} ${FR_H + 20}`} className="cc__map" role="img" aria-label="Exemple de carte">
-          {vs.map(([n, x]) => <path key={n} d={x.d} fill={ex === 'choro' ? `color-mix(in oklab, var(--blue) ${Math.round(10 + (x.solar / 4500) * 90)}%, #fff)` : '#eceef1'} stroke="#fff" strokeWidth={1.5} />)}
+          {vs.map(([n, x]) => <path key={n} d={x.d} fill={ex === 'choro' ? `color-mix(in oklab, var(--blue) ${Math.round(10 + (x.solar / sx) * 90)}%, #fff)` : '#eceef1'} stroke="#fff" strokeWidth={1.5} />)}
           {ex === 'symbol' && vs.map(([n, x]) => { const bb = x.d.match(/M(-?\d+),(-?\d+)/); if (!bb) return null; return <circle key={n} cx={+bb[1] + 30} cy={+bb[2] + 30} r={4 + Math.sqrt(x.wind / mx) * 30} fill={blue} opacity={0.5} stroke={blue} /> })}
         </svg>
         <p className="mono cc__hint">{ex === 'choro' ? 'Solaire installé par région, fin 2024 (ODRÉ)' : 'Éolien installé par région, fin 2024 (ODRÉ) · position approximative'}</p>
@@ -680,7 +680,8 @@ function Atelier() {
 
 const ART: Record<Goal, Ex> = { compare: 'hbar', time: 'line', part: 'treemap', dist: 'hist', rel: 'scatter', target: 'waterfall', geo: 'choro', flow: 'sankey' }
 
-export default function ChartChooser() {
+/** tour : visite guidée. Le parcours en questions seul ; onDone(true) une fois le graphique conseillé, onDone(false) si on revient en arrière. */
+export default function ChartChooser({ tour }: { tour?: { onDone: (ok: boolean) => void } } = {}) {
   const [mode, setMode] = useState<'guide' | 'cat' | 'atelier'>('guide')
   const [goal, setGoal] = useState<Goal | null>(null)
   const [ans, setAns] = useState<Record<string, string>>({})
@@ -693,16 +694,18 @@ export default function ChartChooser() {
   const recs = done ? recommend(goal!, ans) : []
   const list = fam === 'all' ? CHARTS : CHARTS.filter((c) => c.fam === fam)
   // Chaque écran commence en haut de l'outil.
-  const top = () => window.requestAnimationFrame(() => {
+  const top = () => !tour && window.requestAnimationFrame(() => {
     const el = root.current
     if (el && el.getBoundingClientRect().top < 64) scrollToEl(el, -76)
   })
   const go = (n: number) => { setStep(n); top() }
   const show = (id: Ex) => { setSel(id); setMode('cat'); top() }
   const q = step > 0 && !done ? qs[step - 1] : null
+  const told = useRef(false)
+  useEffect(() => { if (tour && told.current !== !!done) { told.current = !!done; tour.onDone(!!done) } }, [done, tour])
 
   return (
-    <div className="gdw" ref={root}>
+    <div className={`gdw${tour ? ' gdw--tour' : ''}`} ref={root}>
       {mode === 'guide' && !done && (q
         ? <Guide q={q.q} opts={q.opts} step={step} total={1 + qs.length} onBack={() => go(step - 1)} onPick={(id) => { setAns((a) => ({ ...a, [q.id]: id })); go(step + 1) }} />
         : <Guide big q="Que voulez-vous montrer ?" step={0} total={3} onBack={() => {}} onPick={(id) => { setGoal(id as Goal); setAns({}); go(1) }}
@@ -712,7 +715,7 @@ export default function ChartChooser() {
         <>
           <div className="gd__bar"><Back onClick={() => go(qs.length)}>Retour</Back><button type="button" className="gd__re" onClick={() => { setGoal(null); setAns({}); go(0) }}>Recommencer</button></div>
           <Fiche id={recs[0]} msg="" onPick={show} label="Votre graphique" />
-          {recs[1] && <p className="gdw__also"><span>Autre bonne option :</span> <button type="button" onClick={() => show(recs[1])}>{byId(recs[1]).name}</button></p>}
+          {!tour && recs[1] && <p className="gdw__also"><span>Autre bonne option :</span> <button type="button" onClick={() => show(recs[1])}>{byId(recs[1]).name}</button></p>}
         </>
       )}
       {mode === 'cat' && (
@@ -726,8 +729,8 @@ export default function ChartChooser() {
         </>
       )}
       {mode === 'atelier' && <><Back onClick={() => { setMode('guide'); top() }}>Les 3 questions</Back><Atelier /></>}
-      {mode === 'guide' && <p className="gdw__more"><button type="button" onClick={() => show(recs[0] ?? 'hbar')}>Voir tous les graphiques</button><button type="button" onClick={() => { setMode('atelier'); top() }}>Nettoyer un graphique, étape par étape</button></p>}
-      <Sources><p>Fiches écrites d’après ma pratique et le <a href="https://www.storytellingwithdata.com/chart-guide" target="_blank" rel="noreferrer">guide des graphiques de Storytelling with Data</a>, de Cole Nussbaumer Knaflic. Les exemples utilisent des données publiques de RTE et d’ODRÉ, ou des chiffres inventés.</p></Sources>
+      {!tour && mode === 'guide' && <p className="gdw__more"><button type="button" onClick={() => show(recs[0] ?? 'hbar')}>Voir tous les graphiques</button><button type="button" onClick={() => { setMode('atelier'); top() }}>Nettoyer un graphique, étape par étape</button></p>}
+      {!tour && <Sources><p>Fiches écrites d’après ma pratique et le <a href="https://www.storytellingwithdata.com/chart-guide" target="_blank" rel="noreferrer">guide des graphiques de Storytelling with Data</a>, de Cole Nussbaumer Knaflic. Les exemples utilisent des données publiques de RTE et d’ODRÉ, ou des chiffres inventés.</p></Sources>}
     </div>
   )
 }
