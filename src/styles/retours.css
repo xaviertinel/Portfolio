@@ -75,7 +75,6 @@ html.is-night .menu { z-index: 154; }
 .hero__sub { margin-top: 12px; font-size: clamp(1.15rem, 1.75vw, 1.7rem); line-height: 1.2; letter-spacing: -.03em; color: var(--blue); }
 .hero__line2 { margin-top: 12px; max-width: 44ch; font-size: clamp(1rem, 1.2vw, 1.15rem); color: var(--ink-2); }
 .visit { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-top: 26px; }
-.visit__go.btn { height: 58px; font-size: 1.1rem; font-weight: 600; }
 .visit__tog { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; font-size: 1rem; white-space: nowrap; }
 .visit__tog .flat { transition: rotate .35s var(--ease), filter .25s; filter: grayscale(1); }
 .visit__tog[aria-checked='true'] .flat { rotate: -10deg; filter: none; }
@@ -89,7 +88,6 @@ html.is-night .menu { z-index: 154; }
   .hero__name { margin-top: clamp(16px, 5vh, 56px); }
   .hero__stage { margin-top: 24px; padding-bottom: max(26px, env(safe-area-inset-bottom)); }
   .hero__copy { width: 100%; }
-  .visit__go.btn { width: 100%; justify-content: center; }
 }
 
 /* ───────── Le métier ───────── */

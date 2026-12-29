@@ -8,4 +8,6 @@ export type GameProps = {
   end: (won: boolean) => void
   /** Jeux infinis : palier atteint, la page est débloquée sans couper la partie. */
   unlock: () => void
+  /** Visite guidée : passer ce jeu après un échec. */
+  skip?: () => void
 }

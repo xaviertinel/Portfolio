@@ -8,9 +8,9 @@ import { STEPS } from './config'
 import { onGuide, readGuide, setGuide, type GuideState } from './state'
 
 // ────────────────────────────────────────────────────────────────
-//  Bola présente la page où l'on arrive : après un jeu du tour,
-//  ou pendant la visite guidée. Ouvert à l'arrivée, il se replie en
-//  pastille quand on défile, pour laisser lire la page.
+//  Bola présente la page où l'on arrive après un jeu du tour. Ouvert
+//  à l'arrivée, il se replie en pastille quand on défile, pour
+//  laisser lire la page. La visite guidée est dans src/visite.
 // ────────────────────────────────────────────────────────────────
 
 /** Descend pile sur la section : son premier bloc juste sous l'en-tête. */
@@ -76,15 +76,11 @@ export function Guide({ openGame }: { openGame: (step: number) => void }) {
   const next = last ? null : STEPS[g.step + 1]
   const stop = () => setGuide(null)
   const advance = () => {
-    if (!next) { stop(); return }
-    if (g.mode === 'game') { stop(); openGame(g.step + 1); return }
-    setGuide({ mode: 'visit', step: g.step + 1 })
-    navigate(next.to)
+    stop()
+    if (next) openGame(g.step + 1)
   }
-  const label = g.mode === 'game'
-    ? next ? `Jeu suivant : ${next.name}` : 'Terminer le tour'
-    : next ? `Suivant : ${next.page}` : 'Terminer la visite'
-  const tag = `${g.mode === 'game' ? 'Tour en jeux' : 'Visite guidée'} · ${g.step + 1} / ${STEPS.length}`
+  const label = next ? `Jeu suivant : ${next.name}` : 'Terminer le tour'
+  const tag = `Tour en jeux · ${g.step + 1} / ${STEPS.length}`
 
   const show = here && open
   const toggle = () => {
@@ -96,17 +92,17 @@ export function Guide({ openGame }: { openGame: (step: number) => void }) {
   }
 
   return (
-    <div className={`guide${show ? ' is-open' : ''}`} role="region" aria-label={g.mode === 'game' ? 'Tour en jeux' : 'Visite guidée'}>
+    <div className={`guide${show ? ' is-open' : ''}`} role="region" aria-label="Tour en jeux">
       <div className="guide__card" aria-hidden={!show} {...(!show && { inert: '' })}>
         <div className="guide__head">
           <p className="mono guide__tag">{tag}</p>
           <button type="button" className="guide__min" onClick={() => setOpen(false)} aria-label="Réduire"><Icon name="arrow" size={16} /></button>
           <button type="button" className="guide__x" onClick={stop} aria-label="Quitter"><Icon name="close" size={16} /></button>
         </div>
-        <p className="guide__say" key={`${g.mode}-${g.step}`}>{g.mode === 'game' ? step.arrive : step.visit}</p>
+        <p className="guide__say" key={g.step}>{step.arrive}</p>
         <div className="guide__btns">
           {step.anchor && <button type="button" className="guide__alt" onClick={() => { setOpen(false); goTo(step.anchor!) }}>{step.anchorLabel} ↓</button>}
-          <button type="button" className="guide__go" onClick={advance}>{label} <Icon name={g.mode === 'game' && next ? 'play' : 'arrow'} size={16} /></button>
+          <button type="button" className="guide__go" onClick={advance}>{label} <Icon name={next ? 'play' : 'arrow'} size={16} /></button>
         </div>
         <div className="guide__dots" aria-hidden="true">{STEPS.map((s, i) => <span key={s.id} className={i < g.step ? 'is-done' : i === g.step ? 'is-cur' : ''} />)}</div>
       </div>
@@ -117,7 +113,7 @@ export function Guide({ openGame }: { openGame: (step: number) => void }) {
               <b>{here ? `${g.step + 1} / ${STEPS.length}` : 'Reprendre'}</b>
               <small>{here ? step.page : `${g.step + 1} / ${STEPS.length} · ${step.page}`}</small>
             </button>
-            {here && <button type="button" className="guide__next" onClick={advance} aria-label={label}><Icon name={g.mode === 'game' && next ? 'play' : 'arrow'} size={16} /></button>}
+            {here && <button type="button" className="guide__next" onClick={advance} aria-label={label}><Icon name={next ? 'play' : 'arrow'} size={16} /></button>}
             <button type="button" className="guide__x" onClick={stop} aria-label="Quitter"><Icon name="close" size={14} /></button>
           </div>
         )}

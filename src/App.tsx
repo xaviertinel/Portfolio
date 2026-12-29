@@ -8,6 +8,7 @@ import { Curtain } from './components/Transitions'
 import { Arcade } from './game/arcade/Arcade'
 import { GameHud, GameProvider } from './game/Game'
 import { Chatbot } from './components/Chatbot'
+import { VisiteHost } from './visite/VisiteHost'
 import { GlitchLayer } from './components/Glitch'
 import { LangProvider, PageTranslator } from './lib/i18n'
 import { Torch } from './lib/night'
@@ -89,6 +90,7 @@ export default function App() {
         <Torch />
         <GameHud />
       <Arcade />
+        <VisiteHost />
         <Chatbot />
         <CommandPalette />
         <GlitchLayer />

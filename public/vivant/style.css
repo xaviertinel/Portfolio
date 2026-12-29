@@ -122,3 +122,7 @@ html,main{overflow-x:clip}.cartes{align-items:start}.cartes button{align-self:st
 @media(min-aspect-ratio:1/1) and (max-width:1180px){.une h1{font-size:clamp(42px,6.6vw,80px)}}
 .nuit .autre img{object-position:84% 40%}
 @media(max-aspect-ratio:1/1){.nuit .une .nuit-seul .ph{object-position:50% 60%}}
+
+/* visite guidée du portfolio : le jouet d'un seul chapitre, plein cadre */
+body.seul>:not(main),body.seul main>:not(#histoires),body.seul .chap:not(.choisi),body.seul .chap.choisi>:not(.jouet),body.seul .jouet .legende{display:none!important}
+body.seul .chap{padding:0}body.seul .jouet{margin:0}body.seul .jouet .cadre{height:100svh;min-height:0;max-height:none}

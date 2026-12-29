@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { site } from '../data/site'
 import { workProjects as projects } from '../data/projects'
 import { cards } from '../data/cards'
@@ -13,19 +13,20 @@ import { ResCard } from './Resources'
 import { RESOURCE_LIST } from '../data/resources'
 
 import { Kwh } from '../game/Game'
-import { openArcade } from '../game/arcade/Arcade'
-import { startVisit } from '../game/tour/state'
+import SpecularButton from '../vendor/reactbits/SpecularButton'
+import { startVisite } from '../visite/start'
 
 const GAME = 'xt:visite:jeu'
 
 /** La visite guidée, avec ou sans mini-jeu avant chaque étape. */
 function Visit() {
-  const navigate = useNavigate()
   const [game, setGame] = useState(() => { try { return localStorage.getItem(GAME) === '1' } catch { return false } })
   const toggle = () => setGame((g) => { try { localStorage.setItem(GAME, g ? '0' : '1') } catch { /* rien */ } return !g })
   return (
     <div className="visit">
-      <button type="button" className="btn btn--ink visit__go" onClick={() => (game ? openArcade() : startVisit(navigate))}><Icon name="play" size={18} weight="fill" /> Visite guidée</button>
+      <SpecularButton className="visit__go" radius={29} tint="var(--blue)" tintOpacity={1} textColor="#fff" lineColor="#ffffff" baseColor="#6f86e8" autoAnimate onClick={() => startVisite({ jeu: game })}>
+        <Icon name="play" size={18} weight="fill" /> Visite guidée <small>5 étapes</small>
+      </SpecularButton>
       <button type="button" role="switch" aria-checked={game} className="visit__tog" title="Un mini-jeu avant chaque étape de la visite" onClick={toggle}>
         <Flat name="game" size={28} />
         <span className="visit__lbl">Mode jeu</span>

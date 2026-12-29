@@ -1,5 +1,6 @@
-import { useRef, useState, type PointerEvent as RPointerEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react'
 import { Fluent, type FluentName } from '../components/Fluent'
+import { Icon } from '../components/Icon'
 
 // ────────────────────────────────────────────────────────────────
 //  Cinq expérimentations de mobilité électrique, toutes publiques et
@@ -66,52 +67,110 @@ function B({ t }: { t: string }) {
   return <>{t.split(/\*\*(.+?)\*\*/g).map((s, i) => (i % 2 ? <b key={i}>{s}</b> : s))}</>
 }
 
-export default function Fleet() {
+/** onDone : visite guidée. Mise en page sur un écran, flèches du clavier, et appel une fois le bilan affiché. */
+export default function Fleet({ onDone }: { onDone?: (score: number) => void } = {}) {
   const [i, setI] = useState(0)
   const [picks, setPicks] = useState<boolean[]>([])
   const [phase, setPhase] = useState<'ask' | 'fly' | 'reveal' | 'end'>('ask')
   const [dx, setDx] = useState(0)
   const [dragging, setDragging] = useState(false)
-  const drag = useRef<number | null>(null)
+  const stop = useRef<((cancel?: true) => void) | null>(null)
   const e = EXPS[i]
   const score = picks.filter((p, k) => p === EXPS[k].ok).length
 
-  const decide = (yes: boolean) => {
-    if (phase !== 'ask') return
+  const phaseRef = useRef(phase); phaseRef.current = phase
+  const decide = useCallback((yes: boolean) => {
+    if (phaseRef.current !== 'ask') return
+    phaseRef.current = 'fly'
+    stop.current?.(true) // un glisser en cours s'arrête sans redécider
     setPicks((p) => { const n = p.slice(); n[i] = yes; return n })
-    setDx(yes ? 460 : -460)
+    setDx(yes ? 520 : -520)
     setPhase('fly')
     window.setTimeout(() => { setDx(0); setPhase('reveal') }, 280)
-  }
+  }, [i])
   const next = () => {
-    if (i + 1 >= EXPS.length) { setPhase('end'); return }
+    if (i + 1 >= EXPS.length) { setPhase('end'); onDone?.(score); return }
     setI(i + 1); setPhase('ask')
   }
   const restart = () => { setI(0); setPicks([]); setPhase('ask') }
 
+  // Glisser : la carte suit le pointeur tant qu'il est appuyé, n'importe où dans la page.
+  // Lâchée au-delà de 90 px, elle part ; tirée trop loin, elle part d'elle-même.
   const down = (ev: RPointerEvent<HTMLDivElement>) => {
-    if (phase !== 'ask') return
-    drag.current = ev.clientX
+    if (phase !== 'ask' || ev.button > 0 || (ev.target as Element).closest('a, button')) return
+    if (ev.pointerType === 'mouse') ev.preventDefault() // pas de sélection de texte ni de glisser natif
+    const x0 = ev.clientX, id = ev.pointerId
+    const far = Math.min(200, ev.currentTarget.offsetWidth * 0.45)
+    let d = 0, done = false
     setDragging(true)
-    ev.currentTarget.setPointerCapture(ev.pointerId)
+    const finish = (ev?: PointerEvent | true) => {
+      if (done || (ev instanceof PointerEvent && ev.pointerId !== id)) return
+      done = true
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', finish)
+      window.removeEventListener('pointercancel', finish)
+      stop.current = null
+      setDragging(false)
+      if (ev === true) return
+      if (Math.abs(d) > 90) decide(d > 0)
+      else setDx(0)
+    }
+    const move = (m: PointerEvent) => {
+      if (m.pointerId !== id) return
+      if (m.pointerType === 'mouse' && m.buttons === 0) { finish(); return } // relâché hors de la fenêtre
+      d = m.clientX - x0
+      setDx(d)
+      if (Math.abs(d) > far) finish()
+    }
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', finish)
+    window.addEventListener('pointercancel', finish)
+    stop.current = finish
   }
-  const move = (ev: RPointerEvent<HTMLDivElement>) => { if (drag.current !== null) setDx(ev.clientX - drag.current) }
-  const up = () => {
-    if (drag.current === null) return
-    drag.current = null
-    setDragging(false)
-    if (Math.abs(dx) > 90) decide(dx > 0)
-    else setDx(0)
-  }
+  useEffect(() => () => stop.current?.(), [])
 
+  // Visite guidée, sur ordinateur : ← ça coince, → ça marche.
+  useEffect(() => {
+    if (!onDone || phase !== 'ask') return
+    const k = (ev: KeyboardEvent) => {
+      if (ev.key === 'ArrowLeft') { ev.preventDefault(); decide(false) }
+      if (ev.key === 'ArrowRight') { ev.preventDefault(); decide(true) }
+    }
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [onDone, phase, decide])
+
+  const rank = score >= 5 ? 'Directeur de flotte' : score >= 4 ? 'Bon instinct terrain' : score >= 3 ? 'À moitié convaincu' : 'Encore sceptique'
+  const cls = `demo tn${onDone ? ' tn--tour' : ''}${phase === 'reveal' ? ' is-reveal' : ''}`
+  if (phase === 'end' && onDone) {
+    return (
+      <div className={cls}>
+        <div className="tn__end">
+          <p className="tn__score"><b>{score}</b>/{EXPS.length} <span>bien vus</span> <span className="tn__rank">{rank}</span></p>
+          <ul className="tn__recap">
+            {EXPS.map((x, k) => (
+              <li key={x.where}>
+                <Fluent name={x.icon} size={32} />
+                <span className="tn__rw"><b>{x.where}</b><span>{x.lesson}</span></span>
+                <span className={`tn__pill ${x.ok ? 'is-ok' : 'is-ko'}`}><span>{x.ok ? 'A marché' : 'A coincé'}</span>{picks[k] === x.ok && <Icon name="check" size={14} title="Bien vu" />}</span>
+              </li>
+            ))}
+          </ul>
+          <ul className="tn__why" aria-label="Pourquoi passer à l’électrique">
+            {WHY.map((w) => <li key={w.v}><b>{w.v}</b><span>{w.t}</span><a href={w.url} target="_blank" rel="noreferrer" className="mono">{w.s} ↗</a></li>)}
+          </ul>
+        </div>
+      </div>
+    )
+  }
   if (phase === 'end') {
     const won = EXPS.filter((x) => x.ok), lost = EXPS.filter((x) => !x.ok)
     return (
-      <div className="demo tn">
+      <div className={cls}>
         <div className="tn__end">
           <p className="mono tn__k">Votre flair</p>
           <p className="tn__score"><b>{score}</b>/{EXPS.length} <span>bien vus</span></p>
-          <p className="tn__rank">{score >= 5 ? 'Directeur de flotte' : score >= 4 ? 'Bon instinct terrain' : score >= 3 ? 'À moitié convaincu' : 'Encore sceptique'}</p>
+          <p className="tn__rank">{rank}</p>
           <div className="tn__cols">
             <div className="tn__col is-ok">
               <p className="mono">Ce qui a marché</p>
@@ -138,7 +197,7 @@ export default function Fleet() {
   const tilt = Math.max(-1, Math.min(1, dx / 140))
   const right = picks[i] === e.ok
   return (
-    <div className="demo tn">
+    <div className={cls}>
       <div className="tn__top">
         <p className="mono tn__k">Expérience {i + 1} / {EXPS.length}</p>
         <div className="tn__dots" aria-hidden="true">
@@ -152,7 +211,7 @@ export default function Fleet() {
         {phase !== 'reveal' ? (
           <div key={i} className={`tn__card${phase === 'fly' ? ' is-fly' : ''}${dragging ? ' is-drag' : ''}`}
             style={{ transform: `translateX(${dx}px) rotate(${dx / 18}deg)` }}
-            onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+            onPointerDown={down}>
             <span className="tn__stamp is-ok" style={{ opacity: Math.max(0, tilt) }}>Ça marche</span>
             <span className="tn__stamp is-ko" style={{ opacity: Math.max(0, -tilt) }}>Ça coince</span>
             <p className="mono tn__when">{e.when}</p>
@@ -176,7 +235,7 @@ export default function Fleet() {
       </div>
 
       {phase === 'reveal' ? (
-        <button type="button" className="tn__next" onClick={next}>{i + 1 < EXPS.length ? 'Expérience suivante' : 'Voir le bilan'}</button>
+        <button type="button" className="tn__next" data-enter onClick={next}>{i + 1 < EXPS.length ? 'Expérience suivante' : 'Voir le bilan'}</button>
       ) : (
         <div className="tn__btns">
           <button type="button" className="tn__btn is-ko" onClick={() => decide(false)}><span aria-hidden="true">✕</span> Ça coince</button>

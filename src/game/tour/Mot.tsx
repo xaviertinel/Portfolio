@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { GameProps } from './types'
 import { CFG } from './config'
+import { useT } from '../../lib/i18n'
 
 // Le mot : quatre lettres, six essais. Vert = bonne place, jaune = lettre présente ailleurs.
 // Raté : le mot s'affiche, et « Nouvel essai » relance avec un autre mot.
@@ -32,7 +33,8 @@ function grade(guess: string, word: string): Mark[] {
 
 const plain = (k: string) => k.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase()
 
-export default function Mot({ say, end }: GameProps) {
+export default function Mot({ say, end, skip }: GameProps) {
+  const { t } = useT()
   const [word, setWord] = useState(() => pickWord())
   const [rows, setRows] = useState<string[]>([])
   const [cur, setCur] = useState('')
@@ -55,11 +57,11 @@ export default function Mot({ say, end }: GameProps) {
       setRows(next); setCur('')
       if (cur === word) {
         over.current = true
-        say(next.length === 1 ? 'Du premier coup ?! Chapeau.' : `${word}, trouvé en ${next.length} essais !`, 'excited', 'spin')
+        say(next.length === 1 ? 'Du premier coup ?! Chapeau.' : t('{mot}, trouvé en {n} essais !').replace('{mot}', word).replace('{n}', String(next.length)), 'excited', 'spin')
         window.setTimeout(() => end(true), 1300)
       } else if (next.length >= TRIES) {
         setLost(true)
-        say(`C’était ${word}. Un autre mot ?`, 'confused')
+        say(t('C’était {mot}. Un autre mot ?').replace('{mot}', word), 'confused')
       } else {
         const ok = grade(cur, word).filter((m) => m === 'ok').length
         say(ok >= 3 ? 'Vous brûlez !' : ok ? `${ok} lettre${ok > 1 ? 's' : ''} à la bonne place.` : 'Pas encore. Regardez les couleurs.', ok >= 3 ? 'excited' : 'thinking')
@@ -68,7 +70,7 @@ export default function Mot({ say, end }: GameProps) {
     }
     if (k === 'BACK') { setCur((c) => c.slice(0, -1)); return }
     if (/^[A-Z]$/.test(k) && cur.length < LEN) setCur((c) => c + k)
-  }, [cur, rows, word, lost, say, end])
+  }, [cur, rows, word, lost, say, end, t])
 
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
@@ -102,6 +104,7 @@ export default function Mot({ say, end }: GameProps) {
         <div className="wd__lost">
           <p>Le mot était <b>{word}</b>.</p>
           <button type="button" className="btn btn--ink" onClick={again}>Nouvel essai</button>
+          {skip && <button type="button" className="btn btn--line" onClick={skip}>Passer ce jeu</button>}
         </div>
       ) : (
         <div className="wd__kb">
