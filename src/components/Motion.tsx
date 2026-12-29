@@ -12,6 +12,10 @@ export function SplitTitle({ as: As = 'h1', children, className = '', delay = 0,
   as?: Tag; children: string; className?: string; delay?: number; onScroll?: boolean; id?: string
 }) {
   const ref = useRef<HTMLElement>(null)
+  // Traduit avant la découpe : sinon chaque nouvelle découpe remet le français, la traduction change
+  // la largeur, le titre se redécoupe sans fin et son animation ne démarre jamais.
+  const { t } = useT()
+  const text = t(children)
   useGSAP(() => {
     const el = ref.current
     if (!el || reduced()) return
@@ -28,8 +32,8 @@ export function SplitTitle({ as: As = 'h1', children, className = '', delay = 0,
       })
     })
     return () => split?.revert()
-  }, { scope: ref })
-  return <As ref={ref} className={className} id={id}>{children}</As>
+  }, { scope: ref, dependencies: [text], revertOnUpdate: true })
+  return <As key={text} ref={ref} className={className} id={id} data-no-tr="">{text}</As>
 }
 
 /** Révélation au scroll : glisse depuis le bas, enfants en cascade si `stagger`. */
