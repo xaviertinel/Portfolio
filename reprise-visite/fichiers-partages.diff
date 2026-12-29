@@ -1,0 +1,508 @@
+diff --git a/public/vivant/app.js b/public/vivant/app.js
+index 61b2b8e..2308a99 100644
+--- a/public/vivant/app.js
++++ b/public/vivant/app.js
+@@ -79,4 +79,7 @@ const H = new Date().getHours(), ancre = CHAPITRES.find(c => '#' + c.id === loca
+ if (new URLSearchParams(location.search).has('portfolio') && parent !== window) { const f = () => parent.postMessage({ type: 'vivant:close' }, location.origin); $('fermer').hidden = false; $('fermer').onclick = f; addEventListener('keydown', e => { if (e.key === 'Escape' && !$('fiche').open && $('note').hidden) f(); }); }
+ 
++// ── visite guidée du portfolio : un seul jouet à l'écran (?seul=pygargue)
++{ const seul = new URLSearchParams(location.search).get('seul'); if (seul && $(seul)) { applique('jour'); document.body.classList.add('seul'); document.body.dataset.seul = seul; $(seul).classList.add('choisi'); } }
++
+ // ── la lampe de l'ouverture
+ { const u = document.querySelector('.une'), n = u.querySelector('.noir'); let pris = 0; const met = (x, y) => { n.style.setProperty('--lx', x + 'px'); n.style.setProperty('--ly', y + 'px'); }; for (const v of ['pointermove', 'pointerdown']) u.addEventListener(v, e => { pris = performance.now(); const r = u.getBoundingClientRect(); met(e.clientX - r.left, e.clientY - r.top); });
+diff --git a/public/vivant/jouets.js b/public/vivant/jouets.js
+index f77a227..88184fe 100644
+--- a/public/vivant/jouets.js
++++ b/public/vivant/jouets.js
+@@ -57,5 +57,5 @@ peinture(p) {
+   let ang = .4, vit = 7, veut = true, coul = '#111417', couv = 0, der = null, geo = {}; const grille = new Uint8Array(60), b = $q(p, '[data-a]');
+   const fondre = () => { if (!prete(pale)) return; mx.globalCompositeOperation = 'source-over'; mx.clearRect(0, 0, K, Q); mx.drawImage(pale, 0, 0); mx.globalCompositeOperation = 'source-atop'; mx.globalAlpha = .93; mx.drawImage(toile, 0, 0); mx.globalAlpha = 1; }; pale.onload = fondre;
+-  const dit = () => { lire(p, veut ? (couv > .25 ? '<b>Une pale se détache.</b> L’œil dispose à nouveau d’un repère à chaque tour' : 'Ce rotor a trois pales. À cette vitesse, elles se confondent') : couv < .02 ? 'Passez le doigt le long de la pale encadrée' : 'Relancez le rotor pour comparer'); chiffre(p, veut ? '75 m/s' : couv < .02 ? 'À l’arrêt' : round(couv * 100) + ' %', veut ? 'en bout de pale' : couv < .02 ? '' : 'de la pale peinte', veut ? 'Calculé, 12 tours/min' : ''); };
++  const dit = () => { if (veut && couv > .25 && !p.ok) { p.ok = 1; if (parent !== window) parent.postMessage({ type: 'vivant:peint' }, location.origin); } lire(p, veut ? (couv > .25 ? '<b>Une pale se détache.</b> L’œil dispose à nouveau d’un repère à chaque tour' : 'Ce rotor a trois pales. À cette vitesse, elles se confondent') : couv < .02 ? 'Passez le doigt le long de la pale encadrée' : 'Relancez le rotor pour comparer'); chiffre(p, veut ? '75 m/s' : couv < .02 ? 'À l’arrêt' : round(couv * 100) + ' %', veut ? 'en bout de pale' : couv < .02 ? '' : 'de la pale peinte', veut ? 'Calculé, 12 tours/min' : ''); };
+   b.onclick = () => { veut = !veut; b.textContent = veut ? 'Arrêter le rotor' : 'Relancer le rotor'; dit(); };
+   p.querySelectorAll('[data-c]').forEach(k => k.onclick = () => { coul = k.dataset.c; p.querySelectorAll('[data-c]').forEach(z => z.setAttribute('aria-pressed', z === k)); });
+diff --git a/public/vivant/style.css b/public/vivant/style.css
+index 8a16828..f39bd9a 100644
+--- a/public/vivant/style.css
++++ b/public/vivant/style.css
+@@ -124,2 +124,6 @@ html,main{overflow-x:clip}.cartes{align-items:start}.cartes button{align-self:st
+ .nuit .autre img{object-position:84% 40%}
+ @media(max-aspect-ratio:1/1){.nuit .une .nuit-seul .ph{object-position:50% 0}}
++
++/* visite guidée du portfolio : le jouet d'un seul chapitre, plein cadre */
++body.seul>:not(main),body.seul main>:not(#histoires),body.seul .chap:not(.choisi),body.seul .chap.choisi>:not(.jouet),body.seul .jouet .legende{display:none!important}
++body.seul .chap{padding:0}body.seul .jouet{margin:0}body.seul .jouet .cadre{height:100svh;min-height:0;max-height:none}
+diff --git a/src/App.tsx b/src/App.tsx
+index 3f801b3..a83d274 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -9,4 +9,5 @@ import { Arcade } from './game/arcade/Arcade'
+ import { GameHud, GameProvider } from './game/Game'
+ import { Chatbot } from './components/Chatbot'
++import { Visite } from './visite/Visite'
+ import { GlitchLayer } from './components/Glitch'
+ import { LangProvider, PageTranslator } from './lib/i18n'
+@@ -87,4 +88,5 @@ export default function App() {
+         <GameHud />
+       <Arcade />
++        <Visite />
+         <Chatbot />
+         <CommandPalette />
+diff --git a/src/components/Chatbot.tsx b/src/components/Chatbot.tsx
+index b573bb4..bcfab1b 100644
+--- a/src/components/Chatbot.tsx
++++ b/src/components/Chatbot.tsx
+@@ -240,4 +240,13 @@ export function Chatbot() {
+   }, [])
+ 
++  // Ouverture depuis ailleurs (visite guidée) : window.dispatchEvent(new CustomEvent('xt:chat', { detail: 'question' }))
++  const sendRef = useRef<(t: string) => void>(() => {})
++  useEffect(() => {
++    const on = (e: Event) => { setOpen(true); const v = (e as CustomEvent<string | undefined>).detail; if (v) window.setTimeout(() => sendRef.current(v), 350) }
++    const off = () => setOpen(false)
++    window.addEventListener('xt:chat', on)
++    window.addEventListener('xt:chat-close', off)
++    return () => { window.removeEventListener('xt:chat', on); window.removeEventListener('xt:chat-close', off) }
++  }, [])
+   const send = async (text: string) => {
+     const v = text.trim()
+@@ -270,4 +279,5 @@ export function Chatbot() {
+   const submit = (e: FormEvent) => { e.preventDefault(); send(q) }
+ 
++  sendRef.current = (t) => { void send(t) }
+   return (
+     <>
+diff --git a/src/components/Fluent.tsx b/src/components/Fluent.tsx
+index 373c5c0..caa2773 100644
+--- a/src/components/Fluent.tsx
++++ b/src/components/Fluent.tsx
+@@ -26,4 +26,6 @@ const FLAT = {
+   hedgehog: 'Hedgehog', frog: 'Frog', rabbit: 'Rabbit face', car: 'Automobile', truck: 'Delivery truck', bus: 'Bus', clover: 'Four leaf clover', herb: 'Herb',
+   testtube: 'Test tube', party: 'Party popper', envelope: 'Envelope', sparkles: 'Sparkles',
++  package: 'Package', battery: 'Battery', plug: 'Electric plug', taxi: 'Taxi', scale: 'Balance scale', abacus: 'Abacus',
++  link: 'Link', bullseye: 'Bullseye', map: 'World map', calendar: 'Spiral calendar',
+ } as const
+ export type FlatName = keyof typeof FLAT
+@@ -34,2 +36,8 @@ export function Flat({ name, size = 24, className = '' }: { name: FlatName; size
+   return <img className={`fluent flat ${className}`.trim()} src={flatSrc(name)} width={size} height={size} alt="" loading="lazy" decoding="async" draggable={false} />
+ }
++
++/** Même emoji, en 3D (grande illustration, ex. cartes de la démo flotte). */
++const d3Src = (n: FlatName) => `${BASE}${encodeURIComponent(FLAT[n])}/3D/${FLAT[n].toLowerCase().replace(/ /g, '_')}_3d.png`
++export function Emoji3D({ name, size = 96, className = '' }: { name: FlatName; size?: number; className?: string }) {
++  return <img className={`fluent ${className}`.trim()} src={d3Src(name)} width={size} height={size} alt="" loading="lazy" decoding="async" draggable={false} />
++}
+diff --git a/src/components/Icon.tsx b/src/components/Icon.tsx
+index e02cb12..8456317 100644
+--- a/src/components/Icon.tsx
++++ b/src/components/Icon.tsx
+@@ -8,4 +8,5 @@ import {
+   UsersThree, ChartLine, Calculator, AirplaneTilt, ListChecks, GameController, Code, Broom, Flask, Scales, PresentationChart,
+   Function, TreeStructure, Timer, Gauge, Handshake, Microphone, Stop, Cloud, CloudRain, Snowflake, Drop,
++  LinkedinLogo, GithubLogo, AddressBook, PaperPlaneTilt, Robot,
+   type Icon as PhosphorIcon, type IconWeight,
+ } from '@phosphor-icons/react'
+@@ -36,4 +37,5 @@ const MAP = {
+   broom: Broom, flask: Flask, scales: Scales, slides: PresentationChart, fx: Function, tree: TreeStructure, timer: Timer, gauge: Gauge,
+   deal: Handshake, mic: Microphone, stop: Stop,
++  linkedin: LinkedinLogo, github: GithubLogo, contactCard: AddressBook, send: PaperPlaneTilt, robot: Robot,
+   // météo de l'arcade
+   cloud: Cloud, rain: CloudRain, snow: Snowflake, drop: Drop,
+diff --git a/src/components/Logos.tsx b/src/components/Logos.tsx
+index 1ba6616..845aa2b 100644
+--- a/src/components/Logos.tsx
++++ b/src/components/Logos.tsx
+@@ -46,2 +46,13 @@ export function ToolRow({ ids, showLabel = true, link = true }: { ids: ToolKey[]
+   )
+ }
++
++/** Logos sous un objet du starter pack : outils, ou établissements des certificats. */
++export function PackLogos({ it }: { it: { tools?: ToolKey[]; orgs?: OrgKey[] } }) {
++  if (it.tools?.length) return <div className="pack-logos"><ToolRow ids={it.tools} /></div>
++  if (it.orgs?.length) return (
++    <ul className="pack-logos pack-logos--orgs" aria-label="Établissements">
++      {it.orgs.map((o) => <li key={o} title={orgs[o].name}><OrgLogo id={o} size={26} link={false} className="is-color" /></li>)}
++    </ul>
++  )
++  return null
++}
+diff --git a/src/components/VivantPreview.tsx b/src/components/VivantPreview.tsx
+index a38322a..e37348d 100644
+--- a/src/components/VivantPreview.tsx
++++ b/src/components/VivantPreview.tsx
+@@ -10,5 +10,6 @@ import nuit from '../assets/vivant/grandduc.webp'
+  * L'article est un site statique autonome, dans public/vivant.
+  */
+-export function VivantPreview({ heading: H = 'h2' }: { heading?: 'h2' | 'h3' }) {
++/** onOpen : remplace l'ouverture plein écran (visite guidée). */
++export function VivantPreview({ heading: H = 'h2', onOpen }: { heading?: 'h2' | 'h3'; onOpen?: () => void }) {
+   const { lang } = useT()
+   const { card, launch, overlay } = useArticleFrame({ path: 'vivant', event: 'viv:open', label: 'L’énergie propre a un prix', title: 'L’énergie propre a un prix, article interactif' })
+@@ -30,7 +31,10 @@ export function VivantPreview({ heading: H = 'h2' }: { heading?: 'h2' | 'h3' })
+         })
+       }
++      // Un appui place la frontière sous le doigt ; le défilement la reprend ensuite.
++      const tap = (e: PointerEvent) => { const r = el.getBoundingClientRect(); set(((e.clientX - r.left) / r.width) * 100) }
+       onScroll()
+       window.addEventListener('scroll', onScroll, { passive: true })
+-      return () => { cancelAnimationFrame(id); window.removeEventListener('scroll', onScroll) }
++      el.addEventListener('pointerdown', tap, { passive: true })
++      return () => { cancelAnimationFrame(id); window.removeEventListener('scroll', onScroll); el.removeEventListener('pointerdown', tap) }
+     }
+     const move = (e: PointerEvent) => { const r = el.getBoundingClientRect(); set(((e.clientX - r.left) / r.width) * 100) }
+@@ -41,5 +45,5 @@ export function VivantPreview({ heading: H = 'h2' }: { heading?: 'h2' | 'h3' })
+   return (
+     <>
+-      <button ref={card} type="button" className="viv" onClick={launch} data-cursor="Lire">
++      <button ref={card} type="button" className="viv" onClick={onOpen ?? launch} data-cursor="Lire" {...(onOpen && { 'data-enter': '' })}>
+         <img className="viv__img viv__img--j" src={jour} alt="" draggable={false} />
+         <img className="viv__img viv__img--n" src={nuit} alt="" draggable={false} />
+@@ -49,9 +53,9 @@ export function VivantPreview({ heading: H = 'h2' }: { heading?: 'h2' | 'h3' })
+           <H className="viv__t">L’énergie propre a un prix. Demandez-lui.</H>
+           <span className="viv__s">Ce que la recherche a mesuré sur les animaux, le jour et la nuit, et ce qui les protège.</span>
+-          <span className="viv__go">Lire en plein écran <i aria-hidden="true">→</i></span>
++          <span className="viv__go">{onOpen ? 'Découvrir un extrait' : 'Lire en plein écran'} <i aria-hidden="true">→</i></span>
+           {lang !== 'fr' && <span className="viv__fr">{lang === 'es' ? 'Artículo en francés' : 'Article in French'}</span>}
+         </span>
+       </button>
+-      {overlay}
++      {!onOpen && overlay}
+     </>
+   )
+diff --git a/src/main.tsx b/src/main.tsx
+index ee19ba9..760f898 100644
+--- a/src/main.tsx
++++ b/src/main.tsx
+@@ -14,4 +14,5 @@ import './styles/demos.css'
+ import './styles/stats.css'
+ import './styles/tools.css'
++import './styles/visite.css'
+ import './styles/arcade.css'
+ import './styles/cards.css'
+diff --git a/src/pages/Home.tsx b/src/pages/Home.tsx
+index 0880f23..3a95971 100644
+--- a/src/pages/Home.tsx
++++ b/src/pages/Home.tsx
+@@ -1,3 +1,3 @@
+-import { useRef, type ReactNode } from 'react'
++import { useRef } from 'react'
+ import { Link } from 'react-router-dom'
+ import { site } from '../data/site'
+@@ -7,11 +7,11 @@ import { useAudience } from '../lib/audience'
+ import { gsap, reduced, ScrollTrigger, useGSAP } from '../lib/motion'
+ import { AudienceSwitch } from '../components/AudienceSwitch'
++import { VisitLauncher } from '../visite/Launcher'
+ import { HeroGrid } from '../components/HeroGrid'
+ import { OrgLogo } from '../components/Logos'
+-import { Counter, Magnetic, Marquee, ScrubText, SplitTitle } from '../components/Motion'
++import { Counter, Marquee, ScrubText, SplitTitle } from '../components/Motion'
+ import { ProjectThumb } from '../components/ProjectThumb'
+ import { RESOURCE_LIST } from './Resources'
+ import { GameBanner, Kwh } from '../game/Game'
+-import { AnimatedIcon, useAnimHost } from '../components/AnimatedIcon'
+ import { Flat, type FlatName } from '../components/Fluent'
+ import { ToolBadge } from '../components/Logos'
+@@ -45,9 +45,6 @@ function Hero() {
+         </div>
+         <p key={audience} className="hero__pitch swap">{h.line}</p>
+-        <div key={`c-${audience}`} className="hero__ctas swap">
+-          <Magnetic><HeroCta to={h.cta.to} label={<Lbl full={h.cta.label} short={h.cta.short} />} /></Magnetic>
+-          {'cv' in h.alt
+-            ? <Link className="btn btn--line" to="/cv"><Lbl full={h.alt.label} short={h.alt.short} /> ↓</Link>
+-            : <Link className="btn btn--line" to={h.alt.to}><Lbl full={h.alt.label} short={h.alt.short} /></Link>}
++        <div className="hero__ctas">
++          <VisitLauncher />
+         </div>
+       </div>
+@@ -267,16 +264,2 @@ export default function Home() {
+   )
+ }
+-
+-/** Libellé long sur grand écran, court sur mobile (les boutons y partagent la ligne avec Bola). */
+-function Lbl({ full, short }: { full: string; short: string }) {
+-  return <><span className="lbl-full">{full}</span><span className="lbl-short">{short}</span></>
+-}
+-
+-function HeroCta({ to, label }: { to: string; label: ReactNode }) {
+-  const { ref, host } = useAnimHost()
+-  return (
+-    <Link to={to} className="btn btn--ink btn--ico" data-cursor="Go" {...host}>
+-      {label} <AnimatedIcon kind="arrow" size={18} ctl={ref} />
+-    </Link>
+-  )
+-}
+diff --git a/src/resources/ChartChooser.tsx b/src/resources/ChartChooser.tsx
+index 70c1342..c665cd5 100644
+--- a/src/resources/ChartChooser.tsx
++++ b/src/resources/ChartChooser.tsx
+@@ -1,7 +1,8 @@
+-import { useMemo, useRef, useState, type ReactNode } from 'react'
++import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+ import { scrollToEl } from '../lib/motion'
+ import { FR_H, FR_W, REGIONS } from '../data/franceRegions'
+ import { gauss, rng } from '../lib/util'
+ import { onTabsKeyDown, tabProps } from '../lib/a11y'
++import { Flat, type FlatName } from '../components/Fluent'
+ 
+ // ────────────────────────────────────────────────────────────────
+@@ -198,13 +199,13 @@ const CHARTS: Chart[] = [
+ const byId = (id: Ex) => CHARTS.find((c) => c.id === id)!
+ 
+-const GOALS: { id: Goal; label: string; hint: string }[] = [
+-  { id: 'compare', label: 'Comparer des éléments', hint: 'sites, produits, régions' },
+-  { id: 'time', label: 'Montrer une évolution', hint: 'dans le temps' },
+-  { id: 'part', label: 'Montrer une composition', hint: 'la part d’un tout' },
+-  { id: 'dist', label: 'Montrer une distribution', hint: 'comment les valeurs se répartissent' },
+-  { id: 'rel', label: 'Montrer une relation', hint: 'entre deux ou trois variables' },
+-  { id: 'target', label: 'Montrer un écart', hint: 'à une cible, un budget, une moyenne' },
+-  { id: 'geo', label: 'Montrer une géographie', hint: 'où se passe quoi' },
+-  { id: 'flow', label: 'Montrer un flux ou un plan', hint: 'étapes, transferts, planning' },
++const GOALS: { id: Goal; label: string; hint: string; icon: FlatName }[] = [
++  { id: 'compare', label: 'Comparer des éléments', hint: 'sites, produits, régions', icon: 'scale' },
++  { id: 'time', label: 'Montrer une évolution', hint: 'dans le temps', icon: 'rising' },
++  { id: 'part', label: 'Montrer une composition', hint: 'la part d’un tout', icon: 'puzzle' },
++  { id: 'dist', label: 'Montrer une distribution', hint: 'comment les valeurs se répartissent', icon: 'abacus' },
++  { id: 'rel', label: 'Montrer une relation', hint: 'entre deux ou trois variables', icon: 'link' },
++  { id: 'target', label: 'Montrer un écart', hint: 'à une cible, un budget, une moyenne', icon: 'bullseye' },
++  { id: 'geo', label: 'Montrer une géographie', hint: 'où se passe quoi', icon: 'map' },
++  { id: 'flow', label: 'Montrer un flux ou un plan', hint: 'étapes, transferts, planning', icon: 'calendar' },
+ ]
+ 
+@@ -693,5 +694,6 @@ function MsgField({ msg, setMsg }: { msg: string; setMsg: (v: string) => void })
+ }
+ 
+-export default function ChartChooser() {
++/** tour : version de la visite guidée, le parcours en questions seul, onDone au résultat. */
++export default function ChartChooser({ tour }: { tour?: { onDone: () => void } } = {}) {
+   const [mode, setMode] = useState<'guide' | 'cat' | 'atelier'>('guide')
+   const [goal, setGoal] = useState<Goal | null>(null)
+@@ -709,5 +711,5 @@ export default function ChartChooser() {
+   const open = (id: Ex) => { setSel(id); setMode('cat'); setFam('all') }
+   // Chaque écran du questionnaire commence en haut de l'outil.
+-  const top = () => window.requestAnimationFrame(() => {
++  const top = () => !tour && window.requestAnimationFrame(() => {
+     const el = root.current
+     if (!el) return
+@@ -719,12 +721,14 @@ export default function ChartChooser() {
+   const restart = () => { setGoal(null); setAns({}); go(0) }
+   const q = step > 0 && !done ? qs[step - 1] : null
++  const told = useRef(false)
++  useEffect(() => { if (done && tour && !told.current) { told.current = true; tour.onDone() } }, [done, tour])
+ 
+   return (
+-    <div className="cc" ref={root}>
+-      <div className="cc-tabs" role="tablist" aria-label="Mode" onKeyDown={onTabsKeyDown}>
++    <div className={`cc${tour ? ' cc--tour' : ''}`} ref={root}>
++      {!tour && <div className="cc-tabs" role="tablist" aria-label="Mode" onKeyDown={onTabsKeyDown}>
+         {([['guide', 'Guide'], ['cat', 'Catalogue'], ['atelier', 'Atelier']] as const).map(([k, l]) => (
+           <button key={k} type="button" {...tabProps(`cc-${k}`, mode === k, 'cc-panel')} onClick={() => setMode(k)}>{l}{k === 'cat' && <small> {CHARTS.length}</small>}</button>
+         ))}
+-      </div>
++      </div>}
+ 
+       <div className="tabpanel" role="tabpanel" id="cc-panel" aria-labelledby={`tab-cc-${mode}`}>
+@@ -738,5 +742,5 @@ export default function ChartChooser() {
+             <>
+               <div className="ccw__goals">
+-                {GOALS.map((g) => <button key={g.id} type="button" className="cc__opt" aria-pressed={goal === g.id} onClick={() => { setGoal(g.id); setAns({}); go(1) }}><b>{g.label.replace(/^Montrer /, '').replace(/^./, (c) => c.toUpperCase())}</b><small>{g.hint}</small></button>)}
++                {GOALS.map((g) => <button key={g.id} type="button" className="cc__opt cc__opt--ico" aria-pressed={goal === g.id} onClick={() => { setGoal(g.id); setAns({}); go(1) }}><Flat name={g.icon} size={30} /><b>{g.label.replace(/^Montrer /, '').replace(/^./, (c) => c.toUpperCase())}</b><small>{g.hint}</small></button>)}
+               </div>
+             </>
+@@ -786,5 +790,5 @@ export default function ChartChooser() {
+       </div>
+ 
+-      <p className="cc__src">Fiches rédigées avec mes mots, d’après ma pratique et le <a href="https://www.storytellingwithdata.com/chart-guide" target="_blank" rel="noreferrer">guide des graphiques de Storytelling with Data</a> (Cole Nussbaumer Knaflic et son équipe), qui reste la référence à lire. Exemples : données publiques RTE et ODRÉ, ou fictives.</p>
++      {!tour && <p className="cc__src">Fiches rédigées avec mes mots, d’après ma pratique et le <a href="https://www.storytellingwithdata.com/chart-guide" target="_blank" rel="noreferrer">guide des graphiques de Storytelling with Data</a> (Cole Nussbaumer Knaflic et son équipe), qui reste la référence à lire. Exemples : données publiques RTE et ODRÉ, ou fictives.</p>}
+     </div>
+   )
+diff --git a/src/styles/demos.css b/src/styles/demos.css
+index b53ad0d..a4c9ae5 100644
+--- a/src/styles/demos.css
++++ b/src/styles/demos.css
+@@ -1292,14 +1292,17 @@ html.is-night .tok--acro { color: var(--blue-2); }
+ 
+ /* ════════ Flotte : 5 expériences à swiper ════════ */
+-.tn { display: flex; flex-direction: column; gap: 14px; max-width: 560px; margin-inline: auto; }
+-.tn__top { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; }
++.tn { --ok: #0f7a3d; --ko: #c8372f; display: flex; flex-direction: column; gap: 12px; max-width: 860px; margin-inline: auto; }
++.tn__top { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; max-width: 560px; width: 100%; margin-inline: auto; }
+ .tn__k { font-size: 0.64rem; color: var(--fg-m); }
+ .tn__dots { display: flex; justify-content: center; gap: 4px; }
+ .tn__dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line-2); }
+ .tn__dots i.is-cur { background: #2b2c30; transform: scale(1.25); }
+-.tn__dots i.is-ok { background: #138a43; }
+-.tn__dots i.is-ko { background: #d23c3c; }
+-.tn__stage { position: relative; min-height: 340px; display: grid; }
+-.tn__card { grid-area: 1 / 1; position: relative; display: flex; flex-direction: column; gap: 12px; padding: 24px 22px; border-radius: 24px; background: var(--paper); box-shadow: 0 0 0 1px var(--line-2), 0 18px 40px -24px rgba(20, 22, 30, 0.45); touch-action: pan-y; user-select: none; cursor: grab; transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.28s; }
++.tn__dots i.is-ok { background: var(--ok); }
++.tn__dots i.is-ko { background: var(--ko); }
++/* Ordinateur : « Ça coince » à gauche, la carte au centre, « Ça marche » à droite. */
++.tn__play { display: grid; grid-template-columns: 150px minmax(0, 520px) 150px; justify-content: center; align-items: center; gap: 18px; }
++.tn__play.is-reveal { grid-template-columns: minmax(0, 560px); }
++.tn__stage { position: relative; display: grid; min-width: 0; }
++.tn__card { grid-area: 1 / 1; position: relative; display: flex; flex-direction: column; gap: 10px; padding: 22px 22px 18px; border-radius: 22px; background: #fff; box-shadow: 0 1px 2px rgba(20, 22, 30, 0.06), 0 18px 40px -24px rgba(20, 22, 30, 0.45); touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.28s; }
+ .tn__card.is-drag { transition: none; cursor: grabbing; }
+ .tn__card.is-fly { opacity: 0; }
+@@ -1307,63 +1310,74 @@ html.is-night .tok--acro { color: var(--blue-2); }
+ .tn__card:not(.is-under) { z-index: 1; animation: tn-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+ @keyframes tn-in { from { transform: translateY(10px) scale(0.95); } }
+-.tn__stamp { position: absolute; top: 18px; padding: 4px 10px; border: 3px solid; border-radius: 8px; font-weight: 800; font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.04em; pointer-events: none; }
+-.tn__stamp.is-ok { left: 18px; color: #138a43; transform: rotate(-12deg); }
+-.tn__stamp.is-ko { right: 18px; color: #d23c3c; transform: rotate(12deg); }
++.tn__stamp { position: absolute; top: 16px; padding: 4px 10px; border: 3px solid; border-radius: 8px; font-weight: 800; font-size: 1.05rem; text-transform: uppercase; letter-spacing: 0.04em; pointer-events: none; z-index: 2; }
++.tn__stamp.is-ok { left: 16px; color: var(--ok); transform: rotate(-12deg); }
++.tn__stamp.is-ko { right: 16px; color: var(--ko); transform: rotate(12deg); }
+ .tn__when { font-size: 0.66rem; color: var(--fg-m); }
+-.tn__where { font-size: clamp(1.5rem, 5vw, 2rem); line-height: 1.05; letter-spacing: -0.04em; font-weight: 600; }
+-.tn__idea { font-size: 1.08rem; line-height: 1.4; color: var(--fg-2); }
+-.tn__q { margin-top: auto; font-weight: 600; font-size: 1rem; }
++.tn__where { font-size: clamp(1.45rem, 3.2vw, 1.9rem); line-height: 1.05; letter-spacing: -0.04em; font-weight: 600; }
++.tn__idea { font-size: 1.05rem; line-height: 1.4; color: var(--fg-2); }
++.tn__ico { display: grid; place-items: center; padding: 8px 0; }
++.tn__ico img { width: clamp(72px, 13vh, 112px); height: auto; filter: drop-shadow(0 10px 14px rgba(20, 22, 30, 0.16)); pointer-events: none; }
++.tn__q { font-weight: 600; font-size: 1rem; text-align: center; }
+ .tn__swipe { font-size: 0.62rem; color: var(--blue); text-align: center; animation: cs-nudge 1.6s ease-in-out infinite; }
+-.tn__card.is-reveal { cursor: default; touch-action: auto; user-select: text; }
+-.tn__card.is-reveal.is-ok { box-shadow: 0 0 0 2px #138a43, 0 18px 40px -24px rgba(19, 138, 67, 0.5); }
+-.tn__card.is-reveal.is-ko { box-shadow: 0 0 0 2px #d23c3c, 0 18px 40px -24px rgba(210, 60, 60, 0.5); }
+-.tn__you { align-self: flex-start; padding: 5px 12px; border-radius: 999px; font-weight: 700; font-size: 0.85rem; color: #fff; animation: reward-in 0.4s both; }
+-.tn__you.is-right { background: #138a43; }
+-.tn__you.is-wrong { background: #d23c3c; }
++.tn__card.is-reveal { cursor: default; touch-action: auto; user-select: text; -webkit-user-select: text; gap: 9px; }
++.tn__card.is-reveal.is-ok { box-shadow: 0 0 0 2px var(--ok), 0 18px 40px -24px rgba(15, 122, 61, 0.5); }
++.tn__card.is-reveal.is-ko { box-shadow: 0 0 0 2px var(--ko), 0 18px 40px -24px rgba(200, 55, 47, 0.5); }
++.tn__head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
++.tn__you { padding: 5px 12px; border-radius: 999px; font-weight: 700; font-size: 0.85rem; color: #fff; animation: reward-in 0.4s both; }
++.tn__you.is-right { background: var(--ok); }
++.tn__you.is-wrong { background: var(--ko); }
+ .tn__verdict { font-weight: 700; font-size: 0.95rem; }
+-.is-ok > .tn__verdict { color: #138a43; }
+-.is-ko > .tn__verdict { color: #d23c3c; }
+-.tn__fact { font-size: 1.02rem; line-height: 1.45; }
++.tn__fact { font-size: 1.05rem; line-height: 1.45; }
+ .tn__fact b { font-weight: 700; }
+-.tn__lesson { display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--gold) 22%, transparent); font-weight: 600; line-height: 1.35; }
++.tn__more { font-size: 0.92rem; line-height: 1.45; color: var(--fg-2); }
++.tn__more b { font-weight: 700; color: var(--fg); }
++.tn__lesson { display: flex; flex-direction: column; gap: 3px; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--gold) 22%, transparent); font-weight: 600; line-height: 1.35; }
+ .tn__lesson .mono { font-size: 0.6rem; font-weight: 400; color: var(--gold-ink); }
+ .tn__src { font-size: 0.62rem; color: var(--fg-m); text-decoration: underline; text-underline-offset: 3px; }
+-.tn__btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+-.tn__btn { min-height: 56px; border-radius: 18px; font-weight: 700; font-size: 1rem; display: flex; align-items: center; justify-content: center; gap: 8px; }
+-.tn__btn span { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 0.9rem; }
+-.tn__btn.is-ko { color: #d23c3c; box-shadow: inset 0 0 0 2px #d23c3c; }
+-.tn__btn.is-ko span { background: #d23c3c; }
+-.tn__btn.is-ok { color: #fff; background: #138a43; }
++.tn__btn { min-height: 120px; border-radius: 20px; font-weight: 700; font-size: 1rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; cursor: pointer; transition: transform 0.2s, background 0.2s; }
++.tn__btn span { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 1.1rem; }
++.tn__btn.is-ko { color: var(--ko); box-shadow: inset 0 0 0 2px var(--ko); background: #fff; }
++.tn__btn.is-ko span { background: var(--ko); }
++.tn__btn.is-ok { color: #fff; background: var(--ok); }
+ .tn__btn.is-ok span { background: rgba(255, 255, 255, 0.25); }
+-.tn__next, .tn__again { min-height: 56px; border-radius: 18px; background: #2b2c30; color: #f1efe9; font-weight: 600; font-size: 1rem; }
+-.tn__end { display: flex; flex-direction: column; gap: 14px; }
+-.tn__score { font-size: 1.2rem; color: var(--fg-2); }
+-.tn__score b { font-size: 3.6rem; letter-spacing: -0.06em; color: var(--fg); line-height: 1; }
+-.tn__rank { font-weight: 700; font-size: 1.15rem; margin-top: -8px; }
+-.tn__cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+-.tn__col { padding: 14px; border-radius: 16px; }
+-.tn__col.is-ok { background: color-mix(in srgb, #138a43 9%, var(--paper)); }
+-.tn__col.is-ko { background: color-mix(in srgb, #d23c3c 8%, var(--paper)); }
+-.tn__col > .mono { font-size: 0.62rem; margin-bottom: 8px; }
+-.tn__col.is-ok > .mono { color: #138a43; }
+-.tn__col.is-ko > .mono { color: #d23c3c; }
+-.tn__col ul { display: flex; flex-direction: column; gap: 9px; }
+-.tn__col li { display: flex; flex-direction: column; gap: 1px; font-size: 0.84rem; line-height: 1.3; }
+-.tn__col li span { color: var(--fg-2); }
+-.tn__why { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+-.tn__why li { display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: 16px; background: #2b2c30; color: #f1efe9; }
+-.tn__why b { font-size: 1.7rem; letter-spacing: -0.05em; color: var(--gold); line-height: 1; }
+-.tn__why span { font-size: 0.84rem; line-height: 1.3; }
+-.tn__why a { margin-top: auto; font-size: 0.56rem; color: rgba(241, 239, 233, 0.6); }
+-.tn__moral { font-size: 1rem; line-height: 1.45; }
++@media (hover: hover) { .tn__btn:hover { transform: translateY(-2px); } }
++.tn__next, .tn__again { align-self: center; width: min(100%, 560px); min-height: 52px; border-radius: 16px; background: #2b2c30; color: #f1efe9; font-weight: 600; font-size: 1rem; }
++/* Bilan : une ligne par expérience, trois chiffres en vert. */
++.tn__end { display: flex; flex-direction: column; gap: 12px; max-width: 720px; width: 100%; margin-inline: auto; }
++.tn__score { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; font-size: 1.1rem; color: var(--fg-2); }
++.tn__score b { font-size: 3rem; letter-spacing: -0.06em; color: var(--fg); line-height: 1; }
++.tn__rank { font-weight: 700; color: var(--fg); }
++.tn__recap { display: flex; flex-direction: column; }
++.tn__recap li { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
++.tn__recap li:last-child { border-bottom: 1px solid var(--line); }
++.tn__rw { display: flex; flex-direction: column; gap: 1px; line-height: 1.3; }
++.tn__rw b { font-size: 0.95rem; }
++.tn__rw span { font-size: 0.84rem; color: var(--fg-2); }
++.tn__pill { padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; white-space: nowrap; }
++.tn__pill.is-ok { color: var(--ok); background: color-mix(in srgb, var(--ok) 11%, transparent); }
++.tn__pill.is-ko { color: var(--ko); background: color-mix(in srgb, var(--ko) 10%, transparent); }
++.tn__why { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
++.tn__why li { display: flex; flex-direction: column; gap: 4px; }
++.tn__why b { font-size: 1.9rem; letter-spacing: -0.05em; color: var(--ok); line-height: 1; }
++.tn__why span { font-size: 0.86rem; line-height: 1.35; color: var(--fg-2); }
++.tn__why a { font-size: 0.56rem; color: var(--fg-m); text-decoration: underline; text-underline-offset: 3px; }
++/* Téléphone : la carte en grand, les deux boutons dessous. */
+ @media (max-width: 760px) {
+-  .tn__cols, .tn__why { grid-template-columns: 1fr; }
+-  .tn__why li { display: grid; grid-template-columns: 84px 1fr; column-gap: 12px; align-items: center; }
+-  .tn__why a { grid-column: 2; }
+-  .tn__stage { min-height: 380px; flex: 1; }
++  .tn__play { grid-template-columns: 1fr 1fr; grid-template-areas: 'card card' 'ko ok'; gap: 10px; }
++  .tn__play.is-reveal { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'card'; }
++  .tn__stage { grid-area: card; }
++  .tn__btn { min-height: 54px; flex-direction: row; border-radius: 16px; gap: 8px; }
++  .tn__btn span { width: 28px; height: 28px; font-size: 0.9rem; }
++  .tn__btn.is-ko { grid-area: ko; }
++  .tn__btn.is-ok { grid-area: ok; }
+   .case__demo .demo-frame__body:has(> .tn) { display: flex; flex-direction: column; }
+   .case__demo .demo-frame__body > .tn { flex: 1; width: 100%; }
+-  .tn__where { font-size: 1.9rem; }
+-  .tn__idea { font-size: 1.15rem; }
++  .tn__where { font-size: 1.75rem; }
++  .tn__idea { font-size: 1.05rem; }
++  .tn__score b { font-size: 2.6rem; }
++  .tn__rw span { display: none; }
++  .tn__why { gap: 10px; }
++  .tn__why b { font-size: 1.3rem; }
++  .tn__why span { font-size: 0.74rem; line-height: 1.25; }
+ }
+ 
+@@ -1402,25 +1416,2 @@ html.is-night .tok--acro { color: var(--blue-2); }
+ .pc__dice:disabled { opacity: 0.5; }
+ .pc__edit { white-space: normal; text-align: center; line-height: 1.25; max-width: 100%; }
+-/* Illustration au trait (Hairline) dans le blanc de la carte, avant la réponse. */
+-.tn__fig { flex: 1 1 auto; width: 100%; max-width: 420px; min-height: 0; margin: -6px auto -4px; --hairline-plate: var(--paper); --hairline-stroke: 1.1; --hairline-edge: #7b7b84; --hairline-mid: #a3a3ab; --hairline-lo: #cfccc4; --hairline-hi: #2b2c30; }
+-.tn__more { font-size: 0.95rem; line-height: 1.45; color: var(--fg-2); }
+-.tn__more b { font-weight: 700; color: var(--fg); }
+-/* La réponse occupe toute la carte : texte un peu plus grand, source en pied. */
+-.tn__card.is-reveal .tn__fact { font-size: 1.12rem; }
+-.tn__card.is-reveal .tn__more { font-size: 1.02rem; }
+-.tn__card.is-reveal .tn__src { margin-top: auto; }
+-/* Le bilan tient dans un écran de téléphone : noms seuls (les leçons ont été lues), chiffres sur trois colonnes. */
+-@media (max-width: 760px) {
+-  .tn__end { gap: 10px; }
+-  .tn__score b { font-size: 2.8rem; }
+-  .tn__cols { grid-template-columns: 1fr 1fr; gap: 8px; }
+-  .tn__col { padding: 10px 12px; }
+-  .tn__col ul { gap: 6px; }
+-  .tn__col li span { display: none; }
+-  .tn__why { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+-  .tn__why li { display: flex; flex-direction: column; gap: 4px; padding: 10px; }
+-  .tn__why b { font-size: 1.25rem; text-align: left; }
+-  .tn__why span { font-size: 0.72rem; line-height: 1.25; }
+-  .tn__why a { grid-column: auto; font-size: 0.5rem; }
+-  .tn__moral { font-size: 0.92rem; }
+-}
+diff --git a/src/styles/tools.css b/src/styles/tools.css
+index 88e576e..4f3b8b0 100644
+--- a/src/styles/tools.css
++++ b/src/styles/tools.css
+@@ -805,2 +805,8 @@ html.is-wall .footer { display: none; }
+ }
+ @media (prefers-reduced-motion: reduce) { .wall__sw, .wall__st, .wall__go, .wall__bar i, .wall__zoom button { transition: none; } }
++/* Objectifs du questionnaire : une icône plate en couleur devant chaque choix. */
++.ccw .cc__opt--ico { display: grid; grid-template-columns: 30px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 12px; align-items: center; justify-items: start; text-align: left; }
++.ccw .cc__opt--ico .fluent { grid-row: 1 / 3; }
++.ccw .cc__opt--ico b, .ccw .cc__opt--ico small { grid-column: 2; }
++/* Visite guidée : la fiche résultat tient dans un écran (ni message à saisir, ni conseils, ni alternatives). */
++.cc--tour .cc-msg, .cc--tour .cc-also, .cc--tour .cc-fiche__tips, .cc--tour .cc-fiche__cols > section:has(.cc-fiche__alt) { display: none; }
