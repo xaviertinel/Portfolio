@@ -78,6 +78,9 @@ const ancre = CHAPITRES.find(c => '#' + c.id === location.hash); applique(ancre 
 // ── ouvert depuis le portfolio : bouton pour y revenir
 if (new URLSearchParams(location.search).has('portfolio') && parent !== window) { const f = () => parent.postMessage({ type: 'vivant:close' }, location.origin); $('fermer').hidden = false; $('fermer').onclick = f; addEventListener('keydown', e => { if (e.key === 'Escape' && !$('fiche').open && $('note').hidden) f(); }); }
 
+// ── visite guidée du portfolio : un seul jouet à l'écran (?seul=pygargue)
+{ const seul = new URLSearchParams(location.search).get('seul'); if (seul && $(seul)) { applique('jour'); document.body.classList.add('seul'); document.body.dataset.seul = seul; $(seul).classList.add('choisi'); } }
+
 // ── la lampe de l'ouverture : posée sur la tête du grand-duc, elle suit le pointeur puis y revient
 { const u = document.querySelector('.une'), n = u.querySelector('.noir'), ph = u.querySelector('.nuit-seul .ph'), haut = matchMedia('(max-aspect-ratio:1/1)');
   let pris = -1e9, x = 0, y = 0, la = true;
