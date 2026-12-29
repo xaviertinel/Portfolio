@@ -185,6 +185,16 @@ function Swipe() {
   const nn = (i: number) => String(i + 1).padStart(2, '0')
 
   useEffect(() => { track.current?.scrollTo({ left: 0, behavior: 'instant' as ScrollBehavior }); setSide(0) }, [ci])
+  // Le cadre prend la hauteur de la version affichée : sinon la plus courte laisse un grand vide.
+  useEffect(() => {
+    const t = track.current, s = t?.children[side] as HTMLElement | undefined
+    if (!t || !s) return
+    const fit = () => { t.style.height = `${s.offsetHeight}px` }
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(s)
+    return () => ro.disconnect()
+  }, [side])
   const onScroll = () => { const t = track.current; if (t) setSide(Math.round(t.scrollLeft / Math.max(1, t.clientWidth))) }
   const show = (i: number) => { const t = track.current; t?.scrollTo({ left: i * t.clientWidth, behavior: 'smooth' }) }
   const go = (d: number) => setCi((c) => (c + d + CASES.length) % CASES.length)
@@ -201,7 +211,7 @@ function Swipe() {
       </div>
       <div ref={track} className="cs__track" onScroll={onScroll} data-noswipe>
         <figure className="cs__slide" aria-hidden={side !== 0}>
-          <p className="cs__q"><span className="mono">La question</span>{cs.question}</p>
+          <p className="cs__q"><span className="mono">La question</span> {cs.question}</p>
           <div className="cs__chart">{cs.before.node()}</div>
           <figcaption className="mono">Le graphique par défaut du logiciel</figcaption>
         </figure>

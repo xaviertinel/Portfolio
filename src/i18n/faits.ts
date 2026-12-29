@@ -1,5 +1,8 @@
 // Parcours, formation et présentation, d'accord avec le CV. Ces textes passent avant les autres.
 export const enFaits: Record<string, string> = {
+  "Consultant senior, énergie et transport": "Senior consultant, energy and transport",
+  "J’ai un poste à vous proposer.": "I have a job to offer you.",
+  "J’aimerais échanger avec vous sur un poste.": "I would like to talk with you about a position.",
   "C’est le temps moyen passé par les recruteurs sur un CV, au premier regard.": "That is the average time recruiters spend on a CV at first glance.",
   "Étude Ladders, 2018": "Ladders study, 2018",
   "Regardez le CV, retenez les infos clés, puis répondez à 3 questions": "Look at the CV, remember the key facts, then answer 3 questions",
@@ -194,12 +197,16 @@ export const enFaits: Record<string, string> = {
   "Les démos utilisent-elles des données clients ?": "Do the demos use client data?",
   "Non. Les démos utilisent des données publiques (sources citées) ou fictives, signalées sur chaque projet.": "No. The demos use public data (sources cited) or fictional data, as stated on each project.",
   "Mon CV.": "My CV.",
-  "Le parcours en une page, à lire ici ou à télécharger en PDF.": "My background on one page, to read here or download as a PDF.",
+  "Le parcours à lire ici, ou à télécharger en PDF d’une page.": "My background, to read here or download as a one-page PDF.",
+  "Télécharger en PDF": "Download as PDF (in French)",
   "Co-fondateur": "Co-founder",
   "Parrain, 2010 · 2013": "Mentor, 2010 · 2013",
   "Judo, escalade, musculation, guitare, jeux de stratégie, lecture.": "Judo, climbing, weight training, guitar, strategy games, reading.",
 }
 export const esFaits: Record<string, string> = {
+  "Consultant senior, énergie et transport": "Consultor sénior, energía y transporte",
+  "J’ai un poste à vous proposer.": "Tengo un puesto que proponerle.",
+  "J’aimerais échanger avec vous sur un poste.": "Me gustaría hablar con usted sobre un puesto.",
   "C’est le temps moyen passé par les recruteurs sur un CV, au premier regard.": "Es el tiempo medio que los reclutadores dedican a un CV a primera vista.",
   "Étude Ladders, 2018": "Estudio de Ladders, 2018",
   "Regardez le CV, retenez les infos clés, puis répondez à 3 questions": "Mire el CV, retenga los datos clave y responda a 3 preguntas",
@@ -394,7 +401,8 @@ export const esFaits: Record<string, string> = {
   "Les démos utilisent-elles des données clients ?": "¿Usan las demos datos de clientes?",
   "Non. Les démos utilisent des données publiques (sources citées) ou fictives, signalées sur chaque projet.": "No. Las demos usan datos públicos (con sus fuentes) o ficticios, indicados en cada proyecto.",
   "Mon CV.": "Mi CV.",
-  "Le parcours en une page, à lire ici ou à télécharger en PDF.": "Mi trayectoria en una página, para leer aquí o descargar en PDF.",
+  "Le parcours à lire ici, ou à télécharger en PDF d’une page.": "Mi trayectoria, para leer aquí o descargar en un PDF de una página.",
+  "Télécharger en PDF": "Descargar en PDF (en francés)",
   "Co-fondateur": "Cofundador",
   "Parrain, 2010 · 2013": "Padrino, 2010 · 2013",
   "Judo, escalade, musculation, guitare, jeux de stratégie, lecture.": "Judo, escalada, musculación, guitarra, juegos de estrategia, lectura.",

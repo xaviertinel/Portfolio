@@ -152,7 +152,7 @@ export default function ProjectDetail() {
       <section className="shell case__cta">
         <p>Une question sur cette démo ?</p>
         <div className="btn-row">
-          <Magnetic><Link to="/contact" className="btn btn--ink">M’écrire</Link></Magnetic>
+          <Magnetic><Link to="/contact?sujet=question" className="btn btn--ink">M’écrire</Link></Magnetic>
         </div>
       </section>
 

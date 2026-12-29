@@ -4,8 +4,8 @@ import { AnimatedIcon, useAnimHost } from '../components/AnimatedIcon'
 
 // ────────────────────────────────────────────────────────────────
 //  CV unique, orienté énergie ; une seule source de vérité (site.ts).
-//  « Télécharger » ouvre l'impression du navigateur : choisissez
-//  « Enregistrer en PDF ». Aucun numéro de téléphone n'est publié.
+//  « Télécharger » donne public/CV-Xavier-Tinel.pdf, le CV de base d'une page,
+//  en français. Aucun numéro de téléphone n'est publié.
 // ────────────────────────────────────────────────────────────────
 
 const CV = {
@@ -25,7 +25,7 @@ export default function Cv() {
         <div className="page__head">
           <p className="mono label">Curriculum vitae</p>
           <h1 className="page__title page__title--md">Mon CV.</h1>
-          <p className="page__lede">Le parcours en une page, à lire ici ou à télécharger en PDF.</p>
+          <p className="page__lede">Le parcours à lire ici, ou à télécharger en PDF d’une page.</p>
         </div>
         <div className="cvpage__actions">
           <CvButton />
@@ -87,8 +87,8 @@ export default function Cv() {
 function CvButton() {
   const { ref, host } = useAnimHost()
   return (
-    <button type="button" className="btn btn--ink btn--ico" onClick={() => window.print()} {...host}>
+    <a className="btn btn--ink btn--ico" href={`${import.meta.env.BASE_URL}CV-Xavier-Tinel.pdf`} download {...host}>
       Télécharger en PDF <AnimatedIcon kind="download" size={18} ctl={ref} />
-    </button>
+    </a>
   )
 }
