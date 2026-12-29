@@ -7,6 +7,13 @@ const Visite = lazy(() => import('./Visite'))
 export function VisiteHost() {
   const [opts, setOpts] = useState<VisiteOpts | null>(null)
   useEffect(() => onVisite(setOpts), [])
+  // Retour du navigateur : la page change derrière, la visite se ferme.
+  useEffect(() => {
+    if (!opts) return
+    const fin = () => setOpts(null)
+    window.addEventListener('popstate', fin)
+    return () => window.removeEventListener('popstate', fin)
+  }, [opts])
   if (!opts) return null
   return <Suspense fallback={<div className="vg" aria-busy="true" />}><Visite jeu={opts.jeu} onEnd={() => setOpts(null)} /></Suspense>
 }

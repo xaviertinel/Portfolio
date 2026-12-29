@@ -75,6 +75,8 @@ export default function Mot({ say, end, skip }: GameProps) {
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return
+      // Un bouton hors du clavier du jeu (passer, rejouer, sortir) garde sa touche Entrée.
+      if (e.key === 'Enter' && e.target instanceof Element && e.target.closest('button:not(.wd__k), a')) return
       if (e.key === 'Enter') { e.preventDefault(); press('ENTER') }
       else if (e.key === 'Backspace') press('BACK')
       else if (e.key.length === 1) press(plain(e.key))

@@ -62,6 +62,8 @@ export default function Visite({ jeu, onEnd }: { jeu: boolean; onEnd: () => void
   const stage = useRef<HTMLSpanElement>(null)
   const bot = useRef<AvatarController | null>(null)
   const calm = useRef(0)
+  const win = useRef(0)
+  const souris = useRef(false)
 
   // Visite ouverte : la page derrière ne bouge plus, l'en-tête et les éléments flottants disparaissent.
   useModal(true, box as RefObject<HTMLElement>, onEnd, { escape: false })
@@ -75,7 +77,7 @@ export default function Visite({ jeu, onEnd }: { jeu: boolean; onEnd: () => void
   useEffect(() => {
     if (!stage.current) return
     try { bot.current = createAvatar(stage.current, { character: strobi, state: 'happy', size: '100%', followPointer: false, ariaLabel: 'Bola' }) } catch { bot.current = null }
-    return () => { bot.current?.destroy(); bot.current = null; window.clearTimeout(calm.current) }
+    return () => { bot.current?.destroy(); bot.current = null; window.clearTimeout(calm.current); window.clearTimeout(win.current) }
   }, [])
 
   const say = useCallback<Say>((text, mood = 'happy', gesture) => {
@@ -96,7 +98,7 @@ export default function Visite({ jeu, onEnd }: { jeu: boolean; onEnd: () => void
   }, [ch, jeu])
 
   const CONTACT = CHAPS.length - 1
-  const toContact = useCallback(() => { body.current?.scrollTo({ top: 0 }); setLost(false); setPhase('page'); setCh(CONTACT) }, [CONTACT])
+  const toContact = useCallback(() => { window.clearTimeout(win.current); body.current?.scrollTo({ top: 0 }); setLost(false); setPhase('page'); setCh(CONTACT) }, [CONTACT])
 
   // Entrée fait avancer : elle déclenche le bouton principal visible (marqué data-enter),
   // même si le focus est resté sur un autre bouton (un numéro d'objet, par exemple).
@@ -108,22 +110,30 @@ export default function Visite({ jeu, onEnd }: { jeu: boolean; onEnd: () => void
       // Un bouton qui a son action propre la garde ; seuls les numéros d'objet passent la main.
       const own = t?.closest('button')
       // Numéro d'objet cliqué à la souris : Entrée avance ; atteint au clavier (Tab), il garde son action.
-      if (own && !own.hasAttribute('data-enter') && !(own.matches('.pack__dot') && !own.matches(':focus-visible'))) return
+      if (own && !own.hasAttribute('data-enter') && !(own.matches('.pack__dot') && souris.current)) return
       const all = box.current?.querySelectorAll<HTMLButtonElement>('[data-enter]:not(:disabled)')
       const b = all?.[all.length - 1]
       if (!b || (t && t.closest('button') === b)) return
       e.preventDefault(); b.click()
     }
+    const pointe = () => { souris.current = true }
+    const tab = (e: KeyboardEvent) => { if (e.key === 'Tab') souris.current = false }
+    window.addEventListener('pointerdown', pointe, true)
+    window.addEventListener('keydown', tab, true)
     window.addEventListener('keydown', on)
-    return () => window.removeEventListener('keydown', on)
+    return () => { window.removeEventListener('pointerdown', pointe, true); window.removeEventListener('keydown', tab, true); window.removeEventListener('keydown', on) }
   }, [])
+
+  // Un jeu quitté ne répond plus, même si sa victoire arrive avec un temps de retard.
+  const skipped = useRef(false); skipped.current = phase !== 'game'
 
   // Jeu : réussi, on passe à la page ; raté, on rejoue ou on passe.
   const end = useCallback((won: boolean) => {
-    if (won) { say('Bravo ! Je vous montre la suite.', 'excited', 'spin'); window.setTimeout(() => setPhase('page'), 1300) }
+    if (skipped.current) return
+    if (won) { say('Bravo ! Je vous montre la suite.', 'excited', 'spin'); window.clearTimeout(win.current); win.current = window.setTimeout(() => setPhase('page'), 1300) }
     else { setLost(true); say('Presque ! On remet ça, ou on passe ?', 'confused', 'bounce') }
   }, [say])
-  const unlock = useCallback(() => { say('Palier atteint, bravo !', 'excited', 'spin'); window.setTimeout(() => setPhase('page'), 1500) }, [say])
+  const unlock = useCallback(() => { if (skipped.current) return; say('Palier atteint, bravo !', 'excited', 'spin'); window.clearTimeout(win.current); win.current = window.setTimeout(() => setPhase('page'), 1500) }, [say])
 
   useEffect(() => {
     if (phase === 'game') say(fill(t('Jeu {n} sur 5 : {jeu}. Réussissez-le pour découvrir la suite.'), { n: ch + 1, jeu: t(GAMES[CHAPS[ch].id].name) }), 'playful', 'nod')
@@ -131,7 +141,7 @@ export default function Visite({ jeu, onEnd }: { jeu: boolean; onEnd: () => void
 
   const C = CHAPS[ch]
   const G = GAMES[C.id].C
-  const skip = () => { setLost(false); setPhase('page') }
+  const skip = () => { window.clearTimeout(win.current); setLost(false); setPhase('page') }
 
   return (
     <div ref={box} className={`vg${phase === 'game' ? ' vg--game' : ''}`} role="dialog" aria-modal="true" aria-label="Visite guidée" tabIndex={-1}>
@@ -279,7 +289,7 @@ function Projet({ say, next }: SceneProps) {
 function Dataviz({ say, next }: SceneProps) {
   const [done, setDone] = useState(false)
   useEffect(() => { say('Il partage aussi ses outils. Celui-ci choisit le bon graphique en quelques questions. Essayez.', 'curious', 'nod') }, [say])
-  const tour = useRef({ onDone: () => { setDone(true); say('Voilà le graphique conseillé : quand l’utiliser, quand l’éviter. L’outil complet en compte 32.', 'approving', 'nod') } }).current
+  const tour = useRef({ onDone: (ok: boolean) => { setDone(ok); if (ok) say('Voilà le graphique conseillé : quand l’utiliser, quand l’éviter. L’outil complet en compte 32.', 'approving', 'nod') } }).current
   return (
     <section className="vg-cc">
       <ChartChooser tour={tour} />

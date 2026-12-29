@@ -220,6 +220,7 @@ html.is-visite .cursor { z-index: 440; }
 .gdw--tour .cc-fiche__head { margin-bottom: 8px; }
 .gdw--tour .cc-fiche__name { font-size: clamp(1.4rem, 2.2vw, 1.9rem); }
 .gdw--tour .cc__svg { max-height: 42vh; }
+.gdw--tour .cc__map { max-height: calc(100dvh - 430px); }
 
 
 @media (max-width: 760px) {
@@ -231,6 +232,8 @@ html.is-visite .cursor { z-index: 440; }
   .tn--tour .tn__why span { font-size: .75rem; }
   .tn--tour .tn__recap { padding: 4px 12px; }
   .gdw--tour .gd--big .gd__opts, .gdw--tour .gd--big .gd__opts[data-n='8'] { height: calc(100dvh - 300px); }
+  .gdw--tour .cc-fiche__k { display: none; }
+  .gdw--tour .cc__map { max-height: max(90px, calc(100dvh - 664px)); }
   .vg__steps span { display: none; }
   .vg__steps .is-cur span { display: inline; position: absolute; }
   .vg__steps { position: relative; padding-bottom: 14px; }

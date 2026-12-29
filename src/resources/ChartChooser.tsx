@@ -408,11 +408,11 @@ function Example({ ex, seed }: { ex: Ex; seed: number }) {
     body = <g><text x={VW / 2} y={100} textAnchor="middle" className="cc__big">92,4 %</text><text x={VW / 2} y={140} textAnchor="middle" className="cc__lbl">Disponibilité du parc, novembre</text><text x={VW / 2} y={175} textAnchor="middle" className="cc__val" fill={good}>▲ +1,8 pt vs cible de 90,6 %</text></g>
   } else if (ex === 'choro' || ex === 'symbol') {
     const vs = Object.entries(REGIONS)
-    const mx = Math.max(...vs.map(([, x]) => x.wind))
+    const mx = Math.max(...vs.map(([, x]) => x.wind)), sx = Math.max(...vs.map(([, x]) => x.solar))
     return (
       <div className="cc__ex">
         <svg viewBox={`-10 -10 ${FR_W + 20} ${FR_H + 20}`} className="cc__map" role="img" aria-label="Exemple de carte">
-          {vs.map(([n, x]) => <path key={n} d={x.d} fill={ex === 'choro' ? `color-mix(in oklab, var(--blue) ${Math.round(10 + (x.solar / 4500) * 90)}%, #fff)` : '#eceef1'} stroke="#fff" strokeWidth={1.5} />)}
+          {vs.map(([n, x]) => <path key={n} d={x.d} fill={ex === 'choro' ? `color-mix(in oklab, var(--blue) ${Math.round(10 + (x.solar / sx) * 90)}%, #fff)` : '#eceef1'} stroke="#fff" strokeWidth={1.5} />)}
           {ex === 'symbol' && vs.map(([n, x]) => { const bb = x.d.match(/M(-?\d+),(-?\d+)/); if (!bb) return null; return <circle key={n} cx={+bb[1] + 30} cy={+bb[2] + 30} r={4 + Math.sqrt(x.wind / mx) * 30} fill={blue} opacity={0.5} stroke={blue} /> })}
         </svg>
         <p className="mono cc__hint">{ex === 'choro' ? 'Solaire installé par région, fin 2024 (ODRÉ)' : 'Éolien installé par région, fin 2024 (ODRÉ) · position approximative'}</p>
@@ -680,8 +680,8 @@ function Atelier() {
 
 const ART: Record<Goal, Ex> = { compare: 'hbar', time: 'line', part: 'treemap', dist: 'hist', rel: 'scatter', target: 'waterfall', geo: 'choro', flow: 'sankey' }
 
-/** tour : visite guidée. Le parcours en questions seul ; onDone une fois le graphique conseillé. */
-export default function ChartChooser({ tour }: { tour?: { onDone: () => void } } = {}) {
+/** tour : visite guidée. Le parcours en questions seul ; onDone(true) une fois le graphique conseillé, onDone(false) si on revient en arrière. */
+export default function ChartChooser({ tour }: { tour?: { onDone: (ok: boolean) => void } } = {}) {
   const [mode, setMode] = useState<'guide' | 'cat' | 'atelier'>('guide')
   const [goal, setGoal] = useState<Goal | null>(null)
   const [ans, setAns] = useState<Record<string, string>>({})
@@ -702,7 +702,7 @@ export default function ChartChooser({ tour }: { tour?: { onDone: () => void } }
   const show = (id: Ex) => { setSel(id); setMode('cat'); top() }
   const q = step > 0 && !done ? qs[step - 1] : null
   const told = useRef(false)
-  useEffect(() => { if (done && tour && !told.current) { told.current = true; tour.onDone() } }, [done, tour])
+  useEffect(() => { if (tour && told.current !== !!done) { told.current = !!done; tour.onDone(!!done) } }, [done, tour])
 
   return (
     <div className={`gdw${tour ? ' gdw--tour' : ''}`} ref={root}>

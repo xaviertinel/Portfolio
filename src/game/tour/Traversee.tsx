@@ -312,6 +312,7 @@ export default function Traversee({ say, end }: GameProps) {
       jump()
     }
     const key = (e: KeyboardEvent) => {
+      if (e.key === ' ' && e.target instanceof Element && e.target.closest('button, a')) return
       if ([' ', 'ArrowUp', 'w', 'z', 'W', 'Z'].includes(e.key)) { e.preventDefault(); jump() }
     }
     window.addEventListener('pointerdown', tap)
