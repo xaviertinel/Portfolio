@@ -28,6 +28,8 @@ export type Project = {
   logo?: string
   /** La démo est un jeu : son aperçu prend la place de la fiche, dès le premier écran. */
   play?: boolean
+  /** Le rôle de Xavier et ce que le projet montre, en une ou deux phrases. Des faits vérifiés seulement. */
+  role?: string
   sector: string
   kind: Kind
   /** Compétence démontrée, en deux ou trois mots */
@@ -112,8 +114,8 @@ export const projects: Project[] = [
     result:
       "Des choix techniques testés avant d’être généralisés, et une trajectoire lisible pour décider. La transition avance sans perte d’activité.",
     metrics: [
-      { value: '8', label: 'sources publiques citées' },
-      { value: '48\u00a0%', label: 'de véhicules à faibles émissions exigés par la loi en 2030' },
+      { value: '9', label: 'sources publiques citées' },
+      { value: '48\u00a0%', label: 'de véhicules à faibles émissions en 2030\u00a0: l’objectif fiscal des flottes d’au moins 100 véhicules' },
       { value: '5', label: 'expériences publiques à juger dans la démo' },
     ],
     tools: ['react', 'typescript'],
@@ -121,7 +123,7 @@ export const projects: Project[] = [
     demoNote: "Cinq expérimentations publiques de mobilité électrique, à travers le monde. Glissez à droite si vous pensez que ça a marché, à gauche sinon. À la fin : ce qui a vraiment marché, ce qui a coincé, et pourquoi passer à l’électrique.",
     data: {
       nature: 'publiques',
-      note: "Les cinq expériences et les chiffres clés viennent tous d'articles, d'études et de sites officiels publiés, cités sous chaque carte. Aucune donnée de mission.",
+      note: "Les cinq expériences et les chiffres clés viennent tous d'articles, d'études et de sites officiels publiés, cités sous chaque carte ou dans cette liste. Aucune donnée de mission.",
       sources: [
         { label: 'About Amazon, fourgons électriques Rivian', url: 'https://www.aboutamazon.com/news/transportation/everything-you-need-to-know-about-amazons-electric-delivery-vans-from-rivian' },
         { label: 'WRI, bus électriques de Shenzhen', url: 'https://www.wri.org/insights/how-did-shenzhen-china-build-worlds-largest-electric-bus-fleet' },
@@ -131,6 +133,7 @@ export const projects: Project[] = [
         { label: 'Que Choisir, avis ADEME sur le cycle de vie', url: 'https://www.quechoisir.org/actualite-voitures-electriques-sont-elles-vraiment-ecologiques-n103891/' },
         { label: 'Selectra, coût de recharge aux 100 km', url: 'https://selectra.info/energie/actualites/marche/voiture-electrique-recharge-3-fois-moins-gazole' },
         { label: 'Automobile Propre, Arval TCO Scope 2026', url: 'https://www.automobile-propre.com/articles/arval-tco-scope-2026-couts-vehicules-electriques-vs-thermiques/' },
+        { label: 'Légifrance, article L421-132-4\u00a0: objectif de 48\u00a0% en 2030', url: 'https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000051214890/2025-03-01' },
       ],
     },
     featured: true,
@@ -263,6 +266,7 @@ export const projects: Project[] = [
     tagline: 'Quinze mini-jeux de maths éclair, de plus en plus vite, et un boss tous les douze.',
     logo: mathIcon,
     play: true,
+    role: 'Projet personnel. Il montre comment rendre une idée de maths jouable en quelques secondes\u00a0: quinze mini-jeux, 26\u00a0Ko de JavaScript, sans librairie.',
     sector: 'Jeu web',
     kind: 'Produit',
     skill: 'Sens du produit',

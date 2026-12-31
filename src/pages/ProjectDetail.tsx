@@ -74,7 +74,7 @@ export default function ProjectDetail() {
           </Reveal>
           {p.logo && <div className="case__client"><img src={p.logo} alt="" width={38} height={38} className="case__logo" /></div>}
           <SplitTitle className="case__title" delay={0.4}>{p.title}</SplitTitle>
-          <Reveal delay={0.6}><p className="case__tagline">{p.tagline}</p></Reveal>
+          <Reveal delay={0.6}><p className="case__tagline">{p.tagline}</p>{p.role && <p className="case__role">{p.role}</p>}</Reveal>
           {!p.play && <><Reveal delay={0.7} className="case__kpis">
             {p.metrics.map((m) => (
               <div key={m.label} className="kpi">
@@ -128,7 +128,7 @@ export default function ProjectDetail() {
           <details className="demo-frame__data">
             <summary>
               <span className={`mono demo-frame__tag is-${p.data.nature}`}>{NATURE[p.data.nature]}</span>
-              <span className="demo-frame__more"><span className="demo-frame__long">D’où viennent les données</span><span className="demo-frame__short">Sources</span>{p.data.sources.length > 0 && ` · ${p.data.sources.length}`}</span>
+              <span className="demo-frame__more">D’où viennent les données{p.data.sources.length > 0 && ` · ${p.data.sources.length}`}</span>
             </summary>
             <p className="demo-frame__src">{p.data.note}</p>
             {p.data.sources.length > 0 && (
