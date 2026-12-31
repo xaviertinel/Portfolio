@@ -203,6 +203,7 @@ select.field { cursor: pointer; }
 .case--play .case__intro { min-height: 0; grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding-block: clamp(8px, 2vh, 24px) clamp(24px, 4vh, 48px); }
 .case--play .case__title { max-width: none; font-size: clamp(2rem, min(3.5vw, 6.4vh), 4rem); text-wrap: balance; }
 .case--play .case__tagline { max-width: 40ch; }
+.case__role { max-width: 46ch; margin-top: 14px; color: var(--fg-2); font-size: .95rem; line-height: 1.5; }
 .case__play { width: min(44vw, calc(100svh - var(--header-h) - 96px), 600px); }
 .case__logo { display: inline-block; width: 38px; height: 38px; margin-right: 12px; vertical-align: middle; }
 .case__clientname { display: inline-flex; align-items: center; }

@@ -1,5 +1,9 @@
 // Parcours, formation et présentation, d'accord avec le CV. Ces textes passent avant les autres.
 export const enFaits: Record<string, string> = {
+  "Légifrance, article L421-132-4\u00a0: objectif de 48\u00a0% en 2030": "Légifrance, article L421-132-4: 48% target for 2030",
+  "Quinze mini-jeux de maths éclair, de plus en plus vite, et un boss tous les douze.": "Fifteen lightning maths mini-games, faster and faster, with a boss every twelve.",
+  "Projet personnel. Il montre comment rendre une idée de maths jouable en quelques secondes\u00a0: quinze mini-jeux, 26\u00a0Ko de JavaScript, sans librairie.": "A personal project. It shows how to turn a maths idea into something playable in seconds: fifteen mini-games, 26\u00a0KB of JavaScript, no library.",
+  "D’où viennent les données": "Where the data comes from",
   "Consultant senior, énergie et transport": "Senior consultant, energy and transport",
   "J’ai un poste à vous proposer.": "I have a job to offer you.",
   "J’aimerais échanger avec vous sur un poste.": "I would like to talk with you about a position.",
@@ -204,6 +208,10 @@ export const enFaits: Record<string, string> = {
   "Judo, escalade, musculation, guitare, jeux de stratégie, lecture.": "Judo, climbing, weight training, guitar, strategy games, reading.",
 }
 export const esFaits: Record<string, string> = {
+  "Légifrance, article L421-132-4\u00a0: objectif de 48\u00a0% en 2030": "Légifrance, artículo L421-132-4: objetivo del 48\u00a0% en 2030",
+  "Quinze mini-jeux de maths éclair, de plus en plus vite, et un boss tous les douze.": "Quince minijuegos de mates relámpago, cada vez más rápidos, y un jefe cada doce.",
+  "Projet personnel. Il montre comment rendre une idée de maths jouable en quelques secondes\u00a0: quinze mini-jeux, 26\u00a0Ko de JavaScript, sans librairie.": "Proyecto personal. Muestra cómo convertir una idea matemática en algo jugable en segundos: quince minijuegos, 26\u00a0KB de JavaScript, sin librerías.",
+  "D’où viennent les données": "De dónde vienen los datos",
   "Consultant senior, énergie et transport": "Consultor sénior, energía y transporte",
   "J’ai un poste à vous proposer.": "Tengo un puesto que proponerle.",
   "J’aimerais échanger avec vous sur un poste.": "Me gustaría hablar con usted sobre un puesto.",

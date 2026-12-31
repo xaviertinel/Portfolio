@@ -253,7 +253,7 @@ function About({ say, next }: SceneProps) {
 // ── 2. Le projet : l'essentiel en deux chiffres, puis la démo. Sans nom ni logo de client.
 
 const PROJ_METRICS = [
-  { value: '8', label: 'sources publiques citées' },
+  { value: '9', label: 'sources publiques citées' },
   { value: '5', label: 'expériences publiques à juger dans la démo' },
 ]
 
