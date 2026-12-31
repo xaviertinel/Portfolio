@@ -260,7 +260,7 @@ html.is-night .menu { z-index: 154; }
   .ct { min-height: 0; }
   .ct__row > span { width: calc(100% - 60px); }
   .ct__row .dict { order: 1; }
-  .ct__topics { order: 2; width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ct__topics { order: 2; width: 100%; flex-wrap: nowrap; gap: 6px; }
   .ct__topics .est__opt { flex: 1 1 auto; padding: 8px 6px; font-size: .95rem; text-align: center; white-space: nowrap; }
   .ct__btns .btn { flex: 1; min-width: 0; padding-inline: 10px; }
 }
